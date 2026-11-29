@@ -1,0 +1,8 @@
+# machine paths, build output and the signing key never go into git
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.gradle/
+build/
+app/build/
