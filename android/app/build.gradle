@@ -15,10 +15,32 @@ android {
         applicationId 'com.inideanetwork.staff'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
-        // the company's server (render.yaml); people can change it in the app if the address is different
+        // the company's server (render.yaml); the staff app can change it if the address is different
         buildConfigField 'String', 'SERVER_URL', '"' + (project.findProperty('serverUrl') ?: 'https://inidea-network.onrender.com') + '"'
+    }
+    // Two apps from one code base, same signing key:
+    //  staff    — the back office (/admin) for the team: photos, print/PDF, CSV, server address
+    //  customer — the company's site (/) for customers: services, real work, "ขอสำรวจหน้างาน"
+    flavorDimensions 'app'
+    productFlavors {
+        staff {
+            dimension 'app'
+            applicationId 'com.inideanetwork.staff'
+            versionCode 2
+            versionName '1.1'
+            resValue 'string', 'app_name', 'IN IDEA ทีมงาน'
+            buildConfigField 'String', 'START', '"/admin"'
+            buildConfigField 'boolean', 'STAFF', 'true'
+        }
+        customer {
+            dimension 'app'
+            applicationId 'com.inideanetwork.app'
+            versionCode 1
+            versionName '1.0'
+            resValue 'string', 'app_name', 'IN IDEA NETWORK'
+            buildConfigField 'String', 'START', '"/"'
+            buildConfigField 'boolean', 'STAFF', 'false'
+        }
     }
     signingConfigs {
         release {

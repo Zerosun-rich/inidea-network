@@ -49,7 +49,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * IN IDEA NETWORK หลังบ้าน — the team's back office (server: render.yaml) in its own app.
+ * Two apps, one code base (build.gradle flavors): "IN IDEA ทีมงาน" opens the back office (/admin), "IN IDEA NETWORK"
+ * opens the company's site (/) for customers. Server: render.yaml.
  * Pages of the company's server stay inside; every other link (maps, Drive, phone, LINE) opens in its own app.
  * Extras a browser tab lacks: camera / gallery for photo fields, quotation print → "Save as PDF" (A4),
  * CSV downloads that keep the sign-in, a screen to change the server address, and a clear offline screen.
@@ -70,7 +71,7 @@ public class MainActivity extends Activity {
     /* ---------- the server address (changeable in the app) ---------- */
     private SharedPreferences prefs() { return getSharedPreferences("ini", MODE_PRIVATE); }
     private String server() { return prefs().getString("server", BuildConfig.SERVER_URL).replaceAll("/+$", ""); }
-    private String home() { return server() + "/admin"; }
+    private String home() { return server() + BuildConfig.START; }
     private boolean inApp(Uri u) {
         Uri s = Uri.parse(server());
         return u != null && "https".equals(u.getScheme()) && s.getHost() != null && s.getHost().equalsIgnoreCase(u.getHost());
@@ -185,7 +186,12 @@ public class MainActivity extends Activity {
             Uri u = r.getUrl();
             String s = u.getScheme() == null ? "" : u.getScheme();
             if (!s.equals("http") && !s.equals("https")) { openOutside(u); return true; } // tel:, mailto:, line:, intent:
-            if (!r.isForMainFrame() || inApp(u)) return false;
+            if (!r.isForMainFrame()) return false;
+            if (inApp(u)) {
+                if (BuildConfig.STAFF || !String.valueOf(u.getPath()).startsWith("/admin")) return false;
+                openOutside(u); // the back office is for the team app / a browser, not the customer app
+                return true;
+            }
             openOutside(u);
             return true;
         }
@@ -195,7 +201,7 @@ public class MainActivity extends Activity {
             if (inApp(Uri.parse(url))) v.evaluateJavascript("window.print=function(){INIApp.print(document.title)}", null);
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-            if (r.isForMainFrame()) showError("ต่อระบบ IN IDEA NETWORK ไม่ได้", "ตรวจอินเทอร์เน็ต (Wi‑Fi / เน็ตมือถือ) แล้วลองใหม่\n" + Uri.parse(server()).getHost());
+            if (r.isForMainFrame()) showError(BuildConfig.STAFF ? "ต่อระบบ IN IDEA NETWORK ไม่ได้" : "เปิดหน้าเว็บไม่ได้", "ตรวจอินเทอร์เน็ต (Wi‑Fi / เน็ตมือถือ) แล้วลองใหม่" + (BuildConfig.STAFF ? "\n" + Uri.parse(server()).getHost() : ""));
         }
         @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse resp) {
             if (r.isForMainFrame() && resp.getStatusCode() >= 502 && resp.getStatusCode() <= 504)
@@ -258,7 +264,7 @@ public class MainActivity extends Activity {
         icon.setImageResource(R.mipmap.ic_launcher);
         l.addView(icon, new LinearLayout.LayoutParams(dp(84), dp(84)));
         l.addView(label("IN IDEA NETWORK", 21, true, 0xFFF3F5F8, dp(18)));
-        l.addView(label("กำลังเปิดหลังบ้าน…", 14, false, 0xFFA9B1BF, dp(4)));
+        l.addView(label(BuildConfig.STAFF ? "กำลังเปิดหลังบ้าน…" : "เดินสาย LAN · CCTV · Wi‑Fi · Smart Systems", 14, false, 0xFFA9B1BF, dp(4)));
         l.postDelayed(this::hideSplash, 12_000);
         return l;
     }
@@ -284,10 +290,12 @@ public class MainActivity extends Activity {
         Button retry = button("ลองใหม่", BRAND, Color.WHITE);
         retry.setOnClickListener(x -> { errorView.setVisibility(View.GONE); web.loadUrl(home()); });
         card.addView(retry, wide(18));
-        Button change = button("เปลี่ยนที่อยู่เซิร์ฟเวอร์", PAPER, INK);
-        change.setBackground(round(PAPER, 12, LINE));
-        change.setOnClickListener(x -> askServer());
-        card.addView(change, wide(10));
+        if (BuildConfig.STAFF) { // customers never need to change the server
+            Button change = button("เปลี่ยนที่อยู่เซิร์ฟเวอร์", PAPER, INK);
+            change.setBackground(round(PAPER, 12, LINE));
+            change.setOnClickListener(x -> askServer());
+            card.addView(change, wide(10));
+        }
         l.addView(card, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return l;
     }
