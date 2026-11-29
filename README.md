@@ -9,7 +9,9 @@
 | `gas/` | สคริปต์ในชีตบริษัท (Apps Script) — รับข้อมูลจากเซิร์ฟเวอร์มาเขียนลงชีต และเป็นระบบสำรองที่รันในชีตได้เอง |
 | `android/` | 2 แอป Android จากโค้ดชุดเดียว: **IN IDEA ทีมงาน** (หลังบ้าน: กล้อง/อัลบั้ม, พิมพ์ใบเสนอราคา A4 / PDF, CSV, เปลี่ยนที่อยู่เซิร์ฟเวอร์) และ **IN IDEA NETWORK** (หน้าเว็บลูกค้า) · `gradle assembleStaffRelease assembleCustomerRelease` (กุญแจลงชื่ออยู่นอก git) |
 
-## ขึ้นระบบครั้งแรก (เจ้าของทำ ~15 นาที)
+คู่มือ: `docs/manual-sheet/` (ฉบับชีต — ฟรี ใช้ Google Sheet เป็นฐานข้อมูล) · `docs/manual/` (ฉบับเซิร์ฟเวอร์บน Render)
+
+## ขึ้นระบบครั้งแรก — ฉบับเซิร์ฟเวอร์ (เจ้าของทำ ~15 นาที)
 1. **Render** — สมัครที่ https://render.com ด้วยปุ่ม **GitHub** → เพิ่มบัตรที่ **Billing**
    → **New + → Blueprint** → อนุญาต Render เข้า repo `inidea-network` → เลือก repo → **Apply**
    (ได้เว็บ `https://inidea-network.onrender.com` ภายในไม่กี่นาที · ค่าใช้จ่ายประมาณ 7–8 USD/เดือน)

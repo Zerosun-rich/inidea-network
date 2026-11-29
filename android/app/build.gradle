@@ -15,8 +15,9 @@ android {
         applicationId 'com.inideanetwork.staff'
         minSdk 24
         targetSdk 34
-        // the company's server (render.yaml); the staff app can change it if the address is different
-        buildConfigField 'String', 'SERVER_URL', '"' + (project.findProperty('serverUrl') ?: 'https://inidea-network.onrender.com') + '"'
+        // the company's system: -PserverUrl=https://script.google.com/macros/s/…/exec (sheet version) or https://….onrender.com
+        // (server version). Empty = the team app asks for it at first start.
+        buildConfigField 'String', 'SERVER_URL', '"' + (project.findProperty('serverUrl') ?: '') + '"'
     }
     // Two apps from one code base, same signing key:
     //  staff    — the back office (/admin) for the team: photos, print/PDF, CSV, server address

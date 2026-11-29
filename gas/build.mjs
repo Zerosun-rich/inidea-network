@@ -67,6 +67,7 @@ const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.cs
   // the browser's own print → "Save as PDF" gives the sharpest A4 (fonts and layout exactly as on screen)
   const pr = btn('พิมพ์ / บันทึก PDF', { kind: 'outline', ic: 'printer', onclick: () => {
     if (!frame.srcdoc) { toast('รอตัวอย่างโหลดเสร็จก่อน', 'warn'); return; }
+    if (window.INIApp && window.INIApp.printHtml) { window.INIApp.printHtml(frame.srcdoc, id); return; } // the Android app prints A4 itself
     const w = window.open('', '_blank');
     if (w) { w.document.open(); w.document.write(frame.srcdoc.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\\/script></body>')); w.document.close(); return; }
     try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — ใช้ "สร้าง PDF"', 'warn'); }

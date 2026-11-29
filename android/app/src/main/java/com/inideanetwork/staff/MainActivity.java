@@ -71,11 +71,17 @@ public class MainActivity extends Activity {
     /* ---------- the server address (changeable in the app) ---------- */
     private SharedPreferences prefs() { return getSharedPreferences("ini", MODE_PRIVATE); }
     private String server() { return prefs().getString("server", BuildConfig.SERVER_URL).replaceAll("/+$", ""); }
-    private String home() { return server() + BuildConfig.START; }
+    /** the sheet version (Apps Script web app): https://script.google.com/macros/s/…/exec — pages live on googleusercontent.com */
+    private boolean isGas() { return "script.google.com".equalsIgnoreCase(Uri.parse(server()).getHost()); }
+    private String home() { return isGas() ? server() + (BuildConfig.STAFF ? "?page=admin" : "") : server() + BuildConfig.START; }
     private boolean inApp(Uri u) {
+        if (u == null || !"https".equals(u.getScheme()) || u.getHost() == null) return false;
+        String h = u.getHost().toLowerCase();
+        if (isGas()) return h.equals("script.google.com") || h.endsWith(".googleusercontent.com");
         Uri s = Uri.parse(server());
-        return u != null && "https".equals(u.getScheme()) && s.getHost() != null && s.getHost().equalsIgnoreCase(u.getHost());
+        return s.getHost() != null && s.getHost().equalsIgnoreCase(h);
     }
+    private boolean adminLink(Uri u) { return isGas() ? "admin".equals(u.getQueryParameter("page")) : String.valueOf(u.getPath()).startsWith("/admin"); }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override protected void onCreate(Bundle saved) {
@@ -105,12 +111,14 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " INIApp/" + BuildConfig.VERSION_NAME);
         CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); // the sheet version's page sits in a Google frame
         web.addJavascriptInterface(new Bridge(), "INIApp");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.setDownloadListener(this::download);
 
         if (saved != null) web.restoreState(saved);
+        else if (server().isEmpty()) { showError("ตั้งค่าลิงก์ระบบ", "วางลิงก์ระบบของบริษัท (ลงท้ายด้วย /exec) ที่ได้จากเจ้าของ"); askServer(); }
         else web.loadUrl(home());
     }
 
@@ -128,6 +136,20 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void print(String title) {
             runOnUiThread(() -> { if (inApp(Uri.parse(String.valueOf(web.getUrl())))) printView(web, title); });
+        }
+        /** the sheet version's quotation preview hands over its HTML: print it as A4 */
+        @JavascriptInterface public void printHtml(String html, String title) {
+            runOnUiThread(() -> {
+                if (!inApp(Uri.parse(String.valueOf(web.getUrl()))) || html == null || html.length() > 2_000_000) return;
+                if (printWeb != null) printWeb.destroy();
+                printWeb = new WebView(MainActivity.this);
+                printWeb.getSettings().setJavaScriptEnabled(false);
+                printWeb.setWebViewClient(new WebViewClient() {
+                    @Override public void onPageFinished(WebView v, String u) { printView(v, title); }
+                });
+                printWeb.loadDataWithBaseURL("https://script.google.com/", html, "text/html", "UTF-8", null);
+                toast("กำลังเตรียมหน้าพิมพ์…");
+            });
         }
         /** from the preview frame: print that page on its own, not the screen around it */
         @JavascriptInterface public void printUrl(String url, String title) {
@@ -188,7 +210,7 @@ public class MainActivity extends Activity {
             if (!s.equals("http") && !s.equals("https")) { openOutside(u); return true; } // tel:, mailto:, line:, intent:
             if (!r.isForMainFrame()) return false;
             if (inApp(u)) {
-                if (BuildConfig.STAFF || !String.valueOf(u.getPath()).startsWith("/admin")) return false;
+                if (BuildConfig.STAFF || !adminLink(u)) return false;
                 openOutside(u); // the back office is for the team app / a browser, not the customer app
                 return true;
             }
@@ -317,10 +339,11 @@ public class MainActivity extends Activity {
         box.addView(in);
         new AlertDialog.Builder(this)
                 .setTitle("ที่อยู่เซิร์ฟเวอร์ของบริษัท")
-                .setMessage("ลิงก์เว็บของระบบ เช่น https://inidea-network.onrender.com")
+                .setMessage("ลิงก์ระบบของบริษัท เช่น https://script.google.com/macros/s/…/exec (เวอร์ชันชีต) หรือ https://….onrender.com")
                 .setView(box)
                 .setPositiveButton("บันทึก", (d, w) -> {
                     String v = in.getText().toString().trim().replaceAll("/+$", "");
+                    v = v.replaceAll("\\?.*$", ""); // a pasted ?page=admin link works too
                     if (!v.startsWith("https://") || Uri.parse(v).getHost() == null) { toast("ต้องขึ้นต้นด้วย https://"); return; }
                     prefs().edit().putString("server", v).apply();
                     errorView.setVisibility(View.GONE);

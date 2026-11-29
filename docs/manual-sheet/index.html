@@ -1,0 +1,409 @@
+<title>คู่มือ IN IDEA ฉบับชีต</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE work — the full manual of the free sheet version, read by the owner and passed to each role
+   IDEA the job's route through the company, drawn like a transit line, ending in the company sheet itself
+   PICTURE the route band across the first screen; below, every back-office screen as a real screenshot beside its steps
+   COLOUR white ground, ink #111318, brand blue #1663F0 leads, green #12805C for "saved in the sheet / done", red #C42B1C for "don't"
+   TYPE Anuphan 700 for headings, IBM Plex Sans Thai for text (the system's own fonts)
+   LAYOUT laptop: title + the ask across the top, route under it, then one band per screen (text beside its picture); phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e12);--ink:light-dark(#111318,#eef1f6);--mute:light-dark(#4a5262,#a9b1bf);--line:light-dark(#dfe3ea,#262b35);--soft:light-dark(#f3f5f8,#151922);--blue:light-dark(#1663f0,#5b93ff);--blue-soft:light-dark(#e8f0ff,#16233d);--green:light-dark(#12805c,#3fc28f);--green-soft:light-dark(#e6f6ef,#11281f);--red:light-dark(#c42b1c,#ff7a6b);--red-soft:light-dark(#fdecea,#2c1512)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:4px}
+p{margin:0 0 10px}
+a{color:var(--blue)}
+code,kbd{font:500 14px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+.lead{font-size:18px;color:var(--mute);margin-top:12px;max-width:62ch}
+.ask{background:var(--blue-soft);border-radius:14px;padding:18px 20px}
+.ask b{display:block;font-family:Anuphan,sans-serif;font-size:18px;margin-bottom:4px}
+.ask ol{margin:6px 0 0;padding-left:20px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.route{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 0 84%,var(--green) 84%)}
+.route li{position:relative;padding-top:42px}
+.route .dot{position:absolute;top:4px;left:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.route li:last-child .dot{border-color:var(--green)}
+.route b{display:block;font-family:Anuphan,sans-serif;font-size:16px;line-height:1.3}
+.route small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:3px}
+.route em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:1px 9px;margin-top:6px}
+.route li:last-child em{color:var(--green);background:var(--green-soft)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.toc a{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px}
+.toc a:hover{border-color:var(--blue);color:var(--blue)}
+section{border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin-bottom:22px;max-width:70ch}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:start}
+.steps>li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px/40px Anuphan,sans-serif;text-align:center}
+.steps ol,.steps ul{margin:6px 0 0;padding-left:20px}
+.steps li li{margin:2px 0}
+.who{font-size:13px;font-weight:600;color:var(--mute)}
+.phone{width:230px;border-radius:26px;border:7px solid light-dark(#111318,#2b313c);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.phone img,.desk img{display:block;width:100%;height:auto}
+.desk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.desk::before{content:"";display:block;height:22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.fig{margin:0}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.shots{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.rule{border-left:4px solid var(--green);background:var(--green-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.dont{border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
+td.c,th.c{text-align:center;white-space:nowrap}
+.y{color:var(--green);font-weight:700}.n{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card ul{margin:6px 0 0;padding-left:20px}
+footer{color:var(--mute);font-size:14px}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start;margin-top:22px}
+.screen.rev{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 10px;margin:0 6px 6px 0;background:var(--soft);border:1px solid var(--line)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}
+.flow span{font-size:14px;font-weight:600;border-radius:8px;padding:3px 10px;background:var(--blue-soft);color:var(--blue)}
+.flow i{font-style:normal;color:var(--mute)}
+.kv2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0}
+.kv2 b{white-space:nowrap}
+dl{margin:0}
+@media(max-width:900px){.head,.job,.two,.screen,.screen.rev{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:44px minmax(0,1fr)}.steps>li>.fig{grid-column:2}}
+@media(max-width:760px){
+.route{grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px}
+.route::before{left:11px;right:auto;top:6px;bottom:6px;width:6px;height:auto;background:linear-gradient(180deg,var(--blue) 0 88%,var(--green) 88%)}
+.route li{padding:0 0 18px 46px}
+.route .dot{top:0}
+.phone{width:min(230px,70vw)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+</style>
+
+
+<header class="band top">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0A4FD6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><circle cx="32" cy="15.5" r="5" fill="#fff"/><rect x="27.5" y="24" width="9" height="22" rx="4.5" fill="#fff"/><path d="M32 44 L18 51 M32 44 L46 51" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.5" cy="51.8" r="4" fill="#fff"/><circle cx="47.5" cy="51.8" r="4" fill="#fff"/></svg>IN IDEA NETWORK</div>
+    <div class="head">
+      <div>
+        <h1>คู่มือ IN IDEA ฉบับชีต</h1>
+        <p class="lead">หน้าเว็บลูกค้าและหลังบ้านทีมงาน ที่ทำงานอยู่ใน Google Sheet ของบริษัท — ฟรี ไม่ต้องมีเซิร์ฟเวอร์หรือบัตร ทุกการบันทึกลงชีตทันที เจ้าของเปิดใช้ครั้งเดียว แล้วทีมใช้ผ่านมือถือหรือแอป Android</p>
+      </div>
+      <div class="ask">
+        <b>ตอนนี้รอคุณ 3 อย่าง</b>
+        <ol><li>ตั้งการแชร์ชีตเป็น <b>จำกัด</b></li><li>เปิดใช้เว็บแอปใน Apps Script (<a href="#golive">ขั้นที่ 2</a>)</li><li>ส่งลิงก์ที่ลงท้าย <code>/exec</code> ให้ Claude เพื่อทำแอป Android ทั้ง 2 ตัว</li></ol>
+      </div>
+    </div>
+    <ol class="route" aria-label="เส้นทางของงานหนึ่งงาน">
+      <li><span class="dot"></span><b>ขอสำรวจหน้างาน</b><small>ลูกค้ากรอกฟอร์มบนหน้าเว็บ</small><em>ลูกค้า</em></li>
+      <li><span class="dot"></span><b>คำขอ → โครงการ</b><small>หน้า คำขอสำรวจ กด "สร้างโครงการ"</small><em>ฝ่ายขาย</em></li>
+      <li><span class="dot"></span><b>ใบเสนอราคา</b><small>ใส่รายการ ดูตัวอย่าง สร้าง PDF</small><em>ฝ่ายขาย</em></li>
+      <li><span class="dot"></span><b>ขอเบิกของ</b><small>เลือกโครงการและสินค้าจากมือถือ</small><em>ช่าง</em></li>
+      <li><span class="dot"></span><b>อนุมัติใบเบิก</b><small>ตรวจรายการแล้วกดอนุมัติ</small><em>ผู้จัดการ</em></li>
+      <li><span class="dot"></span><b>จ่ายของ</b><small>สต็อกลดตอนนี้เท่านั้น</small><em>คลังสินค้า</em></li>
+      <li><span class="dot"></span><b>ชีตบริษัท</b><small>ทุกอย่างบันทึกลงชีตทันที</small><em>อัตโนมัติ</em></li>
+    </ol>
+    <nav class="toc" aria-label="สารบัญ"><a href="#golive">เปิดใช้ครั้งแรก</a><a href="#roles">บทบาท</a><a href="#dash">หน้าแรก</a><a href="#leads">คำขอสำรวจ</a><a href="#crm">ลูกค้า &amp; โครงการ</a><a href="#quotes">ใบเสนอราคา</a><a href="#reqs">ใบเบิก</a><a href="#stock">สินค้า &amp; สต็อก</a><a href="#receive">รับของเข้า</a><a href="#portfolio">ผลงานหน้าเว็บ</a><a href="#team">ทีมงาน &amp; บัญชี</a><a href="#settings">ข้อมูลบริษัท</a><a href="#audit">บันทึกการใช้งาน</a><a href="#sheet">ชีตบริษัท</a><a href="#site">หน้าเว็บลูกค้า</a><a href="#apps">แอป Android</a><a href="#menu">เมนูในชีต</a><a href="#update">อัปเดตระบบ</a><a href="#help">แก้ปัญหา</a></nav>
+    <p class="note">ภาพหน้าจอทุกภาพมาจากระบบจริง ใช้ข้อมูลตัวอย่าง (มีคำว่า "ตัวอย่าง" กำกับ) · ในการใช้งานจริงจะมีแถบเตือนของ Google อยู่บนสุดของหน้าเว็บ</p>
+  </div>
+</header>
+
+<section class="band" id="golive"><div class="wrap">
+  <h2>เปิดใช้ครั้งแรก: เจ้าของทำครั้งเดียว ประมาณ 10 นาที</h2>
+  <p class="sub">ใช้บัญชี Google ที่เป็นเจ้าของชีต "IN IDEA NETWORK | สต็อก เบิกจ่าย และใบเสนอราคา" ทำบนคอมพิวเตอร์จะง่ายที่สุด โค้ดของระบบอยู่ในชีตเรียบร้อยแล้ว</p>
+  <ol class="steps">
+    <li><div><span class="who">เจ้าของ · ชีต</span><h3>ปิดลิงก์ชีตไม่ให้คนนอกแก้</h3>
+      <p>เปิดชีต → ปุ่ม <b>แชร์</b> มุมขวาบน → ตรง "การเข้าถึงทั่วไป" เปลี่ยนจาก "ทุกคนที่มีลิงก์" เป็น <b>จำกัด</b> → <b>เสร็จสิ้น</b></p>
+      <div class="dont">ตอนนี้ชีตเปิดให้ "ทุกคนที่มีลิงก์แก้ไขได้" ใครได้ลิงก์ไปจะแก้ได้ทั้งข้อมูลต้นทุน ข้อมูลลูกค้า และสคริปต์ที่ทำงานในชื่อของคุณ ต้องปิดก่อนเปิดใช้ระบบ</div></div></li>
+    <li><div><span class="who">เจ้าของ · Apps Script</span><h3>เปิดใช้เว็บแอป</h3>
+      <ol><li>ในชีต → เมนู <b>ส่วนขยาย → Apps Script</b> (เปิดแท็บใหม่)</li>
+        <li>มุมขวาบน ปุ่มสีน้ำเงิน <b>ทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่</b></li>
+        <li>รูปเฟือง ⚙ ข้าง "เลือกประเภท" → <b>เว็บแอป</b></li>
+        <li>คำอธิบาย: <code>IN IDEA NETWORK</code> · เรียกใช้ในฐานะ: <b>ฉัน</b> · ผู้มีสิทธิ์เข้าถึง: <b>ทุกคน</b></li>
+        <li><b>ทำให้ใช้งานได้</b> → <b>ให้สิทธิ์เข้าถึง</b> → เลือกบัญชีของคุณ</li>
+        <li>ถ้าขึ้น "Google ไม่ได้ยืนยันแอปนี้" → <b>ขั้นสูง</b> → <b>ไปที่ … (ไม่ปลอดภัย)</b> → <b>อนุญาต</b> (เป็นสคริปต์ของคุณเอง ระบบขอสิทธิ์ชีตนี้ Drive สำหรับ PDF/รูป และอีเมลของคุณ)</li>
+        <li>คัดลอก <b>URL ของเว็บแอป</b> ที่ลงท้ายด้วย <code>/exec</code> เก็บไว้</li></ol>
+      <div class="kv2"><b>หน้าลูกค้า</b><span><code>…/exec</code></span><b>หลังบ้านทีมงาน</b><span><code>…/exec?page=admin</code></span></div></div></li>
+    <li><div><span class="who">เจ้าของ · ชีต</span><h3>ตั้งค่าระบบและสร้างบัญชีเจ้าของ</h3>
+      <ol><li>กลับมาที่ชีต กด <b>รีโหลด</b> รอสักครู่จนมีเมนู <b>IN IDEA NETWORK</b> ขึ้นที่แถบเมนู</li>
+        <li><b>IN IDEA NETWORK → ตั้งค่าระบบ / สร้างบัญชีเจ้าของ</b> (ครั้งแรก Google อาจขอสิทธิ์อีกรอบ ให้อนุญาต แล้วกดเมนูซ้ำ)</li>
+        <li>ระบบสร้างแท็บซ่อน (ขึ้นต้นด้วย _), คอลัมน์ "(ระบบ)", คลัง W-01 และขยายเพดาน 300 รายการของเทมเพลตให้</li>
+        <li>จดไว้: ชื่อผู้ใช้ <code>owner</code> และ<b>รหัสใช้ครั้งเดียว</b> (แสดงครั้งเดียว)</li></ol></div></li>
+    <li><div><span class="who">เจ้าของ · หลังบ้าน</span><h3>เข้าระบบครั้งแรก แล้วตั้งรหัสของคุณ</h3>
+      <p>เปิด <code>…/exec?page=admin</code> → ใส่ <code>owner</code> กับรหัสใช้ครั้งเดียว → ระบบให้ตั้งรหัสใหม่ทันที (อย่างน้อย 10 ตัว ไม่มีชื่อผู้ใช้ ไม่ใช่รหัสที่เดาง่าย)</p>
+      <p>เครื่องนั้นจะจำการเข้าระบบไว้ 3 วัน</p></div>
+      <figure class="fig"><div class="desk"><img src="shots/login.jpg" alt="หน้าเข้าสู่ระบบหลังบ้าน" loading="lazy"></div><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure></li>
+    <li><div><span class="who">เจ้าของ</span><h3>ตั้งข้อมูลพื้นฐาน แล้วเพิ่มทีม</h3>
+      <ol><li><a href="#settings">ข้อมูลบริษัท</a>: ชื่อ ที่อยู่ เลขภาษี โทร LINE พื้นที่ให้บริการ จุดเก็บ ผู้จำหน่าย</li>
+        <li><a href="#team">ทีมงาน &amp; บัญชี</a>: เพิ่มพนักงาน แล้วสร้างบัญชีให้ทีละคน</li>
+        <li><a href="#stock">สินค้า &amp; สต็อก</a>: เพิ่มสินค้า แล้ว <a href="#receive">รับของเข้า</a> แบบ "ยอดตั้งต้น"</li>
+        <li><a href="#portfolio">ผลงานหน้าเว็บ</a>: ใส่ภาพงานจริง 3–6 ภาพต่อบริการ</li>
+        <li>ส่งลิงก์ <code>/exec</code> ให้ Claude → ได้<a href="#apps">แอป Android 2 ตัว</a></li></ol></div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+  <h2>บทบาท: แต่ละคนเห็นเท่าที่ต้องใช้</h2>
+  <p class="sub">ลูกค้าไม่เห็นสต็อก ราคา หรือต้นทุนเลย ช่างไม่เห็นเงินทั้งสองแบบ ฝ่ายขายไม่เห็นต้นทุน คลังไม่เห็นราคาขาย เมนูด้านซ้าย (หรือแถบล่างบนมือถือ) แสดงเฉพาะหน้าที่บทบาทนั้นใช้ได้</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>บทบาท</th><th>หน้าที่ใช้</th><th class="c">ราคาขาย</th><th class="c">ต้นทุน</th></tr></thead>
+    <tbody>
+      <tr><td data-l="บทบาท"><b>เจ้าของ</b></td><td data-l="หน้าที่ใช้">ทุกหน้า รวมถึงเพิ่ม ปิด และรีเซ็ตบัญชีผู้ใช้</td><td class="c" data-l="ราคาขาย"><span class="y">เห็น</span></td><td class="c" data-l="ต้นทุน"><span class="y">เห็น</span></td></tr>
+      <tr><td data-l="บทบาท"><b>ผู้จัดการ</b></td><td data-l="หน้าที่ใช้">ทุกหน้า ยกเว้นบัญชีผู้ใช้ · อนุมัติใบเบิก</td><td class="c" data-l="ราคาขาย"><span class="y">เห็น</span></td><td class="c" data-l="ต้นทุน"><span class="y">เห็น</span></td></tr>
+      <tr><td data-l="บทบาท"><b>ฝ่ายขาย</b></td><td data-l="หน้าที่ใช้">คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา ดูสต็อก</td><td class="c" data-l="ราคาขาย"><span class="y">เห็น</span></td><td class="c" data-l="ต้นทุน"><span class="n">ไม่เห็น</span></td></tr>
+      <tr><td data-l="บทบาท"><b>คลังสินค้า</b></td><td data-l="หน้าที่ใช้">รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า</td><td class="c" data-l="ราคาขาย"><span class="n">ไม่เห็น</span></td><td class="c" data-l="ต้นทุน"><span class="y">เห็น</span></td></tr>
+      <tr><td data-l="บทบาท"><b>ช่าง</b></td><td data-l="หน้าที่ใช้">ขอเบิกของ ดูสต็อก ดูใบเบิกของตัวเอง</td><td class="c" data-l="ราคาขาย"><span class="n">ไม่เห็น</span></td><td class="c" data-l="ต้นทุน"><span class="n">ไม่เห็น</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="dash"><div class="wrap">
+  <h2>หน้าแรก: สิ่งที่ต้องดูวันนี้</h2>
+  <div class="screen">
+    <div><p>เปิดมาเจอทันทีหลังเข้าระบบ แต่ละบทบาทเห็นการ์ดต่างกัน กดการ์ดหรือรายการเพื่อไปที่งานนั้นได้เลย</p>
+      <ul><li><b>สินค้าใกล้หมด</b> — ถึงจุดสั่งซื้อหรือติดลบ</li><li><b>ใบเบิกรออนุมัติ</b> / <b>อนุมัติแล้ว รอจ่ายของ</b></li><li><b>ใบเสนอราคารอลูกค้าตอบ</b> พร้อมยอดรวม และจำนวนวันที่ส่งไปแล้ว</li><li><b>คำขอสำรวจใหม่</b> จากหน้าเว็บ</li><li><b>งานกำลังติดตั้ง</b> (รอติดตั้ง + กำลังติดตั้ง)</li><li><b>มูลค่าสต็อก (ทุน)</b> — เฉพาะคนที่ดูต้นทุนได้</li></ul>
+      <p>ปุ่มลัดด้านบน: <b>ขอเบิกของ</b> · <b>รับของเข้า</b> · <b>สร้างใบเสนอราคา</b> · ตัวเลขสีแดงในเมนูคือจำนวนงานที่รออยู่</p></div>
+    <figure class="fig"><div class="desk"><img src="shots/dash.jpg" alt="หน้าแรกของเจ้าของบนคอมพิวเตอร์" loading="lazy"></div><figcaption>หน้าแรกของเจ้าของ</figcaption></figure>
+  </div>
+  <div class="screen rev">
+    <div class="shots"><figure class="fig"><div class="phone"><img src="shots/dash-tech.jpg" alt="หน้าแรกของช่างบนมือถือ" loading="lazy"></div><figcaption>หน้าแรกของช่าง (มือถือ)</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/menu-phone.jpg" alt="เมนูทั้งหมดบนมือถือ" loading="lazy"></div><figcaption>ปุ่ม "เมนู" แถบล่าง</figcaption></figure></div>
+    <div><h3>บนมือถือ</h3><p>เมนูหลักอยู่ที่แถบล่าง (ต่างกันตามบทบาท) ปุ่ม <b>เมนู</b> ขวาสุดเปิดทุกหน้า และมีปุ่ม เปลี่ยนธีม 🌙 · เปลี่ยนรหัสผ่าน 🔑 · ออกจากระบบ</p>
+      <div class="rule">"ออกจากระบบ" จะออกจาก<b>ทุกเครื่อง</b>ของบัญชีนั้น — ใช้เมื่อทำมือถือหายหรือยืมเครื่องคนอื่น</div></div>
+  </div>
+</div></section>
+
+<section class="band" id="leads"><div class="wrap">
+  <h2>คำขอสำรวจ: ลูกค้าที่กดจากหน้าเว็บ</h2>
+  <div class="screen">
+    <div><div class="flow"><span>ใหม่</span><i>→</i><span>ติดต่อแล้ว</span><i>→</i><span>นัดสำรวจ</span><i>→</i><span>เป็นโครงการ</span><i>หรือ</i><span>ปิด</span></div>
+      <ol><li>เปิดคำขอ ดูบริการที่ลูกค้าเลือก พื้นที่ เบอร์ (กดโทรได้เลย) และรายละเอียด</li><li>เลือก<b>สถานะ</b> และ<b>ผู้รับผิดชอบ</b> เขียนบันทึก → <b>บันทึก</b></li><li>เมื่อจะเสนอราคา กด <b>สร้างโครงการ</b> — ระบบสร้างลูกค้าและโครงการให้จากข้อมูลในฟอร์ม แล้วพาไปหน้าโครงการ</li></ol>
+      <p class="note">คำขอเก็บในแท็บซ่อน <code>_คำขอสำรวจ</code> · ฟอร์มกันสแปมด้วยช่องซ่อน เวลากรอกขั้นต่ำ และนับเบอร์เดิมใน 10 นาทีเป็นคำขอเดียว</p></div>
+    <figure class="fig"><div class="desk"><img src="shots/leads.jpg" alt="หน้าคำขอสำรวจ" loading="lazy"></div><figcaption>รายการคำขอสำรวจ</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="crm"><div class="wrap">
+  <h2>ลูกค้าและโครงการ: หนึ่งงานติดตั้งคือหนึ่งโครงการ</h2>
+  <div class="flow"><span>สำรวจ</span><i>→</i><span>เสนอราคา</span><i>→</i><span>รอติดตั้ง</span><i>→</i><span>กำลังติดตั้ง</span><i>→</i><span>ส่งมอบ</span><i>หรือ</i><span>ยกเลิก</span></div>
+  <p class="sub">สถานะโครงการเปลี่ยนเองตามงาน: ส่งใบเสนอราคา → "เสนอราคา" · ลูกค้าอนุมัติ → "รอติดตั้ง" · คลังจ่ายของครั้งแรก → "กำลังติดตั้ง" · "ส่งมอบ" ให้กดเองที่ <b>แก้ไข</b></p>
+  <div class="two">
+    <figure class="fig"><div class="desk"><img src="shots/project.jpg" alt="หน้ารายละเอียดโครงการ" loading="lazy"></div><figcaption>หน้าโครงการ: ข้อมูลหน้างาน ใบเสนอราคา ใบเบิก และของที่จ่ายไปงานนี้</figcaption></figure>
+    <figure class="fig"><div class="desk"><img src="shots/customers.jpg" alt="หน้าลูกค้า" loading="lazy"></div><figcaption>หน้าลูกค้า: ใช้รหัสเดิมเมื่อลูกค้ามีงานใหม่</figcaption></figure>
+  </div>
+  <ul style="margin-top:16px"><li><b>เพิ่มลูกค้า</b>: ชื่อบุคคล/นิติบุคคล เลขผู้เสียภาษี (13 หลัก) สาขา ผู้ติดต่อ โทร อีเมล ที่อยู่ออกเอกสาร — ได้รหัส C-0001…</li><li><b>เพิ่มโครงการ</b>: ลูกค้า ชื่องาน ระบบหลัก ที่อยู่ติดตั้ง ลิงก์แผนที่ ผู้ประสานงาน วันเริ่ม/กำหนดส่ง — ได้รหัส P-0001…</li></ul>
+</div></section>
+
+<section class="band" id="quotes"><div class="wrap">
+  <h2>ใบเสนอราคา: ร่าง ตรวจ สร้าง PDF ส่งลูกค้า</h2>
+  <div class="flow"><span>ร่าง</span><i>→</i><span>ส่งแล้ว (รอลูกค้าตอบ)</span><i>→</i><span>อนุมัติ</span><i>หรือ</i><span>ยกเลิก</span></div>
+  <div class="screen">
+    <div><ol class="steps">
+      <li><div><h3>สร้าง</h3><p><b>ใบเสนอราคา → สร้างใบเสนอราคา</b> → เลือกลูกค้า (หรือเพิ่มลูกค้าใหม่ในช่องเดียวกัน) และโครงการ → <b>สร้างและเริ่มใส่รายการ</b> ได้เลขที่ QT-ปีเดือน-ลำดับ</p></div></li>
+      <li><div><h3>ใส่รายการ</h3><p>พิมพ์ค้นสินค้าแล้วแตะเพื่อเพิ่ม (ราคาตั้งต้นจากราคาอ้างอิง แก้ได้) · <b>ค่าแรง / บริการ</b> เพิ่มบรรทัดที่พิมพ์เอง · จำนวนเงิน = จำนวน × ราคา ปัดสองตำแหน่ง · ภาษี 7% ตั้งต่อใบได้ → <b>บันทึก</b></p></div></li>
+      <li><div><h3>ตรวจและทำ PDF</h3><p><b>ดูตัวอย่าง / PDF</b> → <b>สร้าง PDF</b> บันทึกไฟล์ใน Drive โฟลเดอร์ <code>IN IDEA NETWORK/ใบเสนอราคา</code> และเก็บลิงก์ในทะเบียนราคา → <b>เปิด PDF</b> แล้วส่งให้ลูกค้าทาง LINE หรืออีเมล · หรือ <b>พิมพ์ / บันทึก PDF</b> จากเบราว์เซอร์</p></div></li>
+      <li><div><h3>ส่งแล้ว → ลูกค้าตอบ</h3><p><b>ส่งให้ลูกค้าแล้ว</b> (ชื่อลูกค้าบนเอกสารถูกบันทึกตามวันนั้น และแก้ไม่ได้จนกว่าจะ <b>กลับเป็นร่าง</b>) · ลูกค้าตกลง → <b>ลูกค้าอนุมัติ</b> · ปฏิเสธ → <b>ยกเลิกใบนี้</b> · ทำฉบับใหม่จากของเดิม → <b>คัดลอกเป็นฉบับใหม่</b></p></div></li>
+    </ol></div>
+    <div class="stack" style="display:grid;gap:18px">
+      <figure class="fig"><div class="desk"><img src="shots/quote-edit.jpg" alt="หน้าแก้ใบเสนอราคา" loading="lazy"></div><figcaption>แก้ใบเสนอราคา: ยอดรวมและตัวอักษรภาษาไทยคำนวณทันที</figcaption></figure>
+      <figure class="fig"><div class="desk"><img src="shots/quote-preview.jpg" alt="ตัวอย่างใบเสนอราคาและปุ่มสร้าง PDF" loading="lazy"></div><figcaption>ตัวอย่างก่อนส่ง และปุ่ม "เปิด PDF" หลังสร้างแล้ว</figcaption></figure>
+    </div>
+  </div>
+  <div class="dont">ลิงก์ PDF เปิดได้ทุกคนที่มีลิงก์ — ส่งให้ลูกค้ารายนั้นเท่านั้น สร้าง PDF ใหม่ ไฟล์เก่าของใบเดียวกันจะย้ายไปถังขยะให้เอง</div>
+  <div class="two" style="margin-top:18px">
+    <figure class="fig"><div class="desk"><img src="shots/quotes.jpg" alt="รายการใบเสนอราคา" loading="lazy"></div><figcaption>รายการใบเสนอราคา แยกแท็บตามสถานะ</figcaption></figure>
+    <figure class="fig"><div class="desk"><img src="shots/quote-new.jpg" alt="หน้าต่างสร้างใบเสนอราคา" loading="lazy"></div><figcaption>สร้างใบเสนอราคา: เลือกลูกค้าและโครงการ</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:12px">ฝ่ายขายไม่เห็นการ์ด "กำไรขั้นต้น" — เจ้าของและผู้จัดการเห็นทุนอุปกรณ์และส่วนต่างก่อน VAT ของแต่ละใบ</p>
+</div></section>
+
+<section class="band" id="reqs"><div class="wrap">
+  <h2>ใบเบิก: ช่างขอ ผู้จัดการอนุมัติ คลังจ่าย</h2>
+  <div class="flow"><span>รออนุมัติ</span><i>→</i><span>อนุมัติ</span><i>→</i><span>จ่ายแล้ว</span><i>หรือ</i><span>ไม่อนุมัติ</span><i>/</i><span>ยกเลิก</span></div>
+  <div class="shots" style="margin-top:8px">
+    <figure class="fig"><div class="phone"><img src="shots/req-new.jpg" alt="หน้าขอเบิกของบนมือถือ" loading="lazy"></div><figcaption>1 · ช่างขอเบิก</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/req-sent.jpg" alt="ใบเบิกที่ส่งแล้ว รออนุมัติ" loading="lazy"></div><figcaption>2 · ส่งแล้ว รออนุมัติ</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/req-issue.jpg" alt="หน้าต่างจ่ายของตามใบเบิก" loading="lazy"></div><figcaption>4 · คลังจ่ายของ</figcaption></figure>
+  </div>
+  <div class="screen">
+    <div><ol><li><b>ช่าง</b>: แถบล่าง <b>ใบเบิก → ขอเบิกของ</b> → เลือกโครงการ จุดเก็บ (คลังหรือรถช่าง) วันที่ต้องใช้ → ค้นสินค้า ใส่จำนวน (เห็นยอดที่มีในจุดเก็บนั้น) → <b>ส่งขออนุมัติ</b></li>
+      <li><b>ผู้จัดการ</b> (หรือเจ้าของ): เปิดใบเบิกจากหน้าแรก → <b>อนุมัติ</b> หรือ <b>ไม่อนุมัติ</b> พร้อมเหตุผล · อนุมัติใบของตัวเองไม่ได้ (ยกเว้นเจ้าของ)</li>
+      <li>ระหว่างรอจ่าย ของจะถูก "จอง" ไว้ ยังไม่ตัดสต็อก</li>
+      <li><b>คลังสินค้า</b>: เปิดใบที่อนุมัติแล้ว → <b>จ่ายของ</b> → แก้จำนวนที่ส่งมอบจริงได้ (ไม่เกินที่ขอ) → <b>ยืนยันจ่ายของ ตัดสต็อก</b></li></ol>
+      <div class="rule"><b>สต็อกลดตอนกด "จ่ายของ" เท่านั้น</b> และจ่ายเกินยอดในจุดเก็บนั้นไม่ได้ · ทุกบรรทัดที่จ่ายถูกเขียนลงแท็บ <b>รับเบิก</b> เป็น "เบิกออก" ผูกกับเลขใบเบิกและโครงการ</div>
+      <p>ผู้ขอหรือผู้อนุมัติกด <b>ยกเลิกใบเบิก</b> ได้ก่อนจ่ายของ</p></div>
+    <figure class="fig"><div class="desk"><img src="shots/req-approve.jpg" alt="ผู้จัดการเปิดใบเบิกเพื่ออนุมัติ" loading="lazy"></div><figcaption>3 · ผู้จัดการอนุมัติบนคอมพิวเตอร์</figcaption></figure>
+  </div>
+  <figure class="fig" style="margin-top:20px"><div class="desk"><img src="shots/reqs.jpg" alt="รายการใบเบิก" loading="lazy"></div><figcaption>รายการใบเบิก แยกแท็บตามสถานะ (ช่างเห็นเฉพาะของตัวเอง)</figcaption></figure>
+</div></section>
+
+<section class="band" id="stock"><div class="wrap">
+  <h2>สินค้าและสต็อก: คงเหลือ = รับเข้า − เบิกออก</h2>
+  <div class="screen">
+    <div><ul><li>แท็บ <b>ทั้งหมด · ใกล้หมด · ติดลบ · เลิกใช้</b> และกรองตามหมวด (LAN FIBER CCTV NET SMART) ค้นได้ทั้งชื่อ รหัส ยี่ห้อ สเปก</li>
+      <li>สถานะคำนวณแบบเดียวกับสูตรในชีต: <span class="tag">ปกติ</span><span class="tag">ถึงจุดสั่งซื้อ</span><span class="tag">ติดลบ</span></li>
+      <li>เปิดสินค้า → เห็นยอดแยกตามจุดเก็บ ยอดจอง ของที่พร้อมจ่าย และประวัติเข้า-ออกทุกครั้ง</li>
+      <li><b>เพิ่มสินค้า</b>: หมวด ชื่อ/รุ่น หน่วย (สายลงเป็นเมตร) จุดสั่งซื้อ ยี่ห้อ รุ่นผู้ผลิต สเปก ผู้จำหน่ายหลัก ต้นทุนและราคาขายอ้างอิง → ได้รหัสตามหมวด เช่น LAN-0001</li>
+      <li>เลิกขายรุ่นไหน ให้เอาเครื่องหมาย "ยังใช้งาน" ออก — ซ่อนจากการเบิกและใบเสนอราคา แต่ประวัติยังอยู่</li></ul></div>
+    <figure class="fig"><div class="desk"><img src="shots/stock.jpg" alt="หน้าสินค้าและสต็อก" loading="lazy"></div><figcaption>สินค้า &amp; สต็อก</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:18px">
+    <figure class="fig"><div class="desk"><img src="shots/product.jpg" alt="หน้ารายละเอียดสินค้าพร้อมประวัติ" loading="lazy"></div><figcaption>รายละเอียดสินค้า: แยกตามจุดเก็บ และประวัติ</figcaption></figure>
+    <figure class="fig"><div class="desk"><img src="shots/product-new.jpg" alt="หน้าต่างเพิ่มสินค้า" loading="lazy"></div><figcaption>เพิ่มสินค้า</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="receive"><div class="wrap">
+  <h2>รับของเข้า: ซื้อเข้า ยอดตั้งต้น หรือคืนจากหน้างาน</h2>
+  <div class="screen rev">
+    <figure class="fig"><div class="desk"><img src="shots/receive.jpg" alt="หน้ารับของเข้า" loading="lazy"></div><figcaption>รับของเข้า</figcaption></figure>
+    <div><ul><li><b>ซื้อเข้า</b> — เลือกผู้จำหน่าย ใส่ต้นทุนจริงต่อหน่วย (ถ้าดูต้นทุนได้) และลิงก์หลักฐาน/เลขที่บิล</li>
+      <li><b>ยอดตั้งต้น</b> — ครั้งเดียวต่อสินค้าต่อจุดเก็บ ตอนเริ่มใช้ระบบ</li>
+      <li><b>คืนจากหน้างาน</b> — ของเหลือจากโครงการ ต้องเลือกโครงการ</li></ul>
+      <p>ใส่ได้หลายรายการในเอกสารเดียว ได้เลขที่ RC-ปีเดือน-ลำดับ และบันทึกลงแท็บ <b>รับเบิก</b> เป็น "รับเข้า" — ยอดในแท็บ <b>สินค้า</b> เปลี่ยนตามสูตรทันที</p>
+      <div class="shots"><figure class="fig"><div class="phone"><img src="shots/receive-phone.jpg" alt="รับของเข้าบนมือถือ" loading="lazy"></div><figcaption>บนมือถือของคลัง</figcaption></figure></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="portfolio"><div class="wrap">
+  <h2>ผลงานหน้าเว็บ: ภาพงานจริงที่ลูกค้าเห็น</h2>
+  <div class="screen">
+    <div><ol><li><b>เพิ่มรูปผลงาน</b> → เลือกรูป (ถ่ายใหม่ได้บนมือถือ) → บริการ สถานที่ ชื่อผลงาน คำอธิบายสั้น → <b>อัปโหลด</b></li>
+      <li>ระบบย่อรูปเหลือ 1600 px และลบข้อมูลตำแหน่ง GPS ก่อนอัปโหลด เก็บใน Drive โฟลเดอร์ <code>IN IDEA NETWORK/ผลงานหน้าเว็บ</code></li>
+      <li><b>ซ่อน</b> / <b>แสดง</b> ได้ทุกเมื่อ — รูปที่แสดงบนเว็บเปิดได้ด้วยลิงก์ รูปที่ซ่อนเป็นไฟล์ส่วนตัว</li>
+      <li><b>แก้ไข</b> ข้อความ หรือ 🗑 <b>ลบ</b> (ไฟล์ย้ายไปถังขยะใน Drive)</li></ol>
+      <p class="note">ไม่ใส่หน้าคน ป้ายทะเบียน หรือข้อมูลลูกค้าที่ไม่ได้ขออนุญาต</p></div>
+    <figure class="fig"><div class="desk"><img src="shots/portfolio.jpg" alt="หน้าผลงานหน้าเว็บ" loading="lazy"></div><figcaption>ผลงานหน้าเว็บ</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="team"><div class="wrap">
+  <h2>ทีมงานและบัญชี: หนึ่งคนหนึ่งบัญชี</h2>
+  <div class="screen">
+    <div><ol><li><b>เพิ่มพนักงาน</b>: ชื่อแสดงผล หน้าที่ โทรศัพท์งาน อีเมลงาน → ได้รหัส E-0001… (ลงแท็บ ทีมงาน)</li>
+      <li><b>เพิ่มบัญชี</b>: ชื่อผู้ใช้ (a-z 0-9 . _ -) บทบาท และผูกกับพนักงาน → ระบบให้<b>รหัสใช้ครั้งเดียว</b> ส่งให้เจ้าตัวแบบตัวต่อตัว เขาตั้งรหัสใหม่ตอนเข้าครั้งแรก</li>
+      <li><b>รีเซ็ตรหัส</b> เมื่อพนักงานลืม · <b>แก้ไข</b> เพื่อเปลี่ยนบทบาทหรือปิดบัญชี (เครื่องที่เข้าอยู่จะออกทันที)</li>
+      <li>พนักงานลาออก: แก้ไขพนักงาน → สถานะ <b>พ้นสภาพ</b> บัญชีถูกปิดอัตโนมัติ</li></ol>
+      <div class="rule">สร้างบัญชีเจ้าของสำรองอีก 1 บัญชี เผื่อวันที่ลืมรหัส (หรือรีเซ็ตจากเมนูในชีตได้)</div></div>
+    <div style="display:grid;gap:18px">
+      <figure class="fig"><div class="desk"><img src="shots/team.jpg" alt="หน้าทีมงานและบัญชี" loading="lazy"></div><figcaption>ทีมงาน &amp; บัญชี</figcaption></figure>
+      <figure class="fig"><div class="desk"><img src="shots/user-new.jpg" alt="หน้าต่างเพิ่มบัญชีผู้ใช้" loading="lazy"></div><figcaption>เพิ่มบัญชีผู้ใช้</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="settings"><div class="wrap">
+  <h2>ข้อมูลบริษัท: หัวเอกสาร หน้าเว็บ จุดเก็บ ผู้จำหน่าย</h2>
+  <div class="screen rev">
+    <figure class="fig"><div class="desk"><img src="shots/settings.jpg" alt="หน้าข้อมูลบริษัท" loading="lazy"></div><figcaption>ข้อมูลบริษัท</figcaption></figure>
+    <div><ul><li><b>ชื่อ ชื่อนิติบุคคล ที่อยู่ เลขผู้เสียภาษี</b> → หัวใบเสนอราคา</li><li><b>โทร LINE อีเมล พื้นที่ให้บริการ</b> → หัวใบเสนอราคาและหน้าเว็บลูกค้า</li><li><b>VAT</b> (0.07 = 7%) · <b>ยืนราคากี่วัน</b> · <b>เงื่อนไขชำระเงิน</b> · <b>ข้อความท้ายใบเสนอราคา</b> — ค่าตั้งต้นของใบใหม่</li><li><b>จุดเก็บ</b>: คลังและรถช่าง (W-01, W-02…) พร้อมผู้ดูแล</li><li><b>ผู้จำหน่าย</b>: ชื่อ ผู้ติดต่อ เงื่อนไขชำระ ช่องทางเคลม (V-0001…)</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="audit"><div class="wrap">
+  <div class="screen">
+    <div><h2>บันทึกการใช้งาน: ใครทำอะไรเมื่อไร</h2><p>ทุกการเปลี่ยนแปลงถูกบันทึก: เข้าระบบ (รวมถึงรหัสผิด) เพิ่ม/แก้ข้อมูล อนุมัติ จ่ายของ ส่งใบเสนอราคา สร้าง PDF ค้นหาได้จากชื่อผู้ใช้ การกระทำ หรือเลขที่เอกสาร</p><p class="note">เจ้าของและผู้จัดการดูได้ · เก็บในแท็บซ่อน <code>_บันทึกการใช้งาน</code></p></div>
+    <figure class="fig"><div class="desk"><img src="shots/audit.jpg" alt="หน้าบันทึกการใช้งาน" loading="lazy"></div><figcaption>บันทึกการใช้งาน</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="sheet"><div class="wrap">
+  <h2>ชีตบริษัท: ฐานข้อมูลของระบบ</h2>
+  <div class="screen">
+    <div><p>ฉบับนี้อ่านและเขียนชีตบริษัทโดยตรง หน้า <b>ชีตบริษัท</b> ในหลังบ้านบอกจำนวนแถวของแต่ละแท็บ และมีปุ่ม <b>เปิดชีต</b> (เปิดได้เฉพาะบัญชี Google ที่ได้รับแชร์)</p>
+      <ul><li>แท็บเดิม: สินค้า · รับเบิก · ทะเบียนราคา · รายการราคา · ลูกค้า · โครงการ · ผู้จำหน่าย · ทีมงาน · จุดเก็บ · อุปกรณ์ติดตั้ง · หมวดระบบ — สูตรเดิมยังทำงาน</li>
+        <li>คอลัมน์เพิ่ม "(ระบบ)": ทะเบียนราคา O–R · โครงการ N · สินค้า P · จุดเก็บ F</li>
+        <li>แท็บซ่อน (ขึ้นต้นด้วย _): ใบเบิก รายการเบิก คำขอสำรวจ บัญชีผู้ใช้ (รหัสผ่านเก็บแบบแฮช) บันทึกการใช้งาน ผลงานหน้าเว็บ ตั้งค่า</li></ul></div>
+    <figure class="fig"><div class="desk"><img src="shots/sheet.jpg" alt="หน้าชีตบริษัทในหลังบ้าน" loading="lazy"></div><figcaption>หน้าชีตบริษัท</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:6px">
+    <div><div class="dont"><b>อย่าย้าย ลบ หรือแทรกคอลัมน์</b> — ระบบจะหยุดและบอกว่าคอลัมน์ไหนผิด (เพิ่มคอลัมน์ใหม่ได้ทางขวาสุด)</div>
+      <div class="dont"><b>อย่าแก้แท็บที่ขึ้นต้นด้วย _</b> และ<b>อย่าแชร์ชีต</b>ให้ลูกค้าหรือคนนอก</div></div>
+    <div><div class="rule">แก้ข้อมูลในชีตโดยตรงได้ (เช่น แก้ชื่อสินค้า) ระบบเห็นทันที แต่ควรใช้รหัสและสถานะตามรายการเลือกของชีต และแนะนำให้แก้ผ่านหลังบ้านเป็นหลัก</div></div>
+  </div>
+</div></section>
+
+<section class="band" id="site"><div class="wrap">
+  <h2>หน้าเว็บลูกค้า: บริการ 4 หมวด ปุ่มเดียว "ขอสำรวจหน้างาน"</h2>
+  <p class="sub">ลิงก์ <code>…/exec</code> — เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi/เราเตอร์ · Smart Systems พร้อมภาพผลงานจริงที่เจ้าของเลือกแสดง ลูกค้าได้เลขที่คำขอ SR-ปีเดือน-ลำดับ ทันที</p>
+  <div class="shots">
+    <figure class="fig"><div class="phone"><img src="shots/site-hero.jpg" alt="หน้าแรกเว็บลูกค้า" loading="lazy"></div><figcaption>หน้าแรก</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/site-services.jpg" alt="บริการ 4 หมวด" loading="lazy"></div><figcaption>บริการ 4 หมวด</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/site-work.jpg" alt="ผลงานจริง" loading="lazy"></div><figcaption>ผลงานจริง</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/site-form.jpg" alt="ฟอร์มขอสำรวจหน้างาน" loading="lazy"></div><figcaption>ฟอร์มขอสำรวจ</figcaption></figure>
+    <figure class="fig"><div class="phone"><img src="shots/site-done.jpg" alt="ส่งคำขอสำเร็จ" loading="lazy"></div><figcaption>ส่งสำเร็จ ได้เลขที่</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:12px">กด "ขอสำรวจงานนี้" ใต้บริการไหน ฟอร์มจะติ๊กบริการนั้นให้ · เบอร์ LINE พื้นที่ให้บริการ มาจากหน้า ข้อมูลบริษัท · ลูกค้าไม่เห็นสต็อก ราคา ต้นทุน หรือชีต</p>
+</div></section>
+
+<section class="band" id="apps"><div class="wrap">
+  <h2>แอป Android 2 ตัว: ทีมงานและลูกค้า</h2>
+  <div class="two">
+    <div class="card"><h3>IN IDEA ทีมงาน <span class="tag">ไอคอนสีเข้ม</span></h3><ul><li>เปิดหลังบ้าน (<code>?page=admin</code>) ทันที เข้าระบบด้วยบัญชีเดียวกับบนเว็บ</li><li>ถ่ายรูปหรือเลือกจากอัลบั้มในช่องรูป</li><li>ใบเสนอราคา: <b>พิมพ์ / บันทึก PDF</b> เป็น A4 จากในแอป · <b>เปิด PDF</b> ใน Drive</li><li>ลิงก์แผนที่ โทร Drive LINE เปิดในแอปของมันเอง</li><li>เปลี่ยนลิงก์ระบบได้ในแอป (ปุ่ม "เปลี่ยนที่อยู่เซิร์ฟเวอร์" เมื่อต่อไม่ได้)</li></ul></div>
+    <div class="card"><h3>IN IDEA NETWORK <span class="tag">ไอคอนสีน้ำเงิน</span></h3><ul><li>สำหรับลูกค้า: ดูบริการ ผลงาน และกด <b>ขอสำรวจหน้างาน</b></li><li>กดโทรหรือ LINE หาบริษัทได้จากในแอป</li><li>ไม่มีทางเข้าหลังบ้าน</li><li>ส่งไฟล์ให้ลูกค้าทาง LINE ได้เลย</li></ul></div>
+  </div>
+  <ol class="steps" style="margin-top:22px">
+    <li><div><h3>รับไฟล์แอป</h3><p>ส่งลิงก์ <code>/exec</code> ของคุณให้ Claude → ได้ไฟล์ <b>IN-IDEA-ทีมงาน.apk</b> และ <b>IN-IDEA-NETWORK-ลูกค้า.apk</b> ที่ตั้งลิงก์ไว้ให้แล้ว</p></div></li>
+    <li><div><h3>ติดตั้ง</h3><p>แตะไฟล์ .apk → ถ้าเครื่องถาม ให้อนุญาต <b>ติดตั้งแอปที่ไม่รู้จัก</b> กับแอปที่ใช้เปิดไฟล์ (LINE, ไฟล์, Chrome) → <b>ติดตั้ง</b> → เปิดแอป</p></div></li>
+    <li><div><h3>iPhone</h3><p>เปิดลิงก์ใน Safari → ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> (ทีมงานใช้ลิงก์ <code>?page=admin</code>)</p></div></li>
+  </ol>
+  <p class="note">แอปเวอร์ชันใหม่ติดตั้งทับของเดิมได้ ถ้าเครื่องแจ้งว่าลายเซ็นไม่ตรง ให้ลบแอปเก่าก่อนแล้วติดตั้งใหม่ (ข้อมูลไม่หาย เพราะทุกอย่างอยู่ในชีต)</p>
+</div></section>
+
+<section class="band" id="menu"><div class="wrap">
+  <h2>เมนู IN IDEA NETWORK ในชีต (เจ้าของ)</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>เมนู</th><th>ใช้เมื่อ</th></tr></thead>
+    <tbody>
+      <tr><td data-l="เมนู"><b>ตั้งค่าระบบ / สร้างบัญชีเจ้าของ</b></td><td data-l="ใช้เมื่อ">ครั้งแรก · กดซ้ำได้ (บอกลิงก์หลังบ้านและชื่อบัญชีเจ้าของที่มีอยู่)</td></tr>
+      <tr><td data-l="เมนู"><b>รีเซ็ตรหัสบัญชีเจ้าของ</b></td><td data-l="ใช้เมื่อ">เจ้าของลืมรหัส → ได้รหัสใช้ครั้งเดียวใหม่ และทุกเครื่องที่เข้าอยู่จะออก</td></tr>
+      <tr><td data-l="เมนู"><b>ขยายชีตให้รองรับข้อมูลมากขึ้น</b></td><td data-l="ใช้เมื่อ">ระบบแจ้งว่า "กฎตรวจสอบข้อมูลในชีตไม่รับข้อมูล" หรือชีตยาวเกิน 1,000 แถว</td></tr>
+      <tr><td data-l="เมนู"><b>ลิงก์หน้าเว็บ</b></td><td data-l="ใช้เมื่อ">ดูลิงก์หน้าลูกค้าและหลังบ้าน</td></tr>
+      <tr><td data-l="เมนู"><b>เชื่อมกับเว็บไซต์ของบริษัท</b> / <b>ยกเลิกการเชื่อม</b></td><td data-l="ใช้เมื่อ">เฉพาะตอนย้ายไปเวอร์ชันเซิร์ฟเวอร์ในอนาคต — ฉบับชีตไม่ต้องใช้</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="update"><div class="wrap">
+  <div class="two">
+    <div><h2>อัปเดตระบบเมื่อ Claude แก้โค้ด</h2><p>Claude อัปโหลดโค้ดใหม่เข้าสคริปต์ในชีต แต่เว็บแอปจะใช้โค้ดใหม่เมื่อคุณกดสร้างเวอร์ชันใหม่:</p>
+      <ol><li>ชีต → <b>ส่วนขยาย → Apps Script</b></li><li><b>ทำให้ใช้งานได้ → จัดการการทำให้ใช้งานได้</b></li><li>รูปดินสอ ✏️ <b>แก้ไข</b> → เวอร์ชัน: <b>เวอร์ชันใหม่</b> → <b>ทำให้ใช้งานได้</b></li></ol>
+      <p>ลิงก์ <code>/exec</code> เดิมใช้ต่อได้ แอปไม่ต้องติดตั้งใหม่</p></div>
+    <div class="card"><h3>ความปลอดภัยที่ระบบดูแลให้</h3><ul><li>รหัสผ่านอย่างน้อย 10 ตัว เก็บแบบแฮช ไม่มีใครอ่านได้</li><li>รหัสผิด 5 ครั้งล็อกบัญชี 15 นาที</li><li>เข้าระบบอยู่ได้ 3 วันต่อเครื่อง แล้วต้องเข้าใหม่</li><li>เปลี่ยนรหัส เปลี่ยนบทบาท หรือปิดบัญชี = เครื่องเดิมออกทันที</li><li>ลูกค้าเรียกได้เฉพาะหน้าเว็บและฟอร์มขอสำรวจ</li><li>ข้อความที่พิมพ์ไม่ถูกแปลงเป็นสูตรในชีต</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+  <h2>แก้ปัญหาที่พบบ่อย</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>อาการ</th><th>ทำอย่างไร</th></tr></thead>
+    <tbody>
+      <tr><td data-l="อาการ">มีแถบ "แอปพลิเคชันนี้สร้างขึ้นโดยผู้ใช้ Google Apps Script"</td><td data-l="ทำอย่างไร">ปกติของเว็บแอปบนบัญชี Gmail ทั่วไป ซ่อนไม่ได้ ไม่มีผลกับการใช้งาน</td></tr>
+      <tr><td data-l="อาการ">เปิดลิงก์แล้วขึ้น "ต้องได้รับสิทธิ์" หรือหน้าแดง</td><td data-l="ทำอย่างไร">เจ้าของเปิดลิงก์ <code>/exec</code> เองหนึ่งครั้งแล้วกดอนุญาต (หรือทำขั้นที่ 2 ใหม่)</td></tr>
+      <tr><td data-l="อาการ">กดแล้วช้า 1–3 วินาที</td><td data-l="ทำอย่างไร">ปกติของฉบับชีต (ทุกครั้งอ่านและเขียนชีตจริง) ถ้าวันหนึ่งต้องการเร็วกว่านี้ ย้ายไปเวอร์ชันเซิร์ฟเวอร์ได้</td></tr>
+      <tr><td data-l="อาการ">"ระบบกำลังบันทึกงานอื่น กรุณาลองใหม่"</td><td data-l="ทำอย่างไร">มีคนบันทึกพร้อมกันพอดี รอ 2–3 วินาทีแล้วกดอีกครั้ง</td></tr>
+      <tr><td data-l="อาการ">"แท็บ … คอลัมน์ … เป็น … แต่ระบบต้องการ …"</td><td data-l="ทำอย่างไร">มีคนย้ายหรือแทรกคอลัมน์ในชีต — ย้ายกลับให้หัวคอลัมน์ตรงตามข้อความ แล้วลองใหม่</td></tr>
+      <tr><td data-l="อาการ">"ชีตบริษัทไม่รับข้อมูลนี้ (กฎตรวจสอบข้อมูล)"</td><td data-l="ทำอย่างไร">เมนูในชีต <b>ขยายชีตให้รองรับข้อมูลมากขึ้น</b> แล้วบันทึกใหม่ · หรือรหัสที่อ้างถึงถูกลบไปจากชีต</td></tr>
+      <tr><td data-l="อาการ">พนักงานลืมรหัส</td><td data-l="ทำอย่างไร">เจ้าของ → ทีมงาน &amp; บัญชี → <b>รีเซ็ตรหัส</b></td></tr>
+      <tr><td data-l="อาการ">เจ้าของลืมรหัส</td><td data-l="ทำอย่างไร">เมนูในชีต <b>รีเซ็ตรหัสบัญชีเจ้าของ</b></td></tr>
+      <tr><td data-l="อาการ">"ลองเข้าสู่ระบบหลายครั้งเกินไป"</td><td data-l="ทำอย่างไร">รอ 15 นาที แล้วใช้รหัสที่ถูก</td></tr>
+      <tr><td data-l="อาการ">รูปผลงานไม่ขึ้นบนหน้าเว็บ</td><td data-l="ทำอย่างไร">ตรวจว่าตั้งเป็น "แสดงบนเว็บ" · บัญชี Google บางแบบห้ามแชร์ไฟล์ด้วยลิงก์ ระบบจะแจ้งตอนอัปโหลด</td></tr>
+      <tr><td data-l="อาการ">ใบเบิก "สต็อกไม่พอ"</td><td data-l="ทำอย่างไร">ดูยอดแยกจุดเก็บในหน้าสินค้า รับของเข้าก่อน หรือให้ช่างเปลี่ยนจุดเบิก</td></tr>
+      <tr><td data-l="อาการ">แอปขึ้น "ต่อระบบ IN IDEA NETWORK ไม่ได้"</td><td data-l="ทำอย่างไร">ตรวจอินเทอร์เน็ต → <b>ลองใหม่</b> · ถ้ายังไม่ได้ กด <b>เปลี่ยนที่อยู่เซิร์ฟเวอร์</b> แล้ววางลิงก์ <code>/exec</code></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">IN IDEA NETWORK · คู่มือฉบับชีต (Google Apps Script) · โค้ดอยู่ใน GitHub <code>Zerosun-rich/inidea-network</code> โฟลเดอร์ <code>gas/</code> (ระบบในชีต) และ <code>android/</code> (แอป) · อยากได้เวอร์ชันที่เร็วกว่าในอนาคต: โฟลเดอร์ <code>app/</code> (เวอร์ชันเซิร์ฟเวอร์)</div></footer>
