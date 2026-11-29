@@ -49,11 +49,17 @@ function actorFor_(token) {
   const u = find_('users', 'id', d.u);
   if (!u || !isTrue_(u.active) || Number(u.tv) !== d.v) return null;
   const e = u.employee_id ? find_('employees', 'id', u.employee_id) : null;
-  return { userId: Number(u.id), username: u.username, role: u.role, roleLabel: INI.ROLE_LABEL[u.role], perms: new Set(ROLE_PERMS[u.role] || []),
-    employeeId: u.employee_id || null, employeeName: e ? e.name : u.username, mustChange: isTrue_(u.must_change) };
+  // a หัวหน้า sees their team's work and may approve their team's requisitions ('team:lead')
+  const level = e && e.status !== 'พ้นสภาพ' ? String(e.level || '') : '', perms = new Set(ROLE_PERMS[u.role] || []);
+  if (level === 'หัวหน้า') perms.add('team:lead');
+  const lead = level === 'ลูกน้อง' && e.lead_id ? find_('employees', 'id', e.lead_id) : null;
+  return { userId: Number(u.id), username: u.username, role: u.role, roleLabel: INI.ROLE_LABEL[u.role], perms: perms,
+    employeeId: u.employee_id || null, employeeName: e ? e.name : u.username, mustChange: isTrue_(u.must_change),
+    level: level, isHead: level === 'หัวหน้า', leadId: lead ? lead.id : null, leadName: lead ? lead.name : '' };
 }
 const isTrue_ = v => v === true || v === 1 || v === '1' || String(v).toUpperCase() === 'TRUE';
-const meOut_ = (a, token) => ({ user: { username: a.username, name: a.employeeName, role: a.role, role_label: a.roleLabel, employee_id: a.employeeId, must_change: a.mustChange },
+const meOut_ = (a, token) => ({ user: { username: a.username, name: a.employeeName, role: a.role, role_label: a.roleLabel, employee_id: a.employeeId, must_change: a.mustChange,
+    level: a.level || '', is_head: !!a.isHead, lead_name: a.leadName || '' },
   perms: Array.from(a.perms), csrf: 'gas', token: token || undefined });
 
 function login_(username, password) {

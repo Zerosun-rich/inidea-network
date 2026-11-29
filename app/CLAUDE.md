@@ -2,13 +2,18 @@
 
 IN IDEA NETWORK: customer site `/` (UniFi look, 4 services, one CTA "ขอสำรวจหน้างาน") + team back office `/admin`
 (shadcn-style; Odoo-style flows). Node ≥ 22.13, zero npm dependencies, SQLite via `node:sqlite`. Read README.md first,
-run `npm test` (19 tests) and `npm run test:ui` (22 browser checks) before and after every change.
+run `npm test` (28 tests), `npm run test:ui` (22 browser checks) and `node test/ui/people.e2e.js` (19) before and after every change.
 
 ## Rules that must stay true
 - **Customers never see stock, prices or costs.** Public API = `/api/public/site` (services, company contact, published photos)
   and `/api/public/survey`. `test/api.test.js` checks the public JSON for cost/price/stock words — keep it passing.
 - **Roles** (`src/perms.js`): tech sees stock but no price/cost; sales sees selling price, never cost; stock sees cost, not price.
   Every admin route declares its permission in `src/app.js`; responses go through `strip()` (removes nested cost/price fields too).
+- **Team structure & people pages** (`src/domain/team.js`): `employees.level` หัวหน้า / ลูกน้อง + `lead_id` (one head, who must be an
+  active หัวหน้า; a head with ลูกทีม cannot step down or leave). An account whose employee is a หัวหน้า gets `team:lead` in `sessionFor`:
+  it sees and approves its ลูกทีม's requisitions (never its own). Pages: `/api/admin/exec` ภาพรวมผู้บริหาร (`exec:view` = owner/admin),
+  `/api/admin/team` ทีมของฉัน (heads; executives with `?lead=E-…`), `/api/admin/my` งานของฉัน (everyone). Money only with price:view /
+  cost:view. Same numbers as `../gas/src/Team.gs` — change both together.
 - **Stock** = Σ รับเข้า − Σ เบิกออก (the sheet formula). A requisition moves stock only at "จ่ายของ" (issue), never below zero at
   the chosen location, inside one `tx()`. Opening balance once per product per location. Statuses come from the sheet's dropdowns.
 - **Quotations**: amount = ROUND(qty×price,2), net = ROUND(subtotal×(1+VAT),2); lines editable only in ร่าง; names frozen at ส่งแล้ว.

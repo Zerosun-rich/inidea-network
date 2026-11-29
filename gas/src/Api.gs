@@ -52,8 +52,24 @@ function lookups_(a) {
     quote_defaults: c('quotes:edit') ? { vat_rate: Number(s.vat_rate), payment_terms: s.payment_terms, valid_days: Number(s.quote_valid_days) } : null, company_name: s.company_name
   }, a.perms);
 }
+/** A requisition may be seen by everyone who handles requisitions, its requester, and the requester's หัวหน้า. */
+const seesReq_ = (a, r) => a.perms.has('req:all') || a.perms.has('req:approve') || r.requester_user === a.userId || leadsRequisition_(teamData_(false), a, r);
+function mayApprove_(a, id) {
+  if (a.perms.has('req:approve')) return;
+  if (!leadsRequisition_(teamData_(false), a, getRequisition_(id))) fail_('อนุมัติได้เฉพาะใบเบิกของลูกทีมของคุณ', 403);
+}
+const canFn_ = a => p => a.perms.has(p);
 const ROUTES_ = [
   route_('GET', '/api/admin/dashboard', 'dash:view', x => iniStrip_(dashboard_(x.a), x.a.perms)),
+  // people pages: ภาพรวมผู้บริหาร · ทีมของฉัน (a หัวหน้า; an executive may open any team with ?lead=E-…) · งานของฉัน
+  route_('GET', '/api/admin/exec', 'exec:view', x => iniStrip_(execView_(teamData_(true), canFn_(x.a)), x.a.perms)),
+  route_('GET', '/api/admin/team', ['team:lead', 'exec:view'], x => {
+    const lead = text_(x.q.lead, { max: 12 });
+    if (lead && lead !== x.a.employeeId && !x.a.perms.has('exec:view')) fail_('ไม่มีสิทธิ์ดูทีมนี้', 403);
+    const id = lead || (x.a.isHead ? x.a.employeeId : '') || fail_('บัญชีนี้ไม่ได้เป็นหัวหน้าทีม', 404);
+    return iniStrip_(teamView_(teamData_(false), id, x.a, canFn_(x.a)), x.a.perms);
+  }),
+  route_('GET', '/api/admin/my', 'dash:view', x => iniStrip_(myWork_(teamData_(false), x.a, canFn_(x.a)), x.a.perms)),
   route_('GET', '/api/admin/lookups', 'dash:view', x => lookups_(x.a)),
   route_('GET', '/api/admin/products', 'stock:view', x => iniStrip_(listProducts_({ q: x.q.q, category: x.q.category, status: x.q.status, inactive: x.q.inactive === '1' }), x.a.perms)),
   route_('GET', '/api/admin/products/:id', 'stock:view', x => iniStrip_(getProduct_(x.p.id), x.a.perms)),
@@ -62,15 +78,22 @@ const ROUTES_ = [
   route_('GET', '/api/admin/movements', 'stock:view', x => iniStrip_(listMovements_({ product: x.q.product, doc: x.q.doc, project: x.q.project }), x.a.perms)),
   route_('GET', '/api/admin/receipts', 'stock:receive', x => iniStrip_(listReceipts_(), x.a.perms)),
   route_('POST', '/api/admin/receipts', 'stock:receive', x => createReceipt_(x.a, x.b)),
-  route_('GET', '/api/admin/requisitions', ['req:create', 'req:approve', 'req:issue'], x => listRequisitions_({ status: x.q.status, project: x.q.project, mine: (x.a.perms.has('req:all') || x.a.perms.has('req:approve')) && x.q.mine !== '1' ? null : x.a.userId })),
-  route_('GET', '/api/admin/requisitions/:id', ['req:create', 'req:approve', 'req:issue'], x => {
+  route_('GET', '/api/admin/requisitions', ['req:create', 'req:approve', 'req:issue', 'team:lead'], x => {
+    const all = x.a.perms.has('req:all') || x.a.perms.has('req:approve'), f = { status: x.q.status, project: x.q.project };
+    if (all && x.q.mine !== '1') return listRequisitions_(Object.assign(f, { mine: null }));
+    if (!x.a.isHead || x.q.mine === '1') return listRequisitions_(Object.assign(f, { mine: x.a.userId }));
+    const D = teamData_(false); // a หัวหน้า: their own and their ลูกทีม's
+    return listRequisitions_(Object.assign(f, { mine: null })).filter(r => r.requester_user === x.a.userId || leadsRequisition_(D, x.a, r));
+  }),
+  route_('GET', '/api/admin/requisitions/:id', ['req:create', 'req:approve', 'req:issue', 'team:lead'], x => {
     const r = getRequisition_(x.p.id);
-    if (!(x.a.perms.has('req:all') || x.a.perms.has('req:approve')) && r.requester_user !== x.a.userId) fail_('ไม่พบใบเบิก', 404);
+    if (!seesReq_(x.a, r)) fail_('ไม่พบใบเบิก', 404);
+    r.can_approve = r.status === 'รออนุมัติ' && (x.a.perms.has('req:approve') ? r.requester_user !== x.a.userId || x.a.role === 'owner' : leadsRequisition_(teamData_(false), x.a, r));
     return iniStrip_(r, x.a.perms);
   }),
   route_('POST', '/api/admin/requisitions', 'req:create', x => createRequisition_(x.a, x.b)),
-  route_('POST', '/api/admin/requisitions/:id/approve', 'req:approve', x => approveRequisition_(x.a, x.p.id)),
-  route_('POST', '/api/admin/requisitions/:id/reject', 'req:approve', x => rejectRequisition_(x.a, x.p.id, x.b.reason)),
+  route_('POST', '/api/admin/requisitions/:id/approve', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); return approveRequisition_(x.a, x.p.id); }),
+  route_('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); return rejectRequisition_(x.a, x.p.id, x.b.reason); }),
   route_('POST', '/api/admin/requisitions/:id/issue', 'req:issue', x => issueRequisition_(x.a, x.p.id, x.b)),
   route_('POST', '/api/admin/requisitions/:id/cancel', 'req:create', x => cancelRequisition_(x.a, x.p.id, x.b.reason)),
   route_('GET', '/api/admin/quotes', 'quotes:view', x => listQuotes_({ status: x.q.status, q: x.q.q, project: x.q.project })),

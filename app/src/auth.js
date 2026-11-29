@@ -53,14 +53,19 @@ export function login(db, { username, password, ip, limiter, now = Date.now() })
 export function sessionFor(db, tokenValue, { ip = '', now = Date.now() } = {}) {
   if (!tokenValue || tokenValue.length > 100) return null;
   const id = sha(tokenValue);
-  const s = db.prepare(`SELECT s.*, u.username, u.role, u.active, u.must_change, u.employee_id, e.name AS employee_name FROM sessions s
-    JOIN users u ON u.id=s.user_id LEFT JOIN employees e ON e.id=u.employee_id WHERE s.id=?`).get(id);
+  const s = db.prepare(`SELECT s.*, u.username, u.role, u.active, u.must_change, u.employee_id, e.name AS employee_name,
+      CASE WHEN e.status='ใช้งาน' THEN e.level ELSE '' END AS level, e.lead_id, l.name AS lead_name FROM sessions s
+    JOIN users u ON u.id=s.user_id LEFT JOIN employees e ON e.id=u.employee_id LEFT JOIN employees l ON l.id=e.lead_id WHERE s.id=?`).get(id);
   if (!s) return null;
   if (!s.active || s.expires < now || s.seen + IDLE_MS < now) { db.prepare('DELETE FROM sessions WHERE id=?').run(id); return null; }
   if (now - s.seen > 60_000) db.prepare('UPDATE sessions SET seen=? WHERE id=?').run(now, id);
+  // a หัวหน้า sees their team's work and may approve their team's requisitions ('team:lead')
+  const perms = permsFor(s.role), isHead = s.level === 'หัวหน้า';
+  if (isHead) perms.add('team:lead');
   return {
-    sessionId: id, csrf: s.csrf, userId: s.user_id, username: s.username, role: s.role, roleLabel: ROLE_LABEL[s.role], perms: permsFor(s.role),
-    employeeId: s.employee_id, employeeName: s.employee_name || s.username, mustChange: !!s.must_change, ip
+    sessionId: id, csrf: s.csrf, userId: s.user_id, username: s.username, role: s.role, roleLabel: ROLE_LABEL[s.role], perms,
+    employeeId: s.employee_id, employeeName: s.employee_name || s.username, mustChange: !!s.must_change, ip,
+    level: s.level || '', isHead, leadId: s.level === 'ลูกน้อง' ? s.lead_id || null : null, leadName: s.level === 'ลูกน้อง' ? s.lead_name || '' : ''
   };
 }
 export function logout(db, actor) { if (actor) { db.prepare('DELETE FROM sessions WHERE id=?').run(actor.sessionId); audit(db, actor, 'ออกจากระบบ', 'user', String(actor.userId)); } }
@@ -79,6 +84,7 @@ export function sameOrigin(req, secure) {
   } catch { return false; }
 }
 export const me = actor => ({
-  user: { username: actor.username, name: actor.employeeName, role: actor.role, role_label: actor.roleLabel, employee_id: actor.employeeId, must_change: actor.mustChange },
+  user: { username: actor.username, name: actor.employeeName, role: actor.role, role_label: actor.roleLabel, employee_id: actor.employeeId, must_change: actor.mustChange,
+    level: actor.level || '', is_head: !!actor.isHead, lead_name: actor.leadName || '' },
   perms: [...actor.perms], csrf: actor.csrf
 });

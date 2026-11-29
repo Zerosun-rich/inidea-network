@@ -1,5 +1,5 @@
 // ลูกค้า · โครงการ · ผู้จำหน่าย · ทีมงาน · จุดเก็บ — ids as in the company sheet (C-0001, P-0001, V-0001, E-0001, W-01).
-import { tx, nextId, PROJECT_STATUS } from '../db.js';
+import { tx, nextId, PROJECT_STATUS, LEVELS } from '../db.js';
 import { text, fail, ymd, link, phone, email, nowIso, oneOf } from '../util.js';
 import { audit } from './audit.js';
 
@@ -95,21 +95,39 @@ export function saveSupplier(db, actor, input) {
   });
 }
 
-export const listEmployees = db => db.prepare(`SELECT e.*, u.username, u.role, u.active AS user_active FROM employees e LEFT JOIN users u ON u.employee_id=e.id ORDER BY e.id`).all();
+export const listEmployees = db => db.prepare(`SELECT e.*, l.name AS lead_name, u.username, u.role, u.active AS user_active FROM employees e
+  LEFT JOIN employees l ON l.id=e.lead_id LEFT JOIN users u ON u.employee_id=e.id ORDER BY e.id`).all();
+/**
+ * Team structure: level หัวหน้า / ลูกน้อง; a ลูกน้อง may name one active หัวหน้า (lead_id). A หัวหน้า who still has
+ * ลูกทีม cannot step down or leave until the ลูกทีม are moved (no one is left pointing at a head who is not one).
+ */
 export function saveEmployee(db, actor, input) {
   const id = text(input.id, { max: 12 });
   const r = { name: text(input.name, { required: true, max: 80, label: 'ชื่อแสดงผล' }), duty: text(input.duty, { max: 60, label: 'หน้าที่' }),
     phone: phone(input.phone, { required: false, label: 'โทรศัพท์งาน' }), email: email(input.email), status: oneOf(input.status || 'ใช้งาน', ['ใช้งาน', 'พ้นสภาพ'], 'สถานะ') };
   return tx(db, () => {
-    if (id) {
-      if (!db.prepare('SELECT 1 FROM employees WHERE id=?').get(id)) fail('ไม่พบพนักงาน', 404);
-      db.prepare('UPDATE employees SET name=?,duty=?,phone=?,email=?,status=? WHERE id=?').run(r.name, r.duty, r.phone, r.email, r.status, id);
+    const cur = id ? db.prepare('SELECT * FROM employees WHERE id=?').get(id) || fail('ไม่พบพนักงาน', 404) : null;
+    const level = input.level === undefined ? (cur ? cur.level : '') : oneOf(input.level || '', ['', ...LEVELS], 'ระดับ');
+    let lead = input.lead_id === undefined ? (cur ? cur.lead_id || '' : '') : text(input.lead_id, { max: 12 });
+    if (level === 'หัวหน้า') lead = '';
+    if (lead) {
+      const l = db.prepare('SELECT * FROM employees WHERE id=?').get(lead);
+      if (!l || l.status !== 'ใช้งาน' || l.level !== 'หัวหน้า') fail('หัวหน้าที่เลือกต้องเป็นพนักงานระดับ "หัวหน้า" ที่ยังทำงานอยู่');
+      if (lead === id) fail('เป็นหัวหน้าของตัวเองไม่ได้');
+    }
+    if (cur && cur.level === 'หัวหน้า' && (level !== 'หัวหน้า' || r.status !== 'ใช้งาน')) {
+      const n = db.prepare("SELECT COUNT(*) AS n FROM employees WHERE lead_id=? AND status='ใช้งาน'").get(id).n;
+      if (n) fail(cur.name + ' ยังเป็นหัวหน้าของลูกทีม ' + n + ' คน — ย้ายลูกทีมไปหัวหน้าคนอื่น (หรือเลือก "ไม่มีหัวหน้า") ก่อน', 409);
+    }
+    const team = (level ? ' · ' + level : '') + (lead ? ' · หัวหน้า ' + lead : '');
+    if (cur) {
+      db.prepare('UPDATE employees SET name=?,duty=?,phone=?,email=?,status=?,level=?,lead_id=? WHERE id=?').run(r.name, r.duty, r.phone, r.email, r.status, level, lead || null, id);
       if (r.status === 'พ้นสภาพ') db.prepare('UPDATE users SET active=0 WHERE employee_id=?').run(id); // a person who left cannot sign in
-      audit(db, actor, 'แก้ทีมงาน', 'employee', id, r.name + ' · ' + r.status); return id;
+      audit(db, actor, 'แก้ทีมงาน', 'employee', id, r.name + ' · ' + r.status + team); return id;
     }
     const nid = nextId(db, 'E');
-    db.prepare('INSERT INTO employees(id,name,duty,phone,email,status) VALUES (?,?,?,?,?,?)').run(nid, r.name, r.duty, r.phone, r.email, r.status);
-    audit(db, actor, 'เพิ่มทีมงาน', 'employee', nid, r.name); return nid;
+    db.prepare('INSERT INTO employees(id,name,duty,phone,email,status,level,lead_id) VALUES (?,?,?,?,?,?,?,?)').run(nid, r.name, r.duty, r.phone, r.email, r.status, level, lead || null);
+    audit(db, actor, 'เพิ่มทีมงาน', 'employee', nid, r.name + team); return nid;
   });
 }
 

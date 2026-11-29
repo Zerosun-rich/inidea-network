@@ -6,6 +6,7 @@ import * as stockV from './views/stock.js';
 import * as quotesV from './views/quotes.js';
 import * as crmV from './views/crm.js';
 import * as setV from './views/settings.js';
+import * as people from './views/people.js';
 
 const root = $('#app');
 const state = { me: null, perms: new Set(), csrf: '', look: null, lookAt: 0, counts: {}, countsAt: 0 };
@@ -43,6 +44,9 @@ export const ctx = {
 /* ---------- navigation by role ---------- */
 const NAV = [
   { key: 'dash', href: '#/', label: 'หน้าแรก', ic: 'layout-dashboard', perm: 'dash:view' },
+  { key: 'exec', href: '#/exec', label: 'ภาพรวมผู้บริหาร', short: 'ภาพรวม', ic: 'chart-column', perm: 'exec:view' },
+  { key: 'myteam', href: '#/myteam', label: 'ทีมของฉัน', ic: 'users-round', perm: 'team:lead', count: 'team_pending' },
+  { key: 'mywork', href: '#/mywork', label: 'งานของฉัน', ic: 'list-checks', perm: 'dash:view' },
   { key: 'leads', href: '#/leads', label: 'คำขอสำรวจ', short: 'คำขอ', ic: 'inbox', perm: 'leads:view', count: 'leads_new' },
   { key: 'projects', href: '#/projects', label: 'โครงการ', ic: 'folder-kanban', perm: 'crm:view' },
   { key: 'customers', href: '#/customers', label: 'ลูกค้า', ic: 'building-2', perm: 'crm:view' },
@@ -57,7 +61,9 @@ const NAV = [
   { key: 'audit', href: '#/audit', label: 'บันทึกการใช้งาน', ic: 'history', perm: 'audit:view' },
   { key: 'export', href: '#/export', label: 'ชีตบริษัท', ic: 'file-text', perm: 'export:sheet' }
 ];
-const BOTTOM = { tech: ['dash', 'reqs', 'stock'], stock: ['dash', 'reqs', 'stock', 'receive'], sales: ['dash', 'leads', 'quotes', 'projects'], admin: ['dash', 'reqs', 'stock', 'quotes'], owner: ['dash', 'reqs', 'stock', 'quotes'] };
+const BOTTOM = { tech: ['dash', 'mywork', 'reqs', 'stock'], stock: ['dash', 'reqs', 'stock', 'receive'], sales: ['dash', 'mywork', 'leads', 'quotes'], admin: ['dash', 'exec', 'reqs', 'quotes'], owner: ['dash', 'exec', 'reqs', 'quotes'] };
+// a หัวหน้า (not an executive) gets ทีมของฉัน second, then their role's two main pages
+const bottomFor = () => { const b = BOTTOM[state.me.role] || BOTTOM.tech; return ctx.can('team:lead') && !ctx.can('exec:view') ? ['dash', 'myteam', ...b.filter(k => k !== 'dash' && k !== 'mywork').slice(0, 2)] : b; };
 const allowed = () => NAV.filter(n => n.sec || ctx.can(n.perm)).filter((n, i, a) => !n.sec || (a[i + 1] && !a[i + 1].sec));
 
 async function counts() {
@@ -65,7 +71,7 @@ async function counts() {
   try {
     const d = await api('GET', '/api/admin/dashboard');
     const c = d.cards;
-    state.counts = { leads_new: c.leads_new || 0, quotes_waiting: c.quotes_waiting || 0,
+    state.counts = { leads_new: c.leads_new || 0, quotes_waiting: c.quotes_waiting || 0, team_pending: c.team_pending || 0,
       reqs: ctx.can('req:approve') ? c.req_pending : ctx.can('req:issue') ? c.req_to_issue : 0 };
     state.countsAt = Date.now(); state.dash = d;
   } catch { /* keep the old numbers */ }
@@ -156,6 +162,10 @@ const THEME_LABEL = { system: 'ธีม: ตามเครื่อง', light
 /* ---------- the shell ---------- */
 const ROUTES = [
   [/^#?\/?$/, dashboard.view, 'dash:view', 'dash'],
+  [/^#\/exec$/, people.exec, 'exec:view', 'exec'],
+  [/^#\/team\/([\w-]+)$/, people.team, 'exec:view', 'exec'],
+  [/^#\/myteam$/, ctx => people.team(ctx), 'team:lead', 'myteam'],
+  [/^#\/mywork$/, people.mine, 'dash:view', 'mywork'],
   [/^#\/leads$/, crmV.leads, 'leads:view', 'leads'],
   [/^#\/projects$/, crmV.projects, 'crm:view', 'projects'],
   [/^#\/projects\/([\w-]+)$/, crmV.project, 'crm:view', 'projects'],
@@ -184,14 +194,14 @@ function menuSheet() {
 function meBlock(after = () => {}) {
   const tb = btn('', { kind: 'ghost', size: 'sm', ic: 'moon', title: THEME_LABEL[savedTheme()], onclick: () => { const t = THEME_LABEL[theme()]; tb.title = t; tb.setAttribute('aria-label', t); toast(t); } });
   return h('div', { class: 'me' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, (state.me.name || state.me.username).slice(0, 1)),
-    h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, state.me.name || state.me.username), h('small', null, ROLE[state.me.role] + ' · ' + state.me.username),
+    h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, state.me.name || state.me.username), h('small', null, ROLE[state.me.role] + (state.me.is_head ? ' · หัวหน้าทีม' : '') + ' · ' + state.me.username),
       h('div', { class: 'row', style: { marginTop: '6px', gap: '2px' } }, tb,
         btn('', { kind: 'ghost', size: 'sm', ic: 'key-round', title: 'เปลี่ยนรหัสผ่าน', onclick: () => { after(); showPassword(false); } }),
         btn('ออกจากระบบ', { kind: 'ghost', size: 'sm', ic: 'log-out', onclick: () => { after(); logout(); } }))));
 }
 function shell(navKey, c) {
   const items = allowed();
-  const bottomKeys = (BOTTOM[state.me.role] || BOTTOM.tech).filter(k => items.some(n => n.key === k));
+  const bottomKeys = bottomFor().filter(k => items.some(n => n.key === k));
   const dot = n => n.count && c[n.count] ? h('span', { class: 'dot' }, c[n.count] > 99 ? '99+' : c[n.count]) : null;
   const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
   root.replaceChildren(h('div', { class: 'app' },

@@ -13,16 +13,20 @@ export const INSTALL_STATUS = ['ติดตั้งแล้ว', 'ส่ง�
 export const LEAD_STATUS = ['ใหม่', 'ติดต่อแล้ว', 'นัดสำรวจ', 'เป็นโครงการ', 'ปิด'];
 export const SERVICES = ['cabling', 'cctv', 'wifi', 'smart'];
 export const ROLES = ['owner', 'admin', 'sales', 'stock', 'tech'];
+export const LEVELS = ['หัวหน้า', 'ลูกน้อง']; // team structure: a ลูกน้อง may have one หัวหน้า (lead_id); '' = not set yet
 
 const q = list => list.map(s => `'${s}'`).join(',');
 const T = "TEXT NOT NULL DEFAULT ''";
+// added later (team structure): new databases get them in CREATE TABLE, older ones through ALTER TABLE in openDb
+const EMP_COLS = [['level', `TEXT NOT NULL DEFAULT '' CHECK(level IN ('',${q(LEVELS)}))`], ['lead_id', 'TEXT REFERENCES employees(id)']];
+const EMP_TEAM = EMP_COLS.map(([c, d]) => `, ${c} ${d}`).join('');
 
 const SCHEMA = `
 PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS categories(code TEXT PRIMARY KEY CHECK(code GLOB '[A-Z]*' AND length(code)<=12), name TEXT NOT NULL, examples ${T}) STRICT;
 CREATE TABLE IF NOT EXISTS employees(id TEXT PRIMARY KEY, name TEXT NOT NULL, duty ${T}, phone ${T}, email ${T},
-  status TEXT NOT NULL DEFAULT 'ใช้งาน' CHECK(status IN ('ใช้งาน','พ้นสภาพ'))) STRICT;
+  status TEXT NOT NULL DEFAULT 'ใช้งาน' CHECK(status IN ('ใช้งาน','พ้นสภาพ'))${EMP_TEAM}) STRICT;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, employee_id TEXT REFERENCES employees(id),
   role TEXT NOT NULL CHECK(role IN (${q(ROLES)})), pass TEXT NOT NULL, must_change INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1,
   failed INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, last_login ${T}) STRICT;
@@ -85,6 +89,8 @@ export function openDb(path = ':memory:') {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
   db.exec(SCHEMA);
+  const have = new Set(db.prepare('PRAGMA table_info(employees)').all().map(c => c.name));
+  for (const [c, d] of EMP_COLS) if (!have.has(c)) db.exec(`ALTER TABLE employees ADD COLUMN ${c} ${d}`);
   if (fresh) try { chmodSync(path, 0o600); } catch { /* not supported on this OS */ }
   const seeded = db.prepare("SELECT value FROM meta WHERE key='schema'").get();
   if (!seeded) {

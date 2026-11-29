@@ -12,6 +12,7 @@ export async function view(ctx) {
   const k = [];
   k.push(kpi({ label: 'สินค้าใกล้หมด', value: c.low_stock, sub: c.low_stock ? 'ถึงจุดสั่งซื้อหรือติดลบ' : 'สต็อกปกติทั้งหมด', ic: 'triangle-alert', href: '#/stock', tone: c.low_stock ? 'warn' : '' }));
   if (approver || can('req:create')) k.push(kpi({ label: approver ? 'ใบเบิกรออนุมัติ' : 'ใบเบิกของฉันรออนุมัติ', value: c.req_pending, ic: 'clipboard-list', href: '#/reqs', tone: c.req_pending ? 'warn' : '' }));
+  if (c.team_pending != null) k.push(kpi({ label: 'ลูกทีมรอคุณอนุมัติ', value: c.team_pending, ic: 'users-round', href: '#/myteam', tone: c.team_pending ? 'warn' : '' }));
   if (issuer || can('req:create')) k.push(kpi({ label: issuer ? 'อนุมัติแล้ว รอจ่ายของ' : 'อนุมัติแล้ว รอรับของ', value: c.req_to_issue, ic: 'package-minus', href: '#/reqs', tone: c.req_to_issue ? 'info' : '' }));
   if (can('quotes:view')) k.push(kpi({ label: 'ใบเสนอราคารอลูกค้าตอบ', value: c.quotes_waiting, sub: c.quotes_waiting ? 'รวม ' + baht(c.quotes_waiting_value) : 'ไม่มีที่ค้าง', ic: 'receipt', href: '#/quotes', tone: c.quotes_waiting ? 'info' : '' }));
   if (can('leads:view')) k.push(kpi({ label: 'คำขอสำรวจใหม่', value: c.leads_new, ic: 'inbox', href: '#/leads', tone: c.leads_new ? 'info' : '' }));
@@ -31,6 +32,7 @@ export async function view(ctx) {
     h('div', { class: 't' }, h('b', null, r.id + ' · ' + r.project_name), h('small', null, (r.requester_name || r.requester_username || '') + ' · ' + r.line_count + ' รายการ · ' + r.location_name + ' · ' + ago(r.created_at))),
     badge(r.status)))) : empty('circle-check', none);
   const panels = [low];
+  if (d.team_pending && d.team_pending.length) panels.push(card('ใบเบิกของลูกทีมรออนุมัติ', reqList(d.team_pending, ''), { action: btn('ทีมของฉัน', { kind: 'ghost', size: 'sm', href: '#/myteam' }) }));
   if (approver) panels.push(card('ใบเบิกรออนุมัติ', reqList(d.req_pending, 'ไม่มีใบเบิกรออนุมัติ'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
   if (issuer) panels.push(card('อนุมัติแล้ว รอจ่ายของ', reqList(d.req_to_issue, 'ไม่มีใบเบิกรอจ่าย'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
   if (!approver && !issuer && can('req:create')) panels.push(card('ใบเบิกของฉัน', reqList([...d.req_pending, ...d.req_to_issue], 'ยังไม่มีใบเบิกที่ค้าง'), { action: btn('ขอเบิกของ', { kind: 'ghost', size: 'sm', ic: 'plus', href: '#/reqs/new' }) }));

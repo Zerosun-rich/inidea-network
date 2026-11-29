@@ -304,3 +304,58 @@ test('linked to the server version: one-time pairing, signed pushes only, the sh
   assert.equal(g.run('doGet', { parameter: {} }).file, 'Site', 'unlinked: the sheet version works again');
   assert.match(send({ products }).error, /ไม่ได้เชื่อม/);
 });
+
+test('team structure in ทีมงาน G:H, heads approve only their ลูกทีม, people pages with the same numbers as the server version', () => {
+  const { g, api, ok, owner, user } = boot();
+  const emp = (name, extra) => ok(api(owner, 'POST', '/api/admin/employees', Object.assign({ name, duty: 'ช่างติดตั้ง' }, extra || {}))).id;
+  const eHead = emp('หัวหน้า เอ (ตัวอย่าง)', { level: 'หัวหน้า' }), eSub = emp('ลูกทีม บี (ตัวอย่าง)'), eOther = emp('ช่าง ซี (ตัวอย่าง)'), eSales = emp('ขาย ดี (ตัวอย่าง)');
+  const team = g.tab('ทีมงาน');
+  assert.deepEqual(team._data[0].slice(6, 8), ['ระดับ (ระบบ)', 'หัวหน้า (ระบบ)'], 'the new "(ระบบ)" headers arrive with the first write');
+  assert.equal(api(owner, 'PUT', '/api/admin/employees/' + eSub, { name: 'ลูกทีม บี (ตัวอย่าง)', level: 'ลูกน้อง', lead_id: eOther }).status, 400, 'the head must be a หัวหน้า');
+  ok(api(owner, 'PUT', '/api/admin/employees/' + eSub, { name: 'ลูกทีม บี (ตัวอย่าง)', duty: 'ช่างติดตั้ง', level: 'ลูกน้อง', lead_id: eHead }));
+  assert.deepEqual(rowsOf(g, 'ทีมงาน').find(x => x.v[0] === eSub).v.slice(6, 8), ['ลูกน้อง', eHead]);
+  const down = api(owner, 'PUT', '/api/admin/employees/' + eHead, { name: 'หัวหน้า เอ (ตัวอย่าง)', level: 'ลูกน้อง' });
+  assert.equal(down.status, 409); assert.match(down.data.error, /ลูกทีม 1 คน/);
+  const head = user('head1', 'tech', eHead), sub = user('sub1', 'tech', eSub), other = user('other1', 'tech', eOther), sales = user('sales1', 'sales', eSales);
+  const admin = user('admin1', 'admin', '');
+  const meH = ok(api(head, 'GET', '/api/auth/me')), meS = ok(api(sub, 'GET', '/api/auth/me'));
+  assert.equal(meH.user.is_head, true); assert.ok(meH.perms.indexOf('team:lead') >= 0);
+  assert.equal(meS.user.lead_name, 'หัวหน้า เอ (ตัวอย่าง)'); assert.ok(meS.perms.indexOf('team:lead') < 0);
+  // a customer, a late job for the ลูกทีม, stock to ask for
+  const c = ok(api(owner, 'POST', '/api/admin/customers', { name: 'ลูกค้า (ตัวอย่าง)' })).id;
+  const p = ok(api(owner, 'POST', '/api/admin/projects', { customer_id: c, name: 'งาน LAN (ตัวอย่าง)', owner_id: eSub, start_date: '2020-01-01', due_date: '2020-01-31', status: 'กำลังติดตั้ง' })).id;
+  const cable = ok(api(owner, 'POST', '/api/admin/products', { name: 'สาย LAN (ตัวอย่าง)', unit: 'เมตร', category: 'LAN', cost_ref: 9, price_ref: 18 })).id;
+  ok(api(owner, 'POST', '/api/admin/receipts', { source: 'opening', location_id: 'W-01', lines: [{ product_id: cable, qty: 100, unit_cost: 9 }] }));
+  const ask = t => ok(api(t, 'POST', '/api/admin/requisitions', { project_id: p, location_id: 'W-01', lines: [{ product_id: cable, qty: 5 }] })).id;
+  const r1 = ask(sub), r2 = ask(head), r3 = ask(other);
+  assert.deepEqual(ok(api(head, 'GET', '/api/admin/requisitions')).map(r => r.id).sort(), [r1, r2].sort(), 'own + ลูกทีม, not someone else\'s');
+  assert.equal(ok(api(head, 'GET', '/api/admin/requisitions/' + r1)).can_approve, true);
+  assert.equal(api(head, 'GET', '/api/admin/requisitions/' + r3).status, 404);
+  assert.equal(api(head, 'POST', '/api/admin/requisitions/' + r3 + '/approve', {}).status, 403);
+  assert.equal(api(head, 'POST', '/api/admin/requisitions/' + r2 + '/approve', {}).status, 403, 'not their own');
+  assert.equal(api(sub, 'POST', '/api/admin/requisitions/' + r1 + '/approve', {}).status, 403);
+  const home = ok(api(head, 'GET', '/api/admin/dashboard'));
+  assert.equal(home.cards.team_pending, 1); assert.equal(home.team_pending[0].id, r1);
+  const tv = ok(api(head, 'GET', '/api/admin/team'));
+  assert.equal(tv.mine, true); assert.equal(tv.cards.people, 2); assert.equal(tv.cards.jobs_overdue, 1);
+  assert.deepEqual(tv.pending.map(r => [r.id, r.can_approve]).sort(), [[r1, true], [r2, false]].sort());
+  assert.doesNotMatch(JSON.stringify(tv), /sales_month|"net"|price|cost/);
+  assert.equal(ok(api(head, 'POST', '/api/admin/requisitions/' + r1 + '/approve', {})).status, 'อนุมัติ');
+  for (const pth of ['/api/admin/team', '/api/admin/exec']) assert.equal(api(sub, 'GET', pth).status, 403, pth);
+  assert.equal(api(head, 'GET', '/api/admin/team?lead=' + eOther).status, 403);
+  const my = ok(api(sub, 'GET', '/api/admin/my'));
+  assert.equal(my.employee.lead.name, 'หัวหน้า เอ (ตัวอย่าง)'); assert.equal(my.jobs[0].id, p); assert.ok(my.jobs[0].days_late > 300);
+  assert.equal(my.reqs[0].status, 'อนุมัติ'); assert.ok(!('quotes' in my) && !('sales_month' in my.cards));
+  // sales closes a quotation this month → the overview counts it, the team table and the people without a team
+  const q = ok(api(sales, 'POST', '/api/admin/quotes', { customer_id: c, lines: [{ description: 'ค่าแรงติดตั้ง', unit: 'จุด', qty: 4, unit_price: 1000, kind: 'ค่าแรง' }] })).id;
+  ok(api(sales, 'POST', '/api/admin/quotes/' + q + '/status', { status: 'ส่งแล้ว' })); ok(api(sales, 'POST', '/api/admin/quotes/' + q + '/status', { status: 'อนุมัติ' }));
+  assert.equal(ok(api(sales, 'GET', '/api/admin/my')).cards.sales_month, 4280);
+  assert.equal(api(sales, 'GET', '/api/admin/exec').status, 403);
+  const ex = ok(api(admin, 'GET', '/api/admin/exec'));
+  assert.equal(ex.cards.sales_month, 4280); assert.equal(ex.cards.win_rate, 100); assert.equal(ex.cards.jobs_overdue, 1); assert.equal(ex.sales_6m[5].won, 4280);
+  assert.ok(ex.cards.stock_value > 0); assert.equal(ex.cards.issued_cost_month, 0);
+  assert.equal(ex.teams[0].head.id, eHead); assert.equal(ex.teams[0].size, 2);
+  assert.deepEqual(ex.teams[1].names, ['ช่าง ซี (ตัวอย่าง)', 'ขาย ดี (ตัวอย่าง)']); assert.equal(ex.teams[1].sales_month, 4280);
+  assert.equal(ex.top_customers[0].value, 4280); assert.equal(ex.overdue[0].id, p);
+  assert.equal(ok(api(admin, 'GET', '/api/admin/team?lead=' + eHead)).pending.length, 1, 'the head\'s own request still waits for a manager');
+});

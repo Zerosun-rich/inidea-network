@@ -14,6 +14,7 @@ import * as crm from './domain/crm.js';
 import * as leads from './domain/leads.js';
 import * as users from './domain/users.js';
 import * as site from './domain/site.js';
+import * as team from './domain/team.js';
 import { audit, auditList } from './domain/audit.js';
 import { quoteHtml } from './print.js';
 import { TABS, toCsv } from './sheets/schema.js';
@@ -80,8 +81,24 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
 
   /* ---------- team back office ---------- */
   const can = (a, p) => a.perms.has(p);
+  const canFn = a => p => a.perms.has(p);
+  // a requisition may be seen by everyone who handles requisitions, its requester, and the requester's หัวหน้า
+  const seesReq = (actor, r) => can(actor, 'req:all') || can(actor, 'req:approve') || r.requester_user === actor.userId || team.leadsRequisition(team.load(db), actor, r);
+  const mayApprove = (actor, id) => {
+    if (can(actor, 'req:approve')) return;
+    if (!team.leadsRequisition(team.load(db), actor, stock.getRequisition(db, id))) fail('อนุมัติได้เฉพาะใบเบิกของลูกทีมของคุณ', 403);
+  };
   const ADMIN = [
     route('GET', '/api/admin/dashboard', 'dash:view', ({ actor }) => strip(site.dashboard(db, actor), actor.perms)),
+    // people pages: ภาพรวมผู้บริหาร · ทีมของฉัน (a หัวหน้า; an executive may open any team with ?lead=E-…) · งานของฉัน
+    route('GET', '/api/admin/exec', 'exec:view', ({ actor }) => strip(team.execView(team.load(db, { stock: true }), canFn(actor)), actor.perms)),
+    route('GET', '/api/admin/team', ['team:lead', 'exec:view'], ({ actor, query }) => {
+      const lead = text(query.get('lead'), { max: 12 });
+      if (lead && lead !== actor.employeeId && !can(actor, 'exec:view')) fail('ไม่มีสิทธิ์ดูทีมนี้', 403);
+      const id = lead || (actor.isHead ? actor.employeeId : '') || fail('บัญชีนี้ไม่ได้เป็นหัวหน้าทีม', 404);
+      return strip(team.teamView(team.load(db), id, actor, canFn(actor)), actor.perms);
+    }),
+    route('GET', '/api/admin/my', 'dash:view', ({ actor }) => strip(team.myWork(team.load(db), actor, canFn(actor)), actor.perms)),
     route('GET', '/api/admin/lookups', 'dash:view', ({ actor }) => {
       const s = getSettings(db);
       return strip({
@@ -107,18 +124,22 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
     route('GET', '/api/admin/receipts', 'stock:receive', ({ actor }) => strip(stock.listReceipts(db), actor.perms)),
     route('POST', '/api/admin/receipts', 'stock:receive', ({ actor, body }) => stock.createReceipt(db, actor, body)),
     // requisitions: a technician sees only their own
-    route('GET', '/api/admin/requisitions', ['req:create', 'req:approve', 'req:issue'], ({ actor, query }) => {
-      const all = can(actor, 'req:all') || can(actor, 'req:approve');
-      return stock.listRequisitions(db, { status: query.get('status') || '', project: query.get('project') || '', mine: all && query.get('mine') !== '1' ? null : actor.userId });
+    route('GET', '/api/admin/requisitions', ['req:create', 'req:approve', 'req:issue', 'team:lead'], ({ actor, query }) => {
+      const all = can(actor, 'req:all') || can(actor, 'req:approve'), f = { status: query.get('status') || '', project: query.get('project') || '' };
+      if (all && query.get('mine') !== '1') return stock.listRequisitions(db, { ...f, mine: null });
+      if (!actor.isHead || query.get('mine') === '1') return stock.listRequisitions(db, { ...f, mine: actor.userId });
+      const D = team.load(db); // a หัวหน้า: their own and their ลูกทีม's
+      return stock.listRequisitions(db, { ...f, mine: null }).filter(r => r.requester_user === actor.userId || team.leadsRequisition(D, actor, r));
     }),
-    route('GET', '/api/admin/requisitions/:id', ['req:create', 'req:approve', 'req:issue'], ({ actor, params }) => {
+    route('GET', '/api/admin/requisitions/:id', ['req:create', 'req:approve', 'req:issue', 'team:lead'], ({ actor, params }) => {
       const r = stock.getRequisition(db, params.id);
-      if (!(can(actor, 'req:all') || can(actor, 'req:approve')) && r.requester_user !== actor.userId) fail('ไม่พบใบเบิก', 404);
+      if (!seesReq(actor, r)) fail('ไม่พบใบเบิก', 404);
+      r.can_approve = r.status === 'รออนุมัติ' && (can(actor, 'req:approve') ? r.requester_user !== actor.userId || actor.role === 'owner' : team.leadsRequisition(team.load(db), actor, r));
       return strip(r, actor.perms);
     }),
     route('POST', '/api/admin/requisitions', 'req:create', ({ actor, body }) => stock.createRequisition(db, actor, body)),
-    route('POST', '/api/admin/requisitions/:id/approve', 'req:approve', ({ actor, params }) => stock.approveRequisition(db, actor, params.id)),
-    route('POST', '/api/admin/requisitions/:id/reject', 'req:approve', ({ actor, params, body }) => stock.rejectRequisition(db, actor, params.id, body.reason)),
+    route('POST', '/api/admin/requisitions/:id/approve', ['req:approve', 'team:lead'], ({ actor, params }) => { mayApprove(actor, params.id); return stock.approveRequisition(db, actor, params.id); }),
+    route('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], ({ actor, params, body }) => { mayApprove(actor, params.id); return stock.rejectRequisition(db, actor, params.id, body.reason); }),
     route('POST', '/api/admin/requisitions/:id/issue', 'req:issue', ({ actor, params, body }) => stock.issueRequisition(db, actor, params.id, body)),
     route('POST', '/api/admin/requisitions/:id/cancel', 'req:create', ({ actor, params, body }) => stock.cancelRequisition(db, actor, params.id, body.reason)),
     // quotations
@@ -156,7 +177,8 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
     route('GET', '/api/admin/locations', 'stock:view', () => crm.listLocations(db)),
     route('POST', '/api/admin/locations', 'settings:edit', ({ actor, body }) => ({ id: crm.saveLocation(db, actor, { ...body, id: '' }) })),
     route('PUT', '/api/admin/locations/:id', 'settings:edit', ({ actor, params, body }) => ({ id: crm.saveLocation(db, actor, { ...body, id: params.id }) })),
-    route('GET', '/api/admin/employees', 'team:view', ({ actor }) => crm.listEmployees(db).map(e => can(actor, 'users:manage') ? e : { id: e.id, name: e.name, duty: e.duty, phone: e.phone, email: e.email, status: e.status })),
+    route('GET', '/api/admin/employees', 'team:view', ({ actor }) => crm.listEmployees(db).map(e => can(actor, 'users:manage') ? e
+      : { id: e.id, name: e.name, duty: e.duty, phone: e.phone, email: e.email, status: e.status, level: e.level, lead_id: e.lead_id, lead_name: e.lead_name, role: e.role })),
     route('POST', '/api/admin/employees', 'settings:edit', ({ actor, body }) => ({ id: crm.saveEmployee(db, actor, { ...body, id: '' }) })),
     route('PUT', '/api/admin/employees/:id', 'settings:edit', ({ actor, params, body }) => ({ id: crm.saveEmployee(db, actor, { ...body, id: params.id }) })),
     // accounts (owner)

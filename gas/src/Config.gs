@@ -15,6 +15,7 @@ const INI = {
   SERVICE_CATEGORY: { cabling: 'LAN', cctv: 'CCTV', wifi: 'NET', smart: 'SMART' },
   SERVICE_LABEL: { cabling: 'เดินสาย LAN/ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi/เราเตอร์', smart: 'Smart Systems' },
   ROLES: ['owner', 'admin', 'sales', 'stock', 'tech'],
+  LEVELS: ['หัวหน้า', 'ลูกน้อง'], // team structure: a ลูกน้อง may have one หัวหน้า (lead_id); '' = not set yet
   ROLE_LABEL: { owner: 'เจ้าของ', admin: 'ผู้จัดการ', sales: 'ฝ่ายขาย', stock: 'คลังสินค้า', tech: 'ช่าง' }
 };
 
@@ -41,7 +42,7 @@ const TABS = {
   projects: { name: 'โครงการ', cols: ['id', 'customer_id', 'name', 'system', 'address', 'map_link', 'coordinator', 'site_phone', 'owner_id', 'start_date', 'due_date', 'status', 'doc_link', 'lead_id'],
     extra: ['มาจากคำขอสำรวจ (ระบบ)'], dates: ['start_date', 'due_date'], text: ['site_phone'] },
   suppliers: { name: 'ผู้จำหน่าย', cols: ['id', 'name', 'contact', 'phone', 'email', 'tax_id', 'address', 'payment_terms', 'claim_channel'], text: ['phone', 'tax_id'] },
-  employees: { name: 'ทีมงาน', cols: ['id', 'name', 'duty', 'phone', 'email', 'status'], text: ['phone'] },
+  employees: { name: 'ทีมงาน', cols: ['id', 'name', 'duty', 'phone', 'email', 'status', 'level', 'lead_id'], extra: ['ระดับ (ระบบ)', 'หัวหน้า (ระบบ)'], text: ['phone'] },
   locations: { name: 'จุดเก็บ', cols: ['id', 'name', 'address', 'keeper_id', 'note', 'inactive'], extra: ['ปิดใช้ (ระบบ)'] },
   installs: { name: 'อุปกรณ์ติดตั้ง', cols: ['id', 'project_id', 'product_id', 'serial', 'spot', 'install_date', 'tech_id', 'warranty_end', 'req_doc_no', 'status', 'link'], dates: ['install_date', 'warranty_end'], text: ['serial'] },
   // app-only (hidden)
@@ -81,7 +82,8 @@ const DEFAULT_SETTINGS = {
 
 /* ---------- roles → permissions (same as the Node version) ---------- */
 const ALL_PERMS = ['dash:view', 'leads:view', 'leads:edit', 'crm:view', 'crm:edit', 'projects:pick', 'stock:view', 'cost:view', 'price:view', 'stock:receive', 'products:edit',
-  'req:create', 'req:approve', 'req:issue', 'req:all', 'quotes:view', 'quotes:edit', 'portfolio:edit', 'team:view', 'users:manage', 'settings:edit', 'audit:view', 'export:sheet'];
+  'req:create', 'req:approve', 'req:issue', 'req:all', 'quotes:view', 'quotes:edit', 'portfolio:edit', 'team:view', 'users:manage', 'settings:edit', 'audit:view', 'export:sheet', 'exec:view'];
+// 'team:lead' is not a role right: an account gets it while its employee is a หัวหน้า (Auth.gs actorFor_)
 const ROLE_PERMS = {
   owner: ALL_PERMS,
   admin: ALL_PERMS.filter(p => p !== 'users:manage'),

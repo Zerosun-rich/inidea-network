@@ -59,20 +59,40 @@ function saveSupplier_(actor, input, id) {
 }
 function listEmployees_(full) {
   return rows_('employees').map(e => { const u = find_('users', 'employee_id', e.id);
-    const o = { id: e.id, name: e.name, duty: e.duty, phone: String(e.phone || ''), email: e.email, status: e.status || 'ใช้งาน' };
-    if (full) Object.assign(o, { username: u ? u.username : null, role: u ? u.role : null, user_active: u ? (isTrue_(u.active) ? 1 : 0) : null });
+    const o = { id: e.id, name: e.name, duty: e.duty, phone: String(e.phone || ''), email: e.email, status: e.status || 'ใช้งาน', level: String(e.level || ''), lead_id: e.lead_id || null,
+      lead_name: nameOf_('employees', e.lead_id), role: u ? u.role : null };
+    if (full) Object.assign(o, { username: u ? u.username : null, user_active: u ? (isTrue_(u.active) ? 1 : 0) : null });
     return o; });
 }
+/**
+ * Team structure: level หัวหน้า / ลูกน้อง; a ลูกน้อง may name one active หัวหน้า (lead_id). A หัวหน้า who still has
+ * ลูกทีม cannot step down or leave until the ลูกทีม are moved (no one is left pointing at a head who is not one).
+ */
 function saveEmployee_(actor, input, id) {
   const r = { name: text_(input.name, { required: true, max: 80, label: 'ชื่อแสดงผล' }), duty: text_(input.duty, { max: 60 }), phone: phone_(input.phone, { required: false, label: 'โทรศัพท์งาน' }),
     email: email_(input.email), status: oneOf_(input.status || 'ใช้งาน', ['ใช้งาน', 'พ้นสภาพ'], 'สถานะ') };
   return withLock_(() => {
-    if (id) {
-      const e = find_('employees', 'id', id) || fail_('ไม่พบพนักงาน', 404); Object.assign(e, r); update_('employees', e);
-      if (r.status === 'พ้นสภาพ') rows_('users').filter(u => u.employee_id === id).forEach(u => { u.active = 0; u.tv = n_(u.tv) + 1; update_('users', u); }); // a person who left cannot sign in
-      audit_(actor, 'แก้ทีมงาน', 'employee', id, r.name + ' · ' + r.status); return id;
+    const cur = id ? find_('employees', 'id', id) || fail_('ไม่พบพนักงาน', 404) : null;
+    const level = input.level === undefined ? (cur ? String(cur.level || '') : '') : oneOf_(input.level || '', [''].concat(INI.LEVELS), 'ระดับ');
+    let lead = input.lead_id === undefined ? (cur ? String(cur.lead_id || '') : '') : text_(input.lead_id, { max: 12 });
+    if (level === 'หัวหน้า') lead = '';
+    if (lead) {
+      const l = find_('employees', 'id', lead);
+      if (!l || l.status === 'พ้นสภาพ' || l.level !== 'หัวหน้า') fail_('หัวหน้าที่เลือกต้องเป็นพนักงานระดับ "หัวหน้า" ที่ยังทำงานอยู่');
+      if (lead === id) fail_('เป็นหัวหน้าของตัวเองไม่ได้');
     }
-    const nid = nextId_('E', 'employees', 'id'); append_('employees', [Object.assign({ id: nid }, r)]); audit_(actor, 'เพิ่มทีมงาน', 'employee', nid, r.name); return nid;
+    if (cur && cur.level === 'หัวหน้า' && (level !== 'หัวหน้า' || r.status !== 'ใช้งาน')) {
+      const n = rows_('employees').filter(e => e.lead_id === id && e.status !== 'พ้นสภาพ').length;
+      if (n) fail_(cur.name + ' ยังเป็นหัวหน้าของลูกทีม ' + n + ' คน — ย้ายลูกทีมไปหัวหน้าคนอื่น (หรือเลือก "ไม่มีหัวหน้า") ก่อน', 409);
+    }
+    Object.assign(r, { level: level, lead_id: lead });
+    const team = (level ? ' · ' + level : '') + (lead ? ' · หัวหน้า ' + lead : '');
+    if (cur) {
+      Object.assign(cur, r); update_('employees', cur);
+      if (r.status === 'พ้นสภาพ') rows_('users').filter(u => u.employee_id === id).forEach(u => { u.active = 0; u.tv = n_(u.tv) + 1; update_('users', u); }); // a person who left cannot sign in
+      audit_(actor, 'แก้ทีมงาน', 'employee', id, r.name + ' · ' + r.status + team); return id;
+    }
+    const nid = nextId_('E', 'employees', 'id'); append_('employees', [Object.assign({ id: nid }, r)]); audit_(actor, 'เพิ่มทีมงาน', 'employee', nid, r.name + team); return nid;
   });
 }
 function listLocations_() { return rows_('locations').map(l => ({ id: l.id, name: l.name, address: l.address, keeper_id: l.keeper_id || null, keeper_name: nameOf_('employees', l.keeper_id), note: l.note, active: l.inactive ? 0 : 1 })); }
@@ -236,5 +256,10 @@ function dashboard_(actor) {
   if (can('leads:view')) { const nl = listLeads_('ใหม่'); out.cards.leads_new = nl.length; out.leads_new = nl.slice(0, 5); }
   if (can('cost:view')) out.cards.stock_value = r2_(products.reduce((a, p) => a + p.stock_value, 0));
   out.cards.projects_active = rows_('projects').filter(p => p.status === 'รอติดตั้ง' || p.status === 'กำลังติดตั้ง').length;
+  if (actor.isHead) { // a หัวหน้า: requisitions from their ลูกทีม waiting for them
+    const D = teamData_(false), ids = D.reqs.filter(r => r.status === 'รออนุมัติ' && leadsRequisition_(D, actor, r)).map(r => r.id);
+    const t = listRequisitions_({ status: 'รออนุมัติ' }).filter(r => ids.indexOf(r.id) >= 0).reverse();
+    out.cards.team_pending = t.length; out.team_pending = t.slice(0, 8);
+  }
   return out;
 }

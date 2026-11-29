@@ -24,7 +24,7 @@ export function sheetRows(db) {
     categories: all('SELECT code,name,examples FROM categories ORDER BY code').map(c => ({ code: c.code, name: c.name, examples: s(c.examples) })),
     suppliers: all('SELECT * FROM suppliers ORDER BY id').map(v => ({ id: v.id, name: v.name, contact: s(v.contact), phone: s(v.phone), email: s(v.email), tax_id: s(v.tax_id),
       address: s(v.address), payment_terms: s(v.payment_terms), claim_channel: s(v.claim_channel) })),
-    employees: all('SELECT * FROM employees ORDER BY id').map(e => ({ id: e.id, name: e.name, duty: s(e.duty), phone: s(e.phone), email: s(e.email), status: s(e.status) })),
+    employees: all('SELECT * FROM employees ORDER BY id').map(e => ({ id: e.id, name: e.name, duty: s(e.duty), phone: s(e.phone), email: s(e.email), status: s(e.status), level: s(e.level), lead_id: s(e.lead_id) })),
     locations: all('SELECT * FROM locations ORDER BY id').map(l => ({ id: l.id, name: l.name, address: s(l.address), keeper_id: s(l.keeper_id), note: s(l.note), inactive: l.active ? '' : 'ปิดใช้' })),
     customers: all('SELECT * FROM customers ORDER BY id').map(c => ({ id: c.id, name: c.name, tax_id: s(c.tax_id), branch: s(c.branch), contact: s(c.contact), phone: s(c.phone),
       email: s(c.email), address: s(c.address), note: s(c.note) })),

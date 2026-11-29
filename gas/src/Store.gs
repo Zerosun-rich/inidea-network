@@ -39,7 +39,8 @@ function checkHead_(key, row1) {
   const want = headRow_(t), got = row1 || sheet_(key).getRange(1, 1, 1, t.cols.length).getValues()[0];
   for (let i = 0; i < want.length; i++) {
     const v = String(got[i] == null ? '' : got[i]).trim(), extra = t.extra && i >= want.length - t.extra.length;
-    if (v === want[i] || (extra && v === '')) continue;
+    if (extra && v === '') { INI_MEMO['x:' + key] = true; continue; } // ours, not written yet: the next write adds it
+    if (v === want[i]) continue;
     fail_('แท็บ "' + t.name + '" คอลัมน์ ' + colName_(i + 1) + ' เป็น "' + v + '" แต่ระบบต้องการ "' + want[i] + '" — อย่าย้าย ลบ หรือแทรกคอลัมน์ในชีต (เพิ่มคอลัมน์ใหม่ได้ทางขวาสุด) แล้วลองใหม่', 500);
   }
   INI_MEMO['h:' + key] = true;
@@ -94,9 +95,16 @@ function firstFreeRow_(sh) {
 }
 /** getRange() past the sheet's last row fails: add rows (with the formats of the row above) first. */
 function ensureRows_(sh, last) { const max = sh.getMaxRows(); if (last > max) sh.insertRowsAfter(max, last - max + 20); }
+/** A "(ระบบ)" column added in a later version gets its header with the first write (no setup run needed). */
+function writeExtraHead_(key) {
+  if (!INI_MEMO['x:' + key]) return;
+  const t = TABS[key];
+  sheet_(key).getRange(1, t.cols.length - t.extra.length + 1, 1, t.extra.length).setValues([t.extra]).setFontWeight('bold');
+  delete INI_MEMO['x:' + key];
+}
 function writeRows_(key, start, objs) {
   const t = TABS[key], sh = sheet_(key);
-  checkHead_(key);
+  checkHead_(key); writeExtraHead_(key);
   ensureRows_(sh, start + objs.length - 1);
   for (const c of t.text || []) sh.getRange(start, t.cols.indexOf(c) + 1, objs.length, 1).setNumberFormat('@');
   sh.getRange(start, 1, objs.length, t.cols.length).setValues(objs.map((o, i) => rowValues_(t, o, start + i)));
@@ -144,7 +152,7 @@ function replaceBlock_(key, oldRows, objs) {
 function update_(key, o) {
   const t = TABS[key], sh = sheet_(key);
   if (!o._row) fail_('แก้ไขไม่ได้: ไม่พบแถว', 500);
-  checkHead_(key);
+  checkHead_(key); writeExtraHead_(key);
   for (const c of t.text || []) sh.getRange(o._row, t.cols.indexOf(c) + 1).setNumberFormat('@');
   sh.getRange(o._row, 1, 1, t.cols.length).setValues([rowValues_(t, o, o._row)]);
   delete INI_MEMO[key];

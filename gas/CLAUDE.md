@@ -13,6 +13,9 @@ two HTML files by hand; change `../app/public` or a patch in `build.mjs`.
   or write when a column moved; "(ระบบ)" extra columns are never written over someone else's header. Formula columns are written
   as the template's own formulas per row. Typed text never becomes a formula/number/date (`cellIn_`). Quotation lines are
   replaced in place (`replaceBlock_`), never by deleting rows (the company's print tab reads รายการราคา!B2:F…).
+- **Team structure** (หัวหน้า / ลูกน้อง) lives in ทีมงาน G:H "ระดับ (ระบบ)", "หัวหน้า (ระบบ)"; a "(ระบบ)" header that is still empty is
+  written with the first write to that tab (`writeExtraHead_`), so a new column needs no setup run. `Team.gs` = the people pages
+  (ภาพรวมผู้บริหาร / ทีมของฉัน / งานของฉัน), the same code shape and numbers as `../app/src/domain/team.js` — change both together.
 - **Template limits** (300 products/quotes, 1,500 lines) are opened by `openSheetLimits_` (setup + menu). Strict validation
   errors from the sheet are turned into a clear message in `api()`.
 - **Writes** run inside `withLock_` (script lock, re-entrant); ids come from the sheet (`nextId_`); forms sent twice are

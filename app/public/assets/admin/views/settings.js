@@ -49,30 +49,57 @@ function photoSheet(ctx, p) {
 
 /* ---------- team and accounts ---------- */
 const ROLE_HELP = [['owner', 'ทุกอย่าง รวมถึงจัดการบัญชีผู้ใช้'], ['admin', 'อนุมัติใบเบิก ดูต้นทุน ใบเสนอราคา ตั้งค่า (ยกเว้นบัญชีผู้ใช้)'],
-  ['sales', 'คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา — ไม่เห็นต้นทุน'], ['stock', 'รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า — เห็นต้นทุน ไม่เห็นราคาขาย'], ['tech', 'ขอเบิกของ ดูสต็อก — ไม่เห็นราคาและต้นทุน']];
+  ['sales', 'คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา — ไม่เห็นต้นทุน'], ['stock', 'รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า — เห็นต้นทุน ไม่เห็นราคาขาย'], ['tech', 'ขอเบิกของ ดูสต็อก — ไม่เห็นราคาและต้นทุน'],
+  ['head', 'หัวหน้าทีม (ตั้งที่ระดับของพนักงาน): เพิ่มจากบทบาทเดิม — เห็นงานของลูกทีม และอนุมัติใบเบิกของลูกทีม']];
+const teamOf = e => (e.role === 'owner' || e.role === 'admin') && e.level !== 'หัวหน้า' && !e.lead_name ? h('span', { class: 'muted' }, 'ผู้บริหาร') : e.level === 'หัวหน้า' ? badge('หัวหน้า', 'info') : e.lead_name ? h('span', null, 'ลูกน้องของ ' + e.lead_name) : e.level === 'ลูกน้อง' ? h('span', { class: 'muted' }, 'ลูกน้อง (ยังไม่มีหัวหน้า)') : h('span', { class: 'muted' }, 'ยังไม่ระบุ');
+/** Who leads whom: one box per หัวหน้า with their ลูกทีม, then the people not in a team yet (owners / managers left out). */
+function orgChart(ctx, emps, users) {
+  const active = emps.filter(e => e.status === 'ใช้งาน'), heads = active.filter(e => e.level === 'หัวหน้า');
+  const bosses = new Set(users.filter(u => u.role === 'owner' || u.role === 'admin').map(u => u.employee_id).concat(emps.filter(e => e.role === 'owner' || e.role === 'admin').map(e => e.id)));
+  const loose = active.filter(e => e.level !== 'หัวหน้า' && !heads.some(x => x.id === e.lead_id) && !bosses.has(e.id));
+  const chip = e => h('span', { class: 'chip' }, icon('user'), e.name);
+  const edit = ctx.can('settings:edit');
+  return card('โครงสร้างทีม', h('div', { class: 'org' },
+    heads.length ? heads.map(x => { const ms = active.filter(e => e.lead_id === x.id);
+      return h('div', { class: 'org-team' }, h('div', { class: 'org-head' }, icon('crown'), h('span', null, x.name), h('span', { class: 'muted' }, (x.duty ? x.duty + ' · ' : '') + 'ลูกทีม ' + ms.length + ' คน'),
+        ctx.can('exec:view') ? btn('ดูทีม', { kind: 'ghost', size: 'sm', href: '#/team/' + x.id }) : null),
+        h('div', { class: 'org-members' }, ms.length ? ms.map(chip) : h('span', { class: 'muted' }, 'ยังไม่มีลูกทีม'))); })
+      : h('p', { class: 'note-box' }, 'ยังไม่มีหัวหน้าทีม — ' + (edit ? 'กดที่ชื่อพนักงานด้านล่าง แล้วตั้ง "ระดับ" เป็นหัวหน้า จากนั้นตั้งลูกน้องให้เลือกหัวหน้าคนนั้น' : 'ให้เจ้าของระบบหรือผู้จัดการตั้งให้')),
+    loose.length ? h('div', { class: 'org-team loose' }, h('div', { class: 'org-head' }, icon('users'), h('span', null, 'ยังไม่อยู่ในทีม'), h('span', { class: 'muted' }, loose.length + ' คน')),
+      h('div', { class: 'org-members' }, loose.map(chip))) : null),
+    { sub: 'หัวหน้าเห็นงานของลูกทีม และอนุมัติใบเบิกของลูกทีมได้ · ผู้จัดการและเจ้าของเห็นทุกทีม' });
+}
 export async function team(ctx) {
   ctx.title('ทีมงาน & บัญชี');
   const manage = ctx.can('users:manage');
   const [emps, users] = await Promise.all([ctx.api('GET', '/api/admin/employees'), manage ? ctx.api('GET', '/api/admin/users') : Promise.resolve([])]);
-  return h('div', null, pageHead('ทีมงาน & บัญชีผู้ใช้', 'หนึ่งคนหนึ่งบัญชี — ห้ามใช้บัญชีร่วมกัน', ctx.can('settings:edit') ? btn('เพิ่มพนักงาน', { kind: 'outline', ic: 'plus', onclick: () => empSheet(ctx) }) : null, manage ? btn('เพิ่มบัญชีผู้ใช้', { ic: 'key-round', onclick: () => userSheet(ctx, null, emps) }) : null),
+  return h('div', null, pageHead('ทีมงาน & บัญชีผู้ใช้', 'หนึ่งคนหนึ่งบัญชี — ห้ามใช้บัญชีร่วมกัน', ctx.can('settings:edit') ? btn('เพิ่มพนักงาน', { kind: 'outline', ic: 'plus', onclick: () => empSheet(ctx, null, emps) }) : null, manage ? btn('เพิ่มบัญชีผู้ใช้', { ic: 'key-round', onclick: () => userSheet(ctx, null, emps) }) : null),
     h('div', { class: 'stack' },
+      orgChart(ctx, emps, users),
       manage ? card('บัญชีผู้ใช้', table([
         { title: 'ชื่อผู้ใช้', get: u => u.username }, { title: 'บทบาท', get: u => ROLE[u.role] }, { title: 'พนักงาน', get: u => u.employee_name || '' },
         { title: 'สถานะ', get: u => !u.active ? badge('ปิดใช้', 'muted') : u.locked_until > Date.now() ? badge('ล็อกชั่วคราว', 'err') : u.must_change ? badge('รอตั้งรหัส', 'warn') : badge('ใช้งาน', 'ok') },
         { title: 'เข้าใช้ล่าสุด', get: u => u.last_login ? ago(u.last_login) : 'ยังไม่เคย' }], users, { onRow: u => userSheet(ctx, u, emps) })) : null,
       card('พนักงาน (แท็บ ทีมงาน ในชีต)', table([
-        { title: 'รหัส', get: e => e.id }, { title: 'ชื่อ', get: e => e.name }, { title: 'หน้าที่', get: e => e.duty }, { title: 'โทร', get: e => e.phone },
-        { title: 'สถานะ', get: e => badge(e.status) }], emps, { onRow: ctx.can('settings:edit') ? e => empSheet(ctx, e) : null })),
-      card('สิทธิ์ของแต่ละบทบาท', h('dl', { class: 'kv' }, ROLE_HELP.map(([r, t]) => [h('dt', null, ROLE[r]), h('dd', null, t)])))));
+        { title: 'รหัส', get: e => e.id }, { title: 'ชื่อ', get: e => e.name }, { title: 'หน้าที่', get: e => e.duty }, { title: 'ทีม', get: teamOf }, { title: 'โทร', get: e => e.phone },
+        { title: 'สถานะ', get: e => badge(e.status) }], emps, { onRow: ctx.can('settings:edit') ? e => empSheet(ctx, e, emps) : null })),
+      card('สิทธิ์ของแต่ละบทบาท', h('dl', { class: 'kv' }, ROLE_HELP.map(([r, t]) => [h('dt', null, ROLE[r] || 'หัวหน้าทีม'), h('dd', null, t)])))));
 }
-function empSheet(ctx, e) {
+function empSheet(ctx, e, emps = []) {
   const v = e || {};
+  const heads = emps.filter(x => x.level === 'หัวหน้า' && x.status === 'ใช้งาน' && x.id !== v.id);
   const f = { name: input({ value: v.name || '', maxlength: 80 }), duty: input({ value: v.duty || '', maxlength: 60, placeholder: 'เช่น ช่างติดตั้ง' }), phone: input({ type: 'tel', value: v.phone || '', maxlength: 20 }),
-    email: input({ type: 'email', value: v.email || '', maxlength: 120 }), status: select(['ใช้งาน', 'พ้นสภาพ'], v.status || 'ใช้งาน') };
+    email: input({ type: 'email', value: v.email || '', maxlength: 120 }), status: select(['ใช้งาน', 'พ้นสภาพ'], v.status || 'ใช้งาน'),
+    level: select([['ลูกน้อง', 'ลูกน้อง'], ['หัวหน้า', 'หัวหน้า']], v.level || 'ลูกน้อง'),
+    lead_id: select([['', '— ไม่มีหัวหน้า —'], ...heads.map(x => [x.id, x.name + (x.duty ? ' · ' + x.duty : '')])], v.lead_id || '') };
+  const leadField = field('หัวหน้าของคนนี้', f.lead_id, { hint: heads.length ? 'หัวหน้าจะเห็นงานของคนนี้ และอนุมัติใบเบิกของคนนี้ได้' : 'ยังไม่มีพนักงานระดับหัวหน้า — ตั้งใครสักคนเป็น "หัวหน้า" ก่อน' });
+  const showLead = () => { leadField.hidden = f.level.value === 'หัวหน้า'; };
+  f.level.addEventListener('change', showLead); showLead();
   const save = btn('บันทึก', { onclick: () => busy(save, async () => {
     await ctx.api(e ? 'PUT' : 'POST', '/api/admin/employees' + (e ? '/' + e.id : ''), Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))); ctx.dirty(); s.close(); toast('บันทึกแล้ว'); ctx.go('#/team');
   }) });
   const s = sheet(e ? 'แก้ไข ' + e.id : 'เพิ่มพนักงาน', h('div', { class: 'form' }, field('ชื่อแสดงผล', f.name, { req: true }), field('หน้าที่', f.duty), h('div', { class: 'cols' }, field('โทรศัพท์งาน', f.phone), field('อีเมลงาน', f.email)),
+    h('div', { class: 'cols' }, field('ระดับในทีม', f.level, { hint: 'หัวหน้า = ดูแลลูกทีม เห็นงานและอนุมัติใบเบิกของลูกทีม' }), leadField),
     field('สถานะ', f.status, { hint: 'พ้นสภาพ = ปิดบัญชีผู้ใช้ของคนนี้ทันที' })), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
 }
 function showSecret(username, password) {

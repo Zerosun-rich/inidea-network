@@ -249,6 +249,46 @@ textarea.in { resize: vertical; }
 .note-box.warn { background: var(--warn-bg); color: var(--warn); }
 .preview { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 10px; background: #E9ECF1; }
 
+/* ---------- people pages: charts (marks in --primary, values in text inks), team boxes ---------- */
+.cc { position: relative; }
+.cc-plot { position: relative; height: 190px; margin: 14px 0 0 44px; border-bottom: 1px solid var(--line); }
+.cc-grid div { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line-2); }
+.cc-grid span { position: absolute; right: calc(100% + 8px); top: -9px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-bars { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.cc-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; outline: none; border-radius: 6px; }
+.cc-col:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+.cc-bar { width: min(24px, 56%); background: var(--primary); border-radius: 4px 4px 0 0; transition: filter .15s; }
+.cc-col:hover .cc-bar, .cc-col:focus-visible .cc-bar { filter: brightness(1.15); }
+.cc-cap { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cc-x { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-left: 44px; padding-top: 6px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+.cc-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 6px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -100%); }
+.cc-tip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; } .cc-tip span { color: var(--ink-3); }
+.cc-table { margin-top: 10px; font-size: 14px; } .cc-table summary { cursor: pointer; color: var(--ink-3); font-size: 13px; min-height: 32px; display: flex; align-items: center; }
+.cc-table .tbl-wrap { margin-top: 6px; }
+.hbars { display: grid; gap: 4px; }
+.hb { display: grid; grid-template-columns: 92px 1fr 34px; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; padding: 6px 4px; border-radius: 8px; }
+a.hb:hover { background: var(--hover); }
+.hb-l { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-t { height: 10px; }
+.hb-b { height: 10px; background: var(--primary); border-radius: 0 4px 4px 0; }
+.hb-v { text-align: right; font-variant-numeric: tabular-nums; }
+.li .end { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+.li.approve .t { text-decoration: none; }
+.li.approve a.t:hover b { color: var(--primary); }
+.rank { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--muted-bg); color: var(--ink-2); font-size: 12.5px; font-weight: 600; flex: none; }
+.who { display: flex; align-items: center; gap: 12px; } .who .t { min-width: 0; }
+.org { display: grid; gap: 10px; }
+.org-team { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.org-team.loose { border-style: solid; background: var(--bg-2); }
+.org-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; min-height: 32px; }
+.org-head .ic { color: var(--ink-3); width: 18px; height: 18px; } .org-head .muted { font-weight: 400; font-size: 13.5px; }
+.org-head .btn { margin-left: auto; }
+.org-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--muted-bg); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.chip .ic { width: 14px; height: 14px; }
+.list.wrap .li .t b { white-space: normal; overflow: visible; }
+.list.wrap .li { align-items: flex-start; } .list.wrap .li .end { padding-top: 2px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
+
 </style>
 </head>
 <body>
@@ -334,7 +374,14 @@ const ICONS = {
 "package-plus": "<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
 "package-minus": "<path d=\"M16 16h6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
 "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />",
-"network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" />"
+"network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" />",
+"chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />",
+"list-checks": "<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />",
+"users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\" /> <circle cx=\"10\" cy=\"8\" r=\"5\" /> <path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
+"trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />",
+"target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />",
+"user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />",
+"crown": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /> <path d=\"M5 21h14\" />"
 };
 const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
@@ -711,6 +758,7 @@ async function view(ctx) {
   const k = [];
   k.push(kpi({ label: 'สินค้าใกล้หมด', value: c.low_stock, sub: c.low_stock ? 'ถึงจุดสั่งซื้อหรือติดลบ' : 'สต็อกปกติทั้งหมด', ic: 'triangle-alert', href: '#/stock', tone: c.low_stock ? 'warn' : '' }));
   if (approver || can('req:create')) k.push(kpi({ label: approver ? 'ใบเบิกรออนุมัติ' : 'ใบเบิกของฉันรออนุมัติ', value: c.req_pending, ic: 'clipboard-list', href: '#/reqs', tone: c.req_pending ? 'warn' : '' }));
+  if (c.team_pending != null) k.push(kpi({ label: 'ลูกทีมรอคุณอนุมัติ', value: c.team_pending, ic: 'users-round', href: '#/myteam', tone: c.team_pending ? 'warn' : '' }));
   if (issuer || can('req:create')) k.push(kpi({ label: issuer ? 'อนุมัติแล้ว รอจ่ายของ' : 'อนุมัติแล้ว รอรับของ', value: c.req_to_issue, ic: 'package-minus', href: '#/reqs', tone: c.req_to_issue ? 'info' : '' }));
   if (can('quotes:view')) k.push(kpi({ label: 'ใบเสนอราคารอลูกค้าตอบ', value: c.quotes_waiting, sub: c.quotes_waiting ? 'รวม ' + baht(c.quotes_waiting_value) : 'ไม่มีที่ค้าง', ic: 'receipt', href: '#/quotes', tone: c.quotes_waiting ? 'info' : '' }));
   if (can('leads:view')) k.push(kpi({ label: 'คำขอสำรวจใหม่', value: c.leads_new, ic: 'inbox', href: '#/leads', tone: c.leads_new ? 'info' : '' }));
@@ -730,6 +778,7 @@ async function view(ctx) {
     h('div', { class: 't' }, h('b', null, r.id + ' · ' + r.project_name), h('small', null, (r.requester_name || r.requester_username || '') + ' · ' + r.line_count + ' รายการ · ' + r.location_name + ' · ' + ago(r.created_at))),
     badge(r.status)))) : empty('circle-check', none);
   const panels = [low];
+  if (d.team_pending && d.team_pending.length) panels.push(card('ใบเบิกของลูกทีมรออนุมัติ', reqList(d.team_pending, ''), { action: btn('ทีมของฉัน', { kind: 'ghost', size: 'sm', href: '#/myteam' }) }));
   if (approver) panels.push(card('ใบเบิกรออนุมัติ', reqList(d.req_pending, 'ไม่มีใบเบิกรออนุมัติ'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
   if (issuer) panels.push(card('อนุมัติแล้ว รอจ่ายของ', reqList(d.req_to_issue, 'ไม่มีใบเบิกรอจ่าย'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
   if (!approver && !issuer && can('req:create')) panels.push(card('ใบเบิกของฉัน', reqList([...d.req_pending, ...d.req_to_issue], 'ยังไม่มีใบเบิกที่ค้าง'), { action: btn('ขอเบิกของ', { kind: 'ghost', size: 'sm', ic: 'plus', href: '#/reqs/new' }) }));
@@ -759,7 +808,7 @@ const remember = (k, v) => { try { if (v === undefined) return sessionStorage.ge
 
 async function list(ctx) {
   ctx.title('ใบเบิก');
-  const approver = ctx.can('req:approve'), issuer = ctx.can('req:issue');
+  const approver = ctx.can('req:approve') || ctx.can('team:lead'), issuer = ctx.can('req:issue');
   let tab = remember('ini-req-tab') ?? (approver ? 'รออนุมัติ' : issuer ? 'อนุมัติ' : '');
   let q = '';
   const all = await ctx.api('GET', '/api/admin/requisitions');
@@ -781,7 +830,7 @@ async function list(ctx) {
   const search = input({ type: 'search', placeholder: 'ค้นหาเลขที่ โครงการ ผู้ขอ', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } });
   draw();
   return h('div', null,
-    pageHead('ใบเบิก', approver ? 'อนุมัติก่อน แล้วคลังจึงจ่ายของและตัดสต็อก' : issuer ? 'จ่ายของตามใบที่อนุมัติแล้ว — สต็อกตัดตอนกดจ่ายจริง' : 'ขอเบิกของเข้าหน้างาน', ctx.can('req:create') ? btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }) : null),
+    pageHead('ใบเบิก', !ctx.can('req:approve') && ctx.can('team:lead') ? 'ใบเบิกของคุณและลูกทีม — คุณอนุมัติใบของลูกทีมได้ แล้วคลังจึงจ่ายของ' : approver ? 'อนุมัติก่อน แล้วคลังจึงจ่ายของและตัดสต็อก' : issuer ? 'จ่ายของตามใบที่อนุมัติแล้ว — สต็อกตัดตอนกดจ่ายจริง' : 'ขอเบิกของเข้าหน้างาน', ctx.can('req:create') ? btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }) : null),
     h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), search)), box);
 }
 
@@ -840,7 +889,9 @@ async function detail(ctx, id) {
   const me = ctx.state.me, mine = r.requester_username === me.username;
   const act = async (path, body, msg) => { const out = await ctx.api('POST', `/api/admin/requisitions/${id}/${path}`, body); ctx.dirty(); toast(msg); ctx.go('#/reqs/' + id); return out; };
   const actions = [];
-  if (r.status === 'รออนุมัติ' && ctx.can('req:approve') && (!mine || me.role === 'owner')) {
+  // the server says who may approve (a manager, or the requester's หัวหน้า)
+  const canApprove = r.can_approve !== undefined ? !!r.can_approve : ctx.can('req:approve') && (!mine || me.role === 'owner');
+  if (r.status === 'รออนุมัติ' && canApprove) {
     const a = btn('อนุมัติ', { kind: 'ok', ic: 'check', onclick: () => busy(a, () => act('approve', {}, 'อนุมัติ ' + id + ' แล้ว')) });
     actions.push(a, btn('ไม่อนุมัติ', { kind: 'outline', ic: 'x', onclick: async () => {
       const reason = await confirmBox('ไม่อนุมัติ ' + id, 'บอกเหตุผลให้ผู้ขอเบิกทราบ', { ok: 'ไม่อนุมัติ', kind: 'danger', input: 'เหตุผล เช่น ใช้ของในรถช่างก่อน' });
@@ -851,7 +902,7 @@ async function detail(ctx, id) {
   if (['รออนุมัติ', 'อนุมัติ'].includes(r.status) && (mine || ctx.can('req:approve'))) actions.push(btn('ยกเลิกใบเบิก', { kind: 'ghost', ic: 'circle-x', onclick: async () => {
     if (await confirmBox('ยกเลิก ' + id + '?', 'ใบเบิกนี้จะใช้ต่อไม่ได้ ต้องสร้างใหม่ถ้ายังต้องการของ', { ok: 'ยกเลิกใบเบิก', kind: 'danger' })) await busy(null, () => act('cancel', {}, 'ยกเลิกใบเบิกแล้ว'));
   } }));
-  if (r.status === 'รออนุมัติ' && mine && !ctx.can('req:approve')) actions.push(h('span', { class: 'muted' }, 'รอผู้จัดการอนุมัติ'));
+  if (r.status === 'รออนุมัติ' && mine && !canApprove) actions.push(h('span', { class: 'muted' }, me.lead_name ? 'รอหัวหน้า (' + me.lead_name + ') หรือผู้จัดการอนุมัติ' : 'รอผู้จัดการอนุมัติ'));
 
   const issued = r.status === 'จ่ายแล้ว';
   const steps = [
@@ -1270,30 +1321,57 @@ function photoSheet(ctx, p) {
 
 /* ---------- team and accounts ---------- */
 const ROLE_HELP = [['owner', 'ทุกอย่าง รวมถึงจัดการบัญชีผู้ใช้'], ['admin', 'อนุมัติใบเบิก ดูต้นทุน ใบเสนอราคา ตั้งค่า (ยกเว้นบัญชีผู้ใช้)'],
-  ['sales', 'คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา — ไม่เห็นต้นทุน'], ['stock', 'รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า — เห็นต้นทุน ไม่เห็นราคาขาย'], ['tech', 'ขอเบิกของ ดูสต็อก — ไม่เห็นราคาและต้นทุน']];
+  ['sales', 'คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา — ไม่เห็นต้นทุน'], ['stock', 'รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า — เห็นต้นทุน ไม่เห็นราคาขาย'], ['tech', 'ขอเบิกของ ดูสต็อก — ไม่เห็นราคาและต้นทุน'],
+  ['head', 'หัวหน้าทีม (ตั้งที่ระดับของพนักงาน): เพิ่มจากบทบาทเดิม — เห็นงานของลูกทีม และอนุมัติใบเบิกของลูกทีม']];
+const teamOf = e => (e.role === 'owner' || e.role === 'admin') && e.level !== 'หัวหน้า' && !e.lead_name ? h('span', { class: 'muted' }, 'ผู้บริหาร') : e.level === 'หัวหน้า' ? badge('หัวหน้า', 'info') : e.lead_name ? h('span', null, 'ลูกน้องของ ' + e.lead_name) : e.level === 'ลูกน้อง' ? h('span', { class: 'muted' }, 'ลูกน้อง (ยังไม่มีหัวหน้า)') : h('span', { class: 'muted' }, 'ยังไม่ระบุ');
+/** Who leads whom: one box per หัวหน้า with their ลูกทีม, then the people not in a team yet (owners / managers left out). */
+function orgChart(ctx, emps, users) {
+  const active = emps.filter(e => e.status === 'ใช้งาน'), heads = active.filter(e => e.level === 'หัวหน้า');
+  const bosses = new Set(users.filter(u => u.role === 'owner' || u.role === 'admin').map(u => u.employee_id).concat(emps.filter(e => e.role === 'owner' || e.role === 'admin').map(e => e.id)));
+  const loose = active.filter(e => e.level !== 'หัวหน้า' && !heads.some(x => x.id === e.lead_id) && !bosses.has(e.id));
+  const chip = e => h('span', { class: 'chip' }, icon('user'), e.name);
+  const edit = ctx.can('settings:edit');
+  return card('โครงสร้างทีม', h('div', { class: 'org' },
+    heads.length ? heads.map(x => { const ms = active.filter(e => e.lead_id === x.id);
+      return h('div', { class: 'org-team' }, h('div', { class: 'org-head' }, icon('crown'), h('span', null, x.name), h('span', { class: 'muted' }, (x.duty ? x.duty + ' · ' : '') + 'ลูกทีม ' + ms.length + ' คน'),
+        ctx.can('exec:view') ? btn('ดูทีม', { kind: 'ghost', size: 'sm', href: '#/team/' + x.id }) : null),
+        h('div', { class: 'org-members' }, ms.length ? ms.map(chip) : h('span', { class: 'muted' }, 'ยังไม่มีลูกทีม'))); })
+      : h('p', { class: 'note-box' }, 'ยังไม่มีหัวหน้าทีม — ' + (edit ? 'กดที่ชื่อพนักงานด้านล่าง แล้วตั้ง "ระดับ" เป็นหัวหน้า จากนั้นตั้งลูกน้องให้เลือกหัวหน้าคนนั้น' : 'ให้เจ้าของระบบหรือผู้จัดการตั้งให้')),
+    loose.length ? h('div', { class: 'org-team loose' }, h('div', { class: 'org-head' }, icon('users'), h('span', null, 'ยังไม่อยู่ในทีม'), h('span', { class: 'muted' }, loose.length + ' คน')),
+      h('div', { class: 'org-members' }, loose.map(chip))) : null),
+    { sub: 'หัวหน้าเห็นงานของลูกทีม และอนุมัติใบเบิกของลูกทีมได้ · ผู้จัดการและเจ้าของเห็นทุกทีม' });
+}
 async function team(ctx) {
   ctx.title('ทีมงาน & บัญชี');
   const manage = ctx.can('users:manage');
   const [emps, users] = await Promise.all([ctx.api('GET', '/api/admin/employees'), manage ? ctx.api('GET', '/api/admin/users') : Promise.resolve([])]);
-  return h('div', null, pageHead('ทีมงาน & บัญชีผู้ใช้', 'หนึ่งคนหนึ่งบัญชี — ห้ามใช้บัญชีร่วมกัน', ctx.can('settings:edit') ? btn('เพิ่มพนักงาน', { kind: 'outline', ic: 'plus', onclick: () => empSheet(ctx) }) : null, manage ? btn('เพิ่มบัญชีผู้ใช้', { ic: 'key-round', onclick: () => userSheet(ctx, null, emps) }) : null),
+  return h('div', null, pageHead('ทีมงาน & บัญชีผู้ใช้', 'หนึ่งคนหนึ่งบัญชี — ห้ามใช้บัญชีร่วมกัน', ctx.can('settings:edit') ? btn('เพิ่มพนักงาน', { kind: 'outline', ic: 'plus', onclick: () => empSheet(ctx, null, emps) }) : null, manage ? btn('เพิ่มบัญชีผู้ใช้', { ic: 'key-round', onclick: () => userSheet(ctx, null, emps) }) : null),
     h('div', { class: 'stack' },
+      orgChart(ctx, emps, users),
       manage ? card('บัญชีผู้ใช้', table([
         { title: 'ชื่อผู้ใช้', get: u => u.username }, { title: 'บทบาท', get: u => ROLE[u.role] }, { title: 'พนักงาน', get: u => u.employee_name || '' },
         { title: 'สถานะ', get: u => !u.active ? badge('ปิดใช้', 'muted') : u.locked_until > Date.now() ? badge('ล็อกชั่วคราว', 'err') : u.must_change ? badge('รอตั้งรหัส', 'warn') : badge('ใช้งาน', 'ok') },
         { title: 'เข้าใช้ล่าสุด', get: u => u.last_login ? ago(u.last_login) : 'ยังไม่เคย' }], users, { onRow: u => userSheet(ctx, u, emps) })) : null,
       card('พนักงาน (แท็บ ทีมงาน ในชีต)', table([
-        { title: 'รหัส', get: e => e.id }, { title: 'ชื่อ', get: e => e.name }, { title: 'หน้าที่', get: e => e.duty }, { title: 'โทร', get: e => e.phone },
-        { title: 'สถานะ', get: e => badge(e.status) }], emps, { onRow: ctx.can('settings:edit') ? e => empSheet(ctx, e) : null })),
-      card('สิทธิ์ของแต่ละบทบาท', h('dl', { class: 'kv' }, ROLE_HELP.map(([r, t]) => [h('dt', null, ROLE[r]), h('dd', null, t)])))));
+        { title: 'รหัส', get: e => e.id }, { title: 'ชื่อ', get: e => e.name }, { title: 'หน้าที่', get: e => e.duty }, { title: 'ทีม', get: teamOf }, { title: 'โทร', get: e => e.phone },
+        { title: 'สถานะ', get: e => badge(e.status) }], emps, { onRow: ctx.can('settings:edit') ? e => empSheet(ctx, e, emps) : null })),
+      card('สิทธิ์ของแต่ละบทบาท', h('dl', { class: 'kv' }, ROLE_HELP.map(([r, t]) => [h('dt', null, ROLE[r] || 'หัวหน้าทีม'), h('dd', null, t)])))));
 }
-function empSheet(ctx, e) {
+function empSheet(ctx, e, emps = []) {
   const v = e || {};
+  const heads = emps.filter(x => x.level === 'หัวหน้า' && x.status === 'ใช้งาน' && x.id !== v.id);
   const f = { name: input({ value: v.name || '', maxlength: 80 }), duty: input({ value: v.duty || '', maxlength: 60, placeholder: 'เช่น ช่างติดตั้ง' }), phone: input({ type: 'tel', value: v.phone || '', maxlength: 20 }),
-    email: input({ type: 'email', value: v.email || '', maxlength: 120 }), status: select(['ใช้งาน', 'พ้นสภาพ'], v.status || 'ใช้งาน') };
+    email: input({ type: 'email', value: v.email || '', maxlength: 120 }), status: select(['ใช้งาน', 'พ้นสภาพ'], v.status || 'ใช้งาน'),
+    level: select([['ลูกน้อง', 'ลูกน้อง'], ['หัวหน้า', 'หัวหน้า']], v.level || 'ลูกน้อง'),
+    lead_id: select([['', '— ไม่มีหัวหน้า —'], ...heads.map(x => [x.id, x.name + (x.duty ? ' · ' + x.duty : '')])], v.lead_id || '') };
+  const leadField = field('หัวหน้าของคนนี้', f.lead_id, { hint: heads.length ? 'หัวหน้าจะเห็นงานของคนนี้ และอนุมัติใบเบิกของคนนี้ได้' : 'ยังไม่มีพนักงานระดับหัวหน้า — ตั้งใครสักคนเป็น "หัวหน้า" ก่อน' });
+  const showLead = () => { leadField.hidden = f.level.value === 'หัวหน้า'; };
+  f.level.addEventListener('change', showLead); showLead();
   const save = btn('บันทึก', { onclick: () => busy(save, async () => {
     await ctx.api(e ? 'PUT' : 'POST', '/api/admin/employees' + (e ? '/' + e.id : ''), Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))); ctx.dirty(); s.close(); toast('บันทึกแล้ว'); ctx.go('#/team');
   }) });
   const s = sheet(e ? 'แก้ไข ' + e.id : 'เพิ่มพนักงาน', h('div', { class: 'form' }, field('ชื่อแสดงผล', f.name, { req: true }), field('หน้าที่', f.duty), h('div', { class: 'cols' }, field('โทรศัพท์งาน', f.phone), field('อีเมลงาน', f.email)),
+    h('div', { class: 'cols' }, field('ระดับในทีม', f.level, { hint: 'หัวหน้า = ดูแลลูกทีม เห็นงานและอนุมัติใบเบิกของลูกทีม' }), leadField),
     field('สถานะ', f.status, { hint: 'พ้นสภาพ = ปิดบัญชีผู้ใช้ของคนนี้ทันที' })), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
 }
 function showSecret(username, password) {
@@ -1393,6 +1471,211 @@ async function exportView(ctx) {
 
 return { portfolio, team, settings, audit, exportView };
 })();
+/* ---- assets/admin/views/people.js ---- */
+__m["assets/admin/views/people.js"] = (() => {
+// People pages: ภาพรวมผู้บริหาร (owner / manager), ทีมของฉัน (a หัวหน้า — an executive opens any team from the overview)
+// and งานของฉัน (everyone). Money appears only when the server sent it (price:view / cost:view). Charts are plain HTML:
+// marks in --primary, every value in text inks, hover + keyboard focus show the value, a table view under each chart.
+const { h, icon, kpi, card, badge, btn, empty, pageHead, table, baht, dateTh, ago, busy, toast, confirmBox, SERVICE, ROLE, quoteBadge } = __m["assets/admin/ui.js"];
+
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const monthTh = (ym, year = true) => MON[Number(ym.slice(5, 7)) - 1] + (year ? ' ' + String(Number(ym.slice(0, 4)) + 543).slice(2) : '');
+const MONTH_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const monthLong = ym => MONTH_FULL[Number(ym.slice(5, 7)) - 1] + ' ' + (Number(ym.slice(0, 4)) + 543);
+/** 0 / 950 / 9,500 / 12K / 1.2M — one style per axis */
+const compact = n => n >= 1e6 ? +(n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n.toLocaleString('th-TH');
+function niceMax(v) {
+  if (!(v > 0)) return 4;
+  const raw = v / 4, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw);
+  return step * 4;
+}
+const tel = phone => phone ? h('a', { href: 'tel:' + String(phone).replace(/[^\d+]/g, ''), class: 'nowrap' }, phone) : null;
+const lateBadge = j => j.overdue ? badge('เกิน ' + j.days_late + ' วัน', 'err') : j.due_date ? h('span', { class: 'muted nowrap' }, 'ส่ง ' + dateTh(j.due_date)) : null;
+
+/* ---------- charts ---------- */
+/** Columns over time (one series): value on the latest and the highest cap, tooltip on hover / focus, table under it. */
+function columns(rows, { label, value, money = true, sub }) {
+  const max = niceMax(Math.max(...rows.map(value))), fmt = money ? baht : n => n.toLocaleString('th-TH');
+  const last = rows.length - 1, top = rows.reduce((b, r, i) => value(r) > value(rows[b]) ? i : b, 0);
+  const tip = h('div', { class: 'cc-tip', hidden: true, role: 'presentation' });
+  const show = (col, r) => {
+    tip.replaceChildren(h('b', null, fmt(value(r))), h('span', null, label(r) + (sub ? ' · ' + sub(r) : '')));
+    tip.hidden = false;
+    tip.style.left = (col.offsetLeft + col.offsetWidth / 2 + plot.offsetLeft) + 'px';
+    tip.style.top = Math.max(0, plot.offsetTop + col.querySelector('.cc-bar').offsetTop - 8) + 'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  const plot = h('div', { class: 'cc-plot' },
+    h('div', { class: 'cc-grid', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(i => h('div', { style: { bottom: (i * 25) + '%' } }, h('span', null, compact(max * i / 4))))),
+    h('div', { class: 'cc-bars', role: 'list' }, rows.map((r, i) => {
+      const v = value(r), pct = Math.max(0, Math.min(100, v / max * 100));
+      const col = h('div', { class: 'cc-col', role: 'listitem', tabindex: '0', 'aria-label': label(r) + ': ' + fmt(v) + (sub ? ' (' + sub(r) + ')' : '') },
+        (i === last || i === top) && v > 0 ? h('div', { class: 'cc-cap' }, compact(v)) : null,
+        h('div', { class: 'cc-bar', style: { height: pct + '%' } }));
+      col.addEventListener('pointerenter', () => show(col, r)); col.addEventListener('focus', () => show(col, r));
+      col.addEventListener('pointerleave', hide); col.addEventListener('blur', hide);
+      return col;
+    })));
+  return h('div', { class: 'cc' }, plot, h('div', { class: 'cc-x', 'aria-hidden': 'true' }, rows.map(r => h('span', null, label(r).split(' ')[0]))), tip,
+    h('details', { class: 'cc-table' }, h('summary', null, 'ดูเป็นตาราง'),
+      table([{ title: 'เดือน', get: r => label(r) }, { title: 'ยอด', cls: 'r', get: r => fmt(value(r)) }, ...(sub ? [{ title: 'รายละเอียด', cls: 'r', get: r => sub(r) }] : [])], rows)));
+}
+/** Horizontal bars for an ordered list (the project pipeline): one color, the count at each bar's end. */
+const hbars = (rows, max = Math.max(1, ...rows.map(r => r.value))) => h('div', { class: 'hbars', role: 'list' }, rows.map(r =>
+  h(r.href ? 'a' : 'div', { class: 'hb', role: 'listitem', href: r.href, 'aria-label': r.label + ' ' + r.value },
+    h('span', { class: 'hb-l' }, r.label), h('div', { class: 'hb-t' }, h('div', { class: 'hb-b', style: { width: (r.value / max * 100) + '%' } })), h('b', { class: 'hb-v' }, r.value))));
+
+/* ---------- list rows ---------- */
+const jobRow = (ctx, j, withOwner) => h(ctx.can('crm:view') ? 'a' : 'div', { class: 'li', href: ctx.can('crm:view') ? '#/projects/' + j.id : null },
+  h('div', { class: 't' }, h('b', null, j.id + ' · ' + j.name), h('small', null, [j.customer_name, withOwner && j.owner_name ? 'ผู้ดูแล ' + j.owner_name : ''].filter(Boolean).join(' · '))),
+  h('div', { class: 'end' }, lateBadge(j), badge(j.status)));
+const reqRow = (r, { who = true } = {}) => h('a', { class: 'li', href: '#/reqs/' + r.id },
+  h('div', { class: 't' }, h('b', null, r.id + ' · ' + r.project_name), h('small', null, [who ? r.requester_name : '', r.line_count + ' รายการ', ago(r.created_at), r.status === 'ไม่อนุมัติ' && r.reason ? 'เหตุผล: ' + r.reason : ''].filter(Boolean).join(' · '))),
+  badge(r.status));
+
+/* ---------- ภาพรวมผู้บริหาร ---------- */
+async function exec(ctx) {
+  ctx.title('ภาพรวมผู้บริหาร');
+  const d = await ctx.api('GET', '/api/admin/exec'), c = d.cards;
+  const delta = c.sales_prev > 0 ? Math.round((c.sales_month - c.sales_prev) / c.sales_prev * 100) : null;
+  const k = [
+    kpi({ label: 'ยอดขายเดือนนี้', value: baht(c.sales_month), ic: 'trending-up', href: '#/quotes',
+      sub: delta == null ? (c.won_month ? 'ลูกค้าอนุมัติ ' + c.won_month + ' ใบ' : 'ยังไม่มีใบที่ลูกค้าอนุมัติ') : (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + '% จากเดือนก่อน (' + baht(c.sales_prev) + ')' }),
+    kpi({ label: 'รอลูกค้าตอบ', value: c.quotes_waiting, sub: c.quotes_waiting ? 'รวม ' + baht(c.quotes_waiting_value) : 'ไม่มีใบค้าง', ic: 'receipt', href: '#/quotes', tone: c.quotes_waiting ? 'info' : '' }),
+    kpi({ label: 'อัตราปิดการขาย 90 วัน', value: c.win_rate == null ? '—' : c.win_rate + '%', ic: 'target', sub: c.answered_90 ? 'จากใบที่ลูกค้าตอบแล้ว ' + c.answered_90 + ' ใบ' : 'ยังไม่มีใบที่ลูกค้าตอบ' }),
+    kpi({ label: 'คำขอสำรวจเดือนนี้', value: c.leads_month, ic: 'inbox', href: '#/leads', tone: c.leads_new ? 'info' : '',
+      sub: 'เป็นโครงการแล้ว ' + c.leads_converted + (c.leads_new ? ' · ยังไม่ได้ติดต่อ ' + c.leads_new : '') }),
+    kpi({ label: 'งานที่ยังไม่ปิด', value: c.jobs_open, sub: 'กำลังติดตั้ง ' + c.jobs_installing + ' · รอติดตั้ง ' + c.jobs_waiting, ic: 'folder-kanban', href: '#/projects' }),
+    kpi({ label: 'งานเกินกำหนดส่ง', value: c.jobs_overdue, sub: c.jobs_overdue ? 'ดูรายการด้านล่าง' : 'ทุกงานยังอยู่ในกำหนด', ic: 'triangle-alert', tone: c.jobs_overdue ? 'err' : '' }),
+    c.stock_value != null ? kpi({ label: 'มูลค่าสต็อก (ทุน)', value: baht(c.stock_value), sub: c.low_stock ? 'ใกล้หมด ' + c.low_stock + ' รายการ' : 'สต็อกปกติทั้งหมด', ic: 'warehouse', href: '#/stock' }) : null,
+    c.issued_cost_month != null ? kpi({ label: 'เบิกวัสดุเดือนนี้ (ทุน)', value: baht(c.issued_cost_month), sub: 'ใบเบิกรออนุมัติ ' + c.req_pending + ' · รอจ่าย ' + c.req_to_issue, ic: 'package-minus', href: '#/reqs' }) : null
+  ];
+  const sales = card('ยอดขาย 6 เดือนล่าสุด', d.sales_6m.some(m => m.won > 0)
+    ? columns(d.sales_6m, { label: m => monthTh(m.month), value: m => m.won, sub: m => m.count ? 'ลูกค้าอนุมัติ ' + m.count + ' ใบ' : 'ไม่มีใบอนุมัติ' })
+    : empty('chart-column', 'ยังไม่มียอดขาย', 'ยอดขาย = ใบเสนอราคาที่ลูกค้าอนุมัติ นับตามเดือนที่ลูกค้าตอบ'), { sub: 'ใบเสนอราคาที่ลูกค้าอนุมัติ (ยอดสุทธิรวม VAT) นับตามเดือนที่ลูกค้าตอบ' });
+  const pipe = card('โครงการตามขั้นตอน', hbars(d.pipeline.map(p => ({ label: p.status, value: p.count, href: '#/projects' }))), { sub: 'ไม่นับโครงการที่ยกเลิก' });
+
+  const hasLeads = d.teams.some(t => t.leads_open != null), hasSales = d.teams.some(t => t.sales_month != null);
+  const teams = card('ทีมงาน', d.teams.length ? table([
+    { title: 'ทีม', get: t => h('div', null, h('b', null, t.head ? 'ทีม' + t.head.name : 'ยังไม่อยู่ในทีม'),
+      h('div', { class: 'muted', style: { fontSize: '13px' } }, t.head ? (t.head.duty ? t.head.duty + ' · ' : '') + t.size + ' คน' : t.names.join(', '))) },
+    { title: 'งานที่ยังไม่ปิด', cls: 'r', get: t => t.jobs_open },
+    { title: 'เกินกำหนด', cls: 'r', get: t => t.jobs_overdue ? badge(String(t.jobs_overdue), 'err') : '0' },
+    { title: 'ใบเบิกรออนุมัติ', cls: 'r', get: t => t.reqs_pending },
+    ...(hasLeads ? [{ title: 'คำขอที่ถืออยู่', cls: 'r', get: t => t.leads_open }] : []),
+    ...(hasSales ? [{ title: 'ยอดขายเดือนนี้', cls: 'r', get: t => baht(t.sales_month) }] : [])
+  ], d.teams, { onRow: t => ctx.go(t.head ? '#/team/' + t.head.id : '#/team') })
+    : empty('users-round', 'ยังไม่ได้จัดทีม', 'ตั้งหัวหน้าและลูกน้องได้ที่ ทีมงาน & บัญชี → แก้ไขพนักงาน'),
+  { sub: 'กดที่ทีมเพื่อดูงานของแต่ละคน', action: btn('จัดทีม', { kind: 'ghost', size: 'sm', ic: 'users', href: '#/team' }) });
+
+  const late = card('งานเกินกำหนดส่ง', d.overdue.length ? h('div', { class: 'list wrap' }, d.overdue.map(j => jobRow(ctx, j, true))) : empty('circle-check', 'ไม่มีงานเกินกำหนด'));
+  const panels = [late];
+  if (d.top_customers) panels.push(card('ลูกค้ายอดสูงสุดปีนี้', d.top_customers.length ? h('div', { class: 'list wrap' }, d.top_customers.map((x, i) => h('div', { class: 'li' },
+    h('span', { class: 'rank' }, i + 1), h('div', { class: 't' }, h('b', null, x.name), h('small', null, 'อนุมัติ ' + x.count + ' ใบ')), h('b', { class: 'mono nowrap' }, baht(x.value)))))
+    : empty('building-2', 'ปีนี้ยังไม่มีใบที่ลูกค้าอนุมัติ')));
+  if (d.big_waiting) panels.push(card('รอลูกค้าตอบ มูลค่าสูงสุด', d.big_waiting.length ? h('div', { class: 'list wrap' }, d.big_waiting.map(q => h('a', { class: 'li', href: '#/quotes/' + q.id },
+    h('div', { class: 't' }, h('b', null, q.id + ' · ' + q.customer_name), h('small', null, (q.project_name ? q.project_name + ' · ' : '') + 'ส่งเมื่อ ' + (q.days ? q.days + ' วันที่แล้ว' : 'วันนี้'))),
+    h('b', { class: 'mono nowrap' }, baht(q.net))))) : empty('circle-check', 'ไม่มีใบเสนอราคาค้าง')));
+
+  return h('div', null,
+    pageHead('ภาพรวมผู้บริหาร', 'เดือน' + monthLong(d.month) + ' · ตัวเลขจากระบบ ณ ' + dateTh(d.today)),
+    h('div', { class: 'kpis' }, k),
+    h('div', { class: 'stack' },
+      h('div', { class: 'grid two' }, sales, pipe),
+      teams,
+      h('div', { class: 'grid ' + (panels.length > 2 ? 'three' : 'two') }, panels)));
+}
+
+/* ---------- ทีมของฉัน / ทีมของหัวหน้าคนหนึ่ง ---------- */
+async function team(ctx, id) {
+  const d = await ctx.api('GET', '/api/admin/team' + (id ? '?lead=' + encodeURIComponent(id) : ''));
+  const mine = d.mine, c = d.cards;
+  ctx.title(mine ? 'ทีมของฉัน' : 'ทีม' + d.head.name);
+  const reload = () => ctx.go(location.hash);
+  const act = async (r, path, body, msg) => { await ctx.api('POST', `/api/admin/requisitions/${r.id}/${path}`, body); ctx.dirty(); toast(msg); reload(); };
+  const canApprove = d.pending.filter(r => r.can_approve);
+  // on my own team page "รอคุณอนุมัติ" holds only what I can approve; my own requests wait for a manager and sit with the rest
+  const waiting = mine ? canApprove : d.pending;
+  const recentReqs = (mine ? [...d.pending.filter(r => !r.can_approve), ...d.reqs] : d.reqs).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const k = [
+    kpi({ label: 'คนในทีม', value: c.people, sub: 'หัวหน้า 1 · ลูกทีม ' + c.members + ' คน', ic: 'users-round' }),
+    kpi({ label: 'งานที่ยังไม่ปิด', value: c.jobs_open, sub: c.jobs_overdue ? 'เกินกำหนด ' + c.jobs_overdue + ' งาน' : 'ไม่มีงานเกินกำหนด', ic: 'folder-kanban', tone: c.jobs_overdue ? 'err' : '' }),
+    kpi({ label: mine ? 'รอคุณอนุมัติ' : 'ใบเบิกรออนุมัติ', value: mine ? canApprove.length : d.pending.length, sub: 'ใบเบิกของทีมที่ยังค้าง ' + c.reqs_open + ' ใบ', ic: 'clipboard-list', tone: canApprove.length ? 'warn' : '' }),
+    c.leads_open != null ? kpi({ label: 'คำขอสำรวจที่ทีมถืออยู่', value: c.leads_open, ic: 'inbox', href: '#/leads' }) : null,
+    c.sales_month != null ? kpi({ label: 'ยอดขายทีมเดือนนี้', value: baht(c.sales_month), sub: 'รอลูกค้าตอบ ' + c.quotes_waiting + ' ใบ', ic: 'trending-up' }) : null
+  ];
+  const pending = card(mine ? 'รอคุณอนุมัติ' : 'ใบเบิกรออนุมัติ', waiting.length ? h('div', { class: 'list wrap' }, waiting.map(r => {
+    if (!r.can_approve) return reqRow(r);
+    const ok = btn('อนุมัติ', { kind: 'ok', size: 'sm', ic: 'check', onclick: e => { e.preventDefault(); busy(ok, () => act(r, 'approve', {}, 'อนุมัติ ' + r.id + ' แล้ว — คลังจะจ่ายของต่อ')); } });
+    const no = btn('', { kind: 'ghost', size: 'sm', ic: 'x', title: 'ไม่อนุมัติ', onclick: async e => {
+      e.preventDefault();
+      const reason = await confirmBox('ไม่อนุมัติ ' + r.id, 'บอกเหตุผลให้ ' + r.requester_name + ' ทราบ', { ok: 'ไม่อนุมัติ', kind: 'danger', input: 'เหตุผล เช่น ใช้ของในรถช่างก่อน' });
+      if (reason) await busy(null, () => act(r, 'reject', { reason }, 'บันทึกว่าไม่อนุมัติแล้ว'));
+    } });
+    return h('div', { class: 'li approve' }, h('a', { class: 't', href: '#/reqs/' + r.id }, h('b', null, r.id + ' · ' + r.project_name),
+      h('small', null, r.requester_name + ' · ' + r.line_count + ' รายการ · ' + ago(r.created_at) + (r.need_date ? ' · ใช้ ' + dateTh(r.need_date) : ''))), h('div', { class: 'end' }, no, ok));
+  })) : empty('circle-check', mine ? 'ไม่มีใบเบิกรอคุณอนุมัติ' : 'ไม่มีใบเบิกรออนุมัติ'));
+
+  const hasLeads = c.leads_open != null, hasSales = c.sales_month != null;
+  const people = card('คนในทีม', table([
+    { title: 'ชื่อ', get: p => h('div', null, h('div', { class: 'row', style: { gap: '6px' } }, h('b', null, p.name), p.head ? badge('หัวหน้า', 'info') : null),
+      h('div', { class: 'muted', style: { fontSize: '13px' } }, [p.duty, p.username ? ROLE[p.role] : 'ยังไม่มีบัญชีเข้าระบบ'].filter(Boolean).join(' · '))) },
+    { title: 'โทร', get: p => tel(p.phone) },
+    { title: 'งานที่ยังไม่ปิด', cls: 'r', get: p => p.jobs_open },
+    { title: 'เกินกำหนด', cls: 'r', get: p => p.jobs_overdue ? badge(String(p.jobs_overdue), 'err') : '0' },
+    { title: 'ใบเบิกค้าง', cls: 'r', get: p => p.reqs_open },
+    ...(hasLeads ? [{ title: 'คำขอที่ถือ', cls: 'r', get: p => p.leads_open }] : []),
+    ...(hasSales ? [{ title: 'ยอดขายเดือนนี้', cls: 'r', get: p => baht(p.sales_month) }] : []),
+    { title: 'เข้าใช้ล่าสุด', get: p => p.username ? (p.last_login ? ago(p.last_login) : 'ยังไม่เคย') : '—' }
+  ], d.members), { sub: c.members ? null : 'ยังไม่มีลูกทีม — เจ้าของระบบตั้งได้ที่ ทีมงาน & บัญชี → แก้ไขพนักงาน → ระดับ "ลูกน้อง" แล้วเลือกหัวหน้า' });
+  const jobs = card('งานของทีม', d.jobs.length ? h('div', { class: 'list wrap' }, d.jobs.map(j => jobRow(ctx, j, true))) : empty('folder-kanban', 'ยังไม่มีงานที่ทีมดูแล', 'งานจะขึ้นเมื่อโครงการระบุ "ผู้ดูแล" เป็นคนในทีม'),
+    { sub: 'เรียงตามกำหนดส่ง' });
+  const recent = card('ใบเบิกล่าสุดของทีม', recentReqs.length ? h('div', { class: 'list wrap' }, recentReqs.map(r => reqRow(r))) : empty('clipboard-list', 'ยังไม่มีใบเบิก'));
+  return h('div', null,
+    mine ? null : h('a', { class: 'back', href: '#/exec' }, icon('chevron-left'), 'ภาพรวมผู้บริหาร'),
+    pageHead(mine ? 'ทีมของฉัน' : 'ทีม' + d.head.name, [d.head.duty, 'หัวหน้า ' + d.head.name, 'ลูกทีม ' + c.members + ' คน'].filter(Boolean).join(' · '),
+      ctx.can('req:create') && mine ? btn('ขอเบิกของ', { kind: 'outline', ic: 'plus', href: '#/reqs/new' }) : null),
+    h('div', { class: 'kpis' }, k),
+    h('div', { class: 'stack' }, h('div', { class: 'grid two' }, pending, jobs), people, recent));
+}
+
+/* ---------- งานของฉัน ---------- */
+async function mine(ctx) {
+  ctx.title('งานของฉัน');
+  const d = await ctx.api('GET', '/api/admin/my'), e = d.employee, c = d.cards, me = ctx.state.me;
+  const who = e ? [e.duty, e.level === 'หัวหน้า' ? 'หัวหน้าทีม · ลูกทีม ' + e.team_size + ' คน' : e.lead ? 'หัวหน้า: ' + e.lead.name : 'ยังไม่ได้อยู่ในทีมของหัวหน้าคนใด'].filter(Boolean).join(' · ')
+    : 'บัญชีนี้ยังไม่ได้ผูกกับรายชื่อพนักงาน';
+  const k = [
+    kpi({ label: 'งานที่รับผิดชอบ', value: c.jobs_open, sub: c.jobs_overdue ? 'เกินกำหนด ' + c.jobs_overdue + ' งาน' : 'ไม่มีงานเกินกำหนด', ic: 'folder-kanban', tone: c.jobs_overdue ? 'err' : '' }),
+    kpi({ label: 'ใบเบิกที่ยังค้าง', value: c.reqs_open, sub: c.reqs_pending ? 'รออนุมัติ ' + c.reqs_pending + ' ใบ' : 'ไม่มีใบรออนุมัติ', ic: 'clipboard-list', href: '#/reqs', tone: c.reqs_pending ? 'warn' : '' }),
+    c.leads_open != null ? kpi({ label: 'คำขอสำรวจที่ได้รับมอบหมาย', value: c.leads_open, ic: 'inbox', href: '#/leads', tone: c.leads_open ? 'info' : '' }) : null,
+    c.quotes_waiting != null ? kpi({ label: 'ใบเสนอราคารอลูกค้าตอบ', value: c.quotes_waiting, ic: 'receipt', href: '#/quotes' }) : null,
+    c.sales_month != null ? kpi({ label: 'ยอดขายของฉันเดือนนี้', value: baht(c.sales_month), ic: 'trending-up' }) : null
+  ];
+  const panels = [];
+  if (!e) panels.push(h('p', { class: 'note-box' }, 'ให้เจ้าของระบบผูกบัญชีนี้กับชื่อพนักงานที่ ทีมงาน & บัญชี → บัญชีผู้ใช้ → ผูกกับพนักงาน แล้วงานที่คุณดูแลจะขึ้นที่หน้านี้'));
+  panels.push(card('งานที่รับผิดชอบ', d.jobs.length ? h('div', { class: 'list wrap' }, d.jobs.map(j => jobRow(ctx, j, false))) : empty('folder-kanban', 'ยังไม่มีงานที่ดูแล', 'งานจะขึ้นเมื่อโครงการระบุคุณเป็น "ผู้ดูแล"'), { sub: 'เรียงตามกำหนดส่ง' }));
+  panels.push(card('ใบเบิกของฉัน', d.reqs.length ? h('div', { class: 'list wrap' }, d.reqs.map(r => reqRow(r, { who: false }))) : empty('clipboard-list', 'ยังไม่มีใบเบิก'),
+    { action: ctx.can('req:create') ? btn('ขอเบิกของ', { kind: 'ghost', size: 'sm', ic: 'plus', href: '#/reqs/new' }) : null }));
+  if (d.leads) panels.push(card('คำขอสำรวจที่ได้รับมอบหมาย', d.leads.length ? h('div', { class: 'list wrap' }, d.leads.map(l => h('a', { class: 'li', href: '#/leads' },
+    h('div', { class: 't' }, h('b', null, l.name + ' · ' + l.area), h('small', null, l.services.map(s => SERVICE[s] || s).join(' + ') + ' · ' + ago(l.created_at) + (l.preferred_date ? ' · สะดวก ' + dateTh(l.preferred_date) : ''))),
+    badge(l.status)))) : empty('inbox', 'ไม่มีคำขอที่ค้าง')));
+  if (d.quotes) panels.push(card('ใบเสนอราคาของฉัน', d.quotes.length ? h('div', { class: 'list wrap' }, d.quotes.map(q => h('a', { class: 'li', href: '#/quotes/' + q.id },
+    h('div', { class: 't' }, h('b', null, q.id + ' · ' + q.customer_name), h('small', null, [q.project_name, q.status === 'ส่งแล้ว' ? 'ส่งเมื่อ ' + (q.days ? q.days + ' วันที่แล้ว' : 'วันนี้') : 'ยังไม่ได้ส่ง'].filter(Boolean).join(' · '))),
+    h('div', { class: 'end' }, q.net != null ? h('b', { class: 'mono nowrap' }, baht(q.net)) : null, quoteBadge(q.status))))) : empty('receipt', 'ไม่มีใบเสนอราคาที่ค้าง')));
+  if (e && e.lead) panels.push(card('หัวหน้าของฉัน', h('div', { class: 'who' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, e.lead.name.slice(0, 1)),
+    h('div', { class: 't grow' }, h('b', null, e.lead.name), h('div', { class: 'muted', style: { fontSize: '13px' } }, e.lead.duty || 'หัวหน้าทีม')),
+    e.lead.phone ? btn('โทร', { kind: 'outline', size: 'sm', ic: 'phone', href: 'tel:' + e.lead.phone.replace(/[^\d+]/g, '') }) : null),
+    { sub: 'อนุมัติใบเบิกของคุณได้' }));
+  return h('div', null,
+    pageHead('งานของฉัน', (me.name || me.username).replace(/\s*\(ตัวอย่าง\)/, '') + (who ? ' · ' + who : ''),
+      ctx.can('team:lead') ? btn('ทีมของฉัน', { kind: 'outline', ic: 'users-round', href: '#/myteam' }) : null),
+    h('div', { class: 'kpis' }, k),
+    h('div', { class: 'grid two' }, panels));
+}
+
+return { exec, team, mine };
+})();
 /* ---- assets/admin/app.js ---- */
 __m["assets/admin/app.js"] = (() => {
 // Back office shell: sign-in, password change, role-based navigation (sidebar on desktop, bottom bar on phones), hash router.
@@ -1403,6 +1686,7 @@ const stockV = __m["assets/admin/views/stock.js"];
 const quotesV = __m["assets/admin/views/quotes.js"];
 const crmV = __m["assets/admin/views/crm.js"];
 const setV = __m["assets/admin/views/settings.js"];
+const people = __m["assets/admin/views/people.js"];
 
 const root = $('#app');
 const state = { me: null, perms: new Set(), csrf: '', look: null, lookAt: 0, counts: {}, countsAt: 0 };
@@ -1440,6 +1724,9 @@ const ctx = {
 /* ---------- navigation by role ---------- */
 const NAV = [
   { key: 'dash', href: '#/', label: 'หน้าแรก', ic: 'layout-dashboard', perm: 'dash:view' },
+  { key: 'exec', href: '#/exec', label: 'ภาพรวมผู้บริหาร', short: 'ภาพรวม', ic: 'chart-column', perm: 'exec:view' },
+  { key: 'myteam', href: '#/myteam', label: 'ทีมของฉัน', ic: 'users-round', perm: 'team:lead', count: 'team_pending' },
+  { key: 'mywork', href: '#/mywork', label: 'งานของฉัน', ic: 'list-checks', perm: 'dash:view' },
   { key: 'leads', href: '#/leads', label: 'คำขอสำรวจ', short: 'คำขอ', ic: 'inbox', perm: 'leads:view', count: 'leads_new' },
   { key: 'projects', href: '#/projects', label: 'โครงการ', ic: 'folder-kanban', perm: 'crm:view' },
   { key: 'customers', href: '#/customers', label: 'ลูกค้า', ic: 'building-2', perm: 'crm:view' },
@@ -1454,7 +1741,9 @@ const NAV = [
   { key: 'audit', href: '#/audit', label: 'บันทึกการใช้งาน', ic: 'history', perm: 'audit:view' },
   { key: 'export', href: '#/export', label: 'ชีตบริษัท', ic: 'file-text', perm: 'export:sheet' }
 ];
-const BOTTOM = { tech: ['dash', 'reqs', 'stock'], stock: ['dash', 'reqs', 'stock', 'receive'], sales: ['dash', 'leads', 'quotes', 'projects'], admin: ['dash', 'reqs', 'stock', 'quotes'], owner: ['dash', 'reqs', 'stock', 'quotes'] };
+const BOTTOM = { tech: ['dash', 'mywork', 'reqs', 'stock'], stock: ['dash', 'reqs', 'stock', 'receive'], sales: ['dash', 'mywork', 'leads', 'quotes'], admin: ['dash', 'exec', 'reqs', 'quotes'], owner: ['dash', 'exec', 'reqs', 'quotes'] };
+// a หัวหน้า (not an executive) gets ทีมของฉัน second, then their role's two main pages
+const bottomFor = () => { const b = BOTTOM[state.me.role] || BOTTOM.tech; return ctx.can('team:lead') && !ctx.can('exec:view') ? ['dash', 'myteam', ...b.filter(k => k !== 'dash' && k !== 'mywork').slice(0, 2)] : b; };
 const allowed = () => NAV.filter(n => n.sec || ctx.can(n.perm)).filter((n, i, a) => !n.sec || (a[i + 1] && !a[i + 1].sec));
 
 async function counts() {
@@ -1462,7 +1751,7 @@ async function counts() {
   try {
     const d = await api('GET', '/api/admin/dashboard');
     const c = d.cards;
-    state.counts = { leads_new: c.leads_new || 0, quotes_waiting: c.quotes_waiting || 0,
+    state.counts = { leads_new: c.leads_new || 0, quotes_waiting: c.quotes_waiting || 0, team_pending: c.team_pending || 0,
       reqs: ctx.can('req:approve') ? c.req_pending : ctx.can('req:issue') ? c.req_to_issue : 0 };
     state.countsAt = Date.now(); state.dash = d;
   } catch { /* keep the old numbers */ }
@@ -1553,6 +1842,10 @@ const THEME_LABEL = { system: 'ธีม: ตามเครื่อง', light
 /* ---------- the shell ---------- */
 const ROUTES = [
   [/^#?\/?$/, dashboard.view, 'dash:view', 'dash'],
+  [/^#\/exec$/, people.exec, 'exec:view', 'exec'],
+  [/^#\/team\/([\w-]+)$/, people.team, 'exec:view', 'exec'],
+  [/^#\/myteam$/, ctx => people.team(ctx), 'team:lead', 'myteam'],
+  [/^#\/mywork$/, people.mine, 'dash:view', 'mywork'],
   [/^#\/leads$/, crmV.leads, 'leads:view', 'leads'],
   [/^#\/projects$/, crmV.projects, 'crm:view', 'projects'],
   [/^#\/projects\/([\w-]+)$/, crmV.project, 'crm:view', 'projects'],
@@ -1581,14 +1874,14 @@ function menuSheet() {
 function meBlock(after = () => {}) {
   const tb = btn('', { kind: 'ghost', size: 'sm', ic: 'moon', title: THEME_LABEL[savedTheme()], onclick: () => { const t = THEME_LABEL[theme()]; tb.title = t; tb.setAttribute('aria-label', t); toast(t); } });
   return h('div', { class: 'me' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, (state.me.name || state.me.username).slice(0, 1)),
-    h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, state.me.name || state.me.username), h('small', null, ROLE[state.me.role] + ' · ' + state.me.username),
+    h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, state.me.name || state.me.username), h('small', null, ROLE[state.me.role] + (state.me.is_head ? ' · หัวหน้าทีม' : '') + ' · ' + state.me.username),
       h('div', { class: 'row', style: { marginTop: '6px', gap: '2px' } }, tb,
         btn('', { kind: 'ghost', size: 'sm', ic: 'key-round', title: 'เปลี่ยนรหัสผ่าน', onclick: () => { after(); showPassword(false); } }),
         btn('ออกจากระบบ', { kind: 'ghost', size: 'sm', ic: 'log-out', onclick: () => { after(); logout(); } }))));
 }
 function shell(navKey, c) {
   const items = allowed();
-  const bottomKeys = (BOTTOM[state.me.role] || BOTTOM.tech).filter(k => items.some(n => n.key === k));
+  const bottomKeys = bottomFor().filter(k => items.some(n => n.key === k));
   const dot = n => n.count && c[n.count] ? h('span', { class: 'dot' }, c[n.count] > 99 ? '99+' : c[n.count]) : null;
   const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
   root.replaceChildren(h('div', { class: 'app' },

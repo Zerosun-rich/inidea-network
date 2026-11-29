@@ -197,6 +197,38 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
       await p.screenshot({ path: path.join(SHOTS, 'leads-desk.png') });
       await ctx.close();
     }
+    /* people pages: ภาพรวมผู้บริหาร, ทีมของฉัน (the head approves from it), งานของฉัน */
+    {
+      const { p, ctx } = await signIn('owner', desk);
+      await go(p, '#/exec');
+      const t = await p.textContent('.main');
+      ok('overview: sales this month, team table, late job', ['ยอดขายเดือนนี้', 'ทีมช่างต้น', 'ยังไม่อยู่ในทีม', 'P-0001', 'เกิน 2 วัน'].every(x => t.includes(x)), t.slice(0, 160));
+      ok('overview chart: 6 months, hover shows the value', (await p.locator('.cc-col').count()) === 6 && await (async () => { await p.locator('.cc-col').last().hover(); return !(await p.locator('.cc-tip').isHidden()); })());
+      await p.screenshot({ path: path.join(SHOTS, 'exec-desk.png'), fullPage: true });
+      await p.click('text=ทีมช่างต้น');
+      await p.waitForFunction(() => /^#\/team\/E-/.test(location.hash) && !document.querySelector('.main .loading'));
+      ok('executive opens one team', (await p.textContent('.main')).includes('ช่างเอก'));
+      await ctx.close();
+    }
+    {
+      const { p, ctx } = await signIn('tech');
+      ok('head: ทีมของฉัน in the bottom bar', (await p.locator('.bottom a', { hasText: 'ทีมของฉัน' }).count()) === 1);
+      await go(p, '#/myteam');
+      ok('ทีมของฉัน: ลูกทีม\'s request waiting, no money', (await p.textContent('.main')).includes('รอคุณอนุมัติ') && !/฿/.test(await p.textContent('.main')));
+      await p.screenshot({ path: path.join(SHOTS, 'myteam-phone.png'), fullPage: true });
+      await p.click('.li.approve button:has-text("อนุมัติ")');
+      await p.waitForFunction(() => !document.querySelector('.li.approve'));
+      ok('head approved from ทีมของฉัน (written to _ใบเบิก)', g.call('listRequisitions_', { status: 'อนุมัติ' }).some(r => r.requester_username === 'tech2'));
+      await ctx.close();
+    }
+    {
+      const { p, ctx } = await signIn('tech2');
+      await go(p, '#/mywork');
+      const t = await p.textContent('.main');
+      ok('งานของฉัน: late job, approved request, my head', t.includes('P-0001') && t.includes('อนุมัติ') && t.includes('หัวหน้าของฉัน'));
+      await p.screenshot({ path: path.join(SHOTS, 'mywork-phone.png'), fullPage: true });
+      await ctx.close();
+    }
     /* owner: the company sheet page, sign out */
     {
       const { p, ctx } = await signIn('owner');

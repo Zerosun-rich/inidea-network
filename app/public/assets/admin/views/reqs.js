@@ -6,7 +6,7 @@ const remember = (k, v) => { try { if (v === undefined) return sessionStorage.ge
 
 export async function list(ctx) {
   ctx.title('ใบเบิก');
-  const approver = ctx.can('req:approve'), issuer = ctx.can('req:issue');
+  const approver = ctx.can('req:approve') || ctx.can('team:lead'), issuer = ctx.can('req:issue');
   let tab = remember('ini-req-tab') ?? (approver ? 'รออนุมัติ' : issuer ? 'อนุมัติ' : '');
   let q = '';
   const all = await ctx.api('GET', '/api/admin/requisitions');
@@ -28,7 +28,7 @@ export async function list(ctx) {
   const search = input({ type: 'search', placeholder: 'ค้นหาเลขที่ โครงการ ผู้ขอ', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } });
   draw();
   return h('div', null,
-    pageHead('ใบเบิก', approver ? 'อนุมัติก่อน แล้วคลังจึงจ่ายของและตัดสต็อก' : issuer ? 'จ่ายของตามใบที่อนุมัติแล้ว — สต็อกตัดตอนกดจ่ายจริง' : 'ขอเบิกของเข้าหน้างาน', ctx.can('req:create') ? btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }) : null),
+    pageHead('ใบเบิก', !ctx.can('req:approve') && ctx.can('team:lead') ? 'ใบเบิกของคุณและลูกทีม — คุณอนุมัติใบของลูกทีมได้ แล้วคลังจึงจ่ายของ' : approver ? 'อนุมัติก่อน แล้วคลังจึงจ่ายของและตัดสต็อก' : issuer ? 'จ่ายของตามใบที่อนุมัติแล้ว — สต็อกตัดตอนกดจ่ายจริง' : 'ขอเบิกของเข้าหน้างาน', ctx.can('req:create') ? btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }) : null),
     h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), search)), box);
 }
 
@@ -87,7 +87,9 @@ export async function detail(ctx, id) {
   const me = ctx.state.me, mine = r.requester_username === me.username;
   const act = async (path, body, msg) => { const out = await ctx.api('POST', `/api/admin/requisitions/${id}/${path}`, body); ctx.dirty(); toast(msg); ctx.go('#/reqs/' + id); return out; };
   const actions = [];
-  if (r.status === 'รออนุมัติ' && ctx.can('req:approve') && (!mine || me.role === 'owner')) {
+  // the server says who may approve (a manager, or the requester's หัวหน้า)
+  const canApprove = r.can_approve !== undefined ? !!r.can_approve : ctx.can('req:approve') && (!mine || me.role === 'owner');
+  if (r.status === 'รออนุมัติ' && canApprove) {
     const a = btn('อนุมัติ', { kind: 'ok', ic: 'check', onclick: () => busy(a, () => act('approve', {}, 'อนุมัติ ' + id + ' แล้ว')) });
     actions.push(a, btn('ไม่อนุมัติ', { kind: 'outline', ic: 'x', onclick: async () => {
       const reason = await confirmBox('ไม่อนุมัติ ' + id, 'บอกเหตุผลให้ผู้ขอเบิกทราบ', { ok: 'ไม่อนุมัติ', kind: 'danger', input: 'เหตุผล เช่น ใช้ของในรถช่างก่อน' });
@@ -98,7 +100,7 @@ export async function detail(ctx, id) {
   if (['รออนุมัติ', 'อนุมัติ'].includes(r.status) && (mine || ctx.can('req:approve'))) actions.push(btn('ยกเลิกใบเบิก', { kind: 'ghost', ic: 'circle-x', onclick: async () => {
     if (await confirmBox('ยกเลิก ' + id + '?', 'ใบเบิกนี้จะใช้ต่อไม่ได้ ต้องสร้างใหม่ถ้ายังต้องการของ', { ok: 'ยกเลิกใบเบิก', kind: 'danger' })) await busy(null, () => act('cancel', {}, 'ยกเลิกใบเบิกแล้ว'));
   } }));
-  if (r.status === 'รออนุมัติ' && mine && !ctx.can('req:approve')) actions.push(h('span', { class: 'muted' }, 'รอผู้จัดการอนุมัติ'));
+  if (r.status === 'รออนุมัติ' && mine && !canApprove) actions.push(h('span', { class: 'muted' }, me.lead_name ? 'รอหัวหน้า (' + me.lead_name + ') หรือผู้จัดการอนุมัติ' : 'รอผู้จัดการอนุมัติ'));
 
   const issued = r.status === 'จ่ายแล้ว';
   const steps = [
