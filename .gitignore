@@ -1,0 +1,13 @@
+node_modules/
+app/data/*.sqlite
+app/data/*.sqlite-*
+app/backups/
+app/export/
+app/.env
+*.pem
+*service-account*.json
+app/test/ui/shots/
+gas/.live/
+gas/.pushed.json
+gas/test/shots/
+gas/.script-id

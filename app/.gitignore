@@ -1,0 +1,9 @@
+data/*.sqlite
+data/*.sqlite-*
+backups/
+export/
+.env
+*.pem
+*service-account*.json
+node_modules/
+test/ui/shots/

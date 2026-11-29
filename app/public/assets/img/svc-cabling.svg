@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="Patch panel และสาย LAN">
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE1E8"/></linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F8FA"/><stop offset="1" stop-color="#E9ECF1"/></linearGradient>
+    <radialGradient id="sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0B1220" stop-opacity=".22"/><stop offset="1" stop-color="#0B1220" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="320" cy="388" rx="260" ry="26" fill="url(#sh)"/>
+  <!-- cables leaving the panel -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M150 196 C150 280 110 300 96 372" stroke="#1F6FEB" stroke-width="12"/>
+    <path d="M206 196 C206 300 190 330 200 382" stroke="#12B5A6" stroke-width="12"/>
+    <path d="M262 196 C262 290 300 320 300 384" stroke="#8A94A3" stroke-width="12"/>
+    <path d="M374 196 C374 300 410 320 420 384" stroke="#1F6FEB" stroke-width="12"/>
+    <path d="M430 196 C430 280 490 310 520 376" stroke="#F59E0B" stroke-width="12"/>
+    <path d="M486 196 C486 260 560 300 582 360" stroke="#12B5A6" stroke-width="12"/>
+    <g stroke="#FFFFFF" stroke-opacity=".45" stroke-width="3">
+      <path d="M147 200 C147 280 108 300 93 368"/><path d="M203 200 C203 300 187 330 197 378"/><path d="M371 200 C371 300 407 320 417 380"/><path d="M427 200 C427 280 487 310 517 372"/>
+    </g>
+  </g>
+  <!-- 1U panel -->
+  <rect x="44" y="92" width="552" height="112" rx="14" fill="url(#panel)" stroke="#C9D0D9" stroke-width="2"/>
+  <rect x="78" y="104" width="484" height="88" rx="8" fill="url(#face)" stroke="#D5DBE3"/>
+  <circle cx="60" cy="124" r="6" fill="#C9D0D9"/><circle cx="60" cy="172" r="6" fill="#C9D0D9"/><circle cx="580" cy="124" r="6" fill="#C9D0D9"/><circle cx="580" cy="172" r="6" fill="#C9D0D9"/>
+  <g fill="#222833">
+    <rect x="94" y="114" width="40" height="26" rx="5"/><rect x="150" y="114" width="40" height="26" rx="5"/><rect x="206" y="114" width="40" height="26" rx="5"/><rect x="262" y="114" width="40" height="26" rx="5"/><rect x="318" y="114" width="40" height="26" rx="5"/><rect x="374" y="114" width="40" height="26" rx="5"/><rect x="430" y="114" width="40" height="26" rx="5"/><rect x="486" y="114" width="40" height="26" rx="5"/>
+    <rect x="94" y="156" width="40" height="26" rx="5"/><rect x="150" y="156" width="40" height="26" rx="5"/><rect x="206" y="156" width="40" height="26" rx="5"/><rect x="262" y="156" width="40" height="26" rx="5"/><rect x="318" y="156" width="40" height="26" rx="5"/><rect x="374" y="156" width="40" height="26" rx="5"/><rect x="430" y="156" width="40" height="26" rx="5"/><rect x="486" y="156" width="40" height="26" rx="5"/>
+  </g>
+  <!-- plugged connectors -->
+  <g><rect x="140" y="160" width="20" height="40" rx="4" fill="#1F6FEB"/><rect x="196" y="160" width="20" height="40" rx="4" fill="#12B5A6"/><rect x="252" y="160" width="20" height="40" rx="4" fill="#8A94A3"/><rect x="364" y="160" width="20" height="40" rx="4" fill="#1F6FEB"/><rect x="420" y="160" width="20" height="40" rx="4" fill="#F59E0B"/><rect x="476" y="160" width="20" height="40" rx="4" fill="#12B5A6"/></g>
+  <g fill="#22C55E"><circle cx="102" cy="110" r="2.6"/><circle cx="158" cy="110" r="2.6"/><circle cx="214" cy="110" r="2.6"/><circle cx="270" cy="110" r="2.6"/><circle cx="382" cy="110" r="2.6"/><circle cx="438" cy="110" r="2.6"/><circle cx="494" cy="110" r="2.6"/></g>
+  <g fill="#9AA4B2" font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="600"><text x="94" y="200">01</text><text x="318" y="200">05</text><text x="542" y="150">24</text></g>
+</svg>

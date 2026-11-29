@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IN IDEA NETWORK · เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems</title>
+<meta name="description" content="ติดตั้งเครือข่าย LAN/ไฟเบอร์ กล้องวงจรปิด Wi‑Fi และ Smart Systems สำรวจหน้างานจริงก่อนเสนอราคา ทดสอบทุกจุดก่อนส่งมอบ">
+<meta name="theme-color" content="#0A0C10">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* IN IDEA NETWORK — customer site. Mobile first; clean device art on soft tiles, short text, one primary action. */
+:root {
+  --ink: #0B0D12; --ink-2: #4A5262; --ink-3: #6B7383; --line: #E3E6EC; --soft: #F4F5F7; --soft-2: #ECEEF2; --white: #FFFFFF;
+  --blue: #0B66FF; --blue-hover: #0052D9; --blue-soft: #E8F0FF; --dark: #0A0C10; --dark-2: #12161D; --dark-line: #232935; --ok: #12805C; --err: #C42B1C;
+  --radius: 20px; --radius-sm: 12px; --shadow: 0 1px 2px rgba(11,13,18,.06), 0 12px 32px rgba(11,13,18,.08);
+  --f-text: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; --f-head: 'Anuphan', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --gutter: 16px; --max: 1180px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 16px/1.7 var(--f-text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.22; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
+.skip:focus { left: 8px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+.muted { color: var(--ink-3); }
+.eyebrow { color: var(--blue); font-weight: 600; font-size: 14px; letter-spacing: .02em; margin-bottom: 8px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent;
+  font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s, transform .15s, box-shadow .15s; white-space: nowrap; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 16px rgba(11,102,255,.28); }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-primary:disabled { opacity: .6; cursor: progress; }
+.btn-sm { min-height: 38px; padding: 6px 16px; font-size: 15px; box-shadow: none; }
+.btn-lg { min-height: 52px; padding: 12px 26px; font-size: 17px; }
+.btn-block { width: 100%; }
+.text-link { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-weight: 600; text-decoration: none; background: none; border: 0; padding: 6px 0; cursor: pointer; min-height: 44px; }
+.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.text-link.light { color: #8DB7FF; }
+
+/* header */
+.nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.86); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--line); }
+.nav-in { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-head); font-weight: 600; font-size: 17px; letter-spacing: .02em; white-space: nowrap; }
+.brand b { font-weight: 700; color: var(--blue); }
+.brand.light { color: #fff; }
+.brand.light b { color: #8DB7FF; }
+.nav-links { display: none; margin-left: auto; gap: 4px; }
+.nav-links a { text-decoration: none; color: var(--ink-2); font-weight: 500; padding: 8px 14px; border-radius: 999px; }
+.nav-links a:hover { color: var(--ink); background: var(--soft); }
+.nav-cta { margin-left: auto; }
+.nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; margin-right: -8px; }
+.nav-toggle .ic { width: 24px; height: 24px; }
+.nav.open .nav-links { display: flex; position: absolute; left: 0; right: 0; top: 60px; flex-direction: column; background: #fff; padding: 8px var(--gutter) 16px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+.nav.open .nav-links a { padding: 12px; font-size: 17px; }
+@media (max-width: 420px) { .nav-cta { display: none; } .nav-toggle { margin-left: auto; } }
+@media (min-width: 860px) { .nav-links { display: flex; } .nav-cta { margin-left: 8px; } .nav-toggle { display: none; } }
+
+/* hero */
+.hero { background: radial-gradient(1200px 500px at 70% 10%, #13213D 0%, var(--dark) 60%); color: #fff; overflow: hidden; }
+.hero-in { display: grid; gap: 8px; padding-top: 48px; padding-bottom: 24px; }
+.hero h1 { font-size: clamp(32px, 8.4vw, 58px); font-weight: 700; letter-spacing: -.02em; }
+/* Thai has no spaces: break the headline only between these phrases */
+.hero h1 .nw { white-space: nowrap; }
+.hero h1 .line { display: block; }
+.hero .eyebrow { color: #8DB7FF; }
+.hero .lead { color: #C3CAD6; font-size: clamp(17px, 2.4vw, 20px); margin-top: 16px; max-width: 34em; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+.hero-art { width: 100%; max-width: 640px; margin: 8px auto 0; }
+@media (min-width: 960px) { .hero-in { grid-template-columns: 1.15fr 1fr; align-items: center; padding-top: 72px; padding-bottom: 56px; } .hero-art { margin: 0; max-width: none; } }
+
+/* facts */
+.facts { border-bottom: 1px solid var(--line); }
+.facts-in { display: grid; gap: 4px; padding-top: 20px; padding-bottom: 20px; }
+.fact { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; }
+.fact > .ic { width: 28px; height: 28px; color: var(--blue); margin-top: 2px; }
+.fact b { display: block; font-weight: 600; }
+.fact span { color: var(--ink-3); font-size: 15px; }
+@media (min-width: 760px) { .facts-in { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+
+/* sections */
+.section { padding: 64px 0; }
+.section.soft { background: var(--soft); }
+.section.dark { background: var(--dark); color: #fff; }
+.sec-head { max-width: 640px; margin-bottom: 28px; }
+.sec-head h2 { font-size: clamp(28px, 5.4vw, 44px); font-weight: 700; letter-spacing: -.02em; }
+.sec-head p:last-child:not(.eyebrow) { color: var(--ink-2); margin-top: 10px; font-size: 17px; }
+.sec-head.light .eyebrow { color: #8DB7FF; }
+@media (min-width: 960px) { .section { padding: 96px 0; } .sec-head { margin-bottom: 40px; } }
+
+/* service tiles */
+.tiles { display: grid; gap: 16px; }
+.tile { background: var(--soft); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.tile-art { aspect-ratio: 16 / 10; display: grid; place-items: center; padding: 20px 24px 0; background: linear-gradient(180deg, #FFFFFF 0%, var(--soft) 100%); }
+.tile-art img { width: 100%; height: 100%; object-fit: contain; }
+.tile-body { padding: 18px 22px 18px; display: flex; flex-direction: column; flex: 1; }
+.tag { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: 14px; font-weight: 500; }
+.tag .ic { color: var(--blue); }
+.tile h3 { font-size: 24px; margin-top: 4px; }
+.tile-lead { color: var(--ink-2); margin-top: 6px; }
+.ticks { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 6px; }
+.ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.ticks .ic { color: var(--ok); margin-top: 4px; }
+.tile .pick { margin-top: auto; align-self: flex-start; }
+@media (min-width: 760px) { .tiles { grid-template-columns: 1fr 1fr; gap: 20px; } .tile h3 { font-size: 26px; } }
+
+/* portfolio */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-weight: 500; cursor: pointer; }
+.chips button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.gallery { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.shot { position: relative; margin: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--soft-2); aspect-ratio: 4 / 3; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot figcaption { position: absolute; inset: auto 0 0 0; padding: 28px 14px 12px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0,0,0,.72)); font-size: 14px; }
+.shot figcaption b { display: block; font-size: 16px; }
+.empty-work { display: flex; gap: 12px; align-items: center; color: var(--ink-2); background: #fff; border: 1px dashed #CBD1DB; border-radius: var(--radius-sm); padding: 18px; }
+.empty-work .ic { width: 28px; height: 28px; color: var(--ink-3); }
+@media (min-width: 600px) { .gallery { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .gallery { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { background: var(--dark-2); border: 1px solid var(--dark-line); border-radius: var(--radius-sm); padding: 20px; display: grid; gap: 6px; }
+.steps .num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-family: var(--f-head); font-weight: 700; margin-bottom: 6px; }
+.steps b { font-size: 18px; font-family: var(--f-head); }
+.steps li > span:last-child { color: #AEB6C3; font-size: 15px; }
+@media (min-width: 860px) { .steps { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+
+/* survey form */
+.survey-in { display: grid; gap: 28px; }
+.survey-intro h2 { font-size: clamp(28px, 5.4vw, 40px); }
+.survey-intro > p:not(.eyebrow) { color: var(--ink-2); margin-top: 12px; font-size: 17px; }
+.contact-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+.contact-list a, .contact-list span { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: var(--ink); font-weight: 500; min-height: 40px; }
+.contact-list .ic { color: var(--blue); width: 20px; height: 20px; }
+.contact-list.light a, .contact-list.light span { color: #E3E8F0; }
+.contact-list.light .ic { color: #8DB7FF; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.form-card { padding: 20px; }
+form { display: grid; gap: 14px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
+legend small, .field small { color: var(--ink-3); font-weight: 400; font-size: 13px; margin-left: 4px; }
+.svc-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.svc-pick legend { grid-column: 1 / -1; }
+.svc-pick label { position: relative; }
+.svc-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.svc-pick span { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 500; font-size: 15px; transition: border-color .15s, background .15s; }
+.svc-pick span .ic { color: var(--ink-3); }
+.svc-pick input:checked + span { border-color: var(--blue); background: var(--blue-soft); color: #0A3D99; }
+.svc-pick input:checked + span .ic { color: var(--blue); }
+.svc-pick input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.grid2 { display: grid; gap: 14px; }
+@media (min-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+.field { display: grid; gap: 6px; }
+.field > span { font-weight: 500; font-size: 15px; }
+.field input, .field textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; transition: border-color .15s, box-shadow .15s; }
+.field textarea { resize: vertical; min-height: 96px; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11,102,255,.14); }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--err); }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.consent { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink-2); cursor: pointer; }
+.consent input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--blue); flex: none; }
+.form-msg { color: var(--err); font-weight: 500; min-height: 1px; }
+.form-msg:empty { display: none; }
+.done { text-align: center; padding: 28px 8px; display: grid; gap: 8px; justify-items: center; }
+.done-ic .ic { width: 56px; height: 56px; color: var(--ok); }
+.done h3 { font-size: 26px; }
+.done b { font-family: var(--f-head); font-size: 20px; letter-spacing: .02em; }
+@media (min-width: 960px) { .survey-in { grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; } .form-card { padding: 28px; } .survey-intro { position: sticky; top: 96px; } }
+
+/* footer */
+.footer { background: var(--dark); color: #fff; padding: 48px 0 calc(24px + env(safe-area-inset-bottom)); }
+.footer-in { display: grid; gap: 24px; }
+.footer .muted { color: #8F98A8; margin-top: 10px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.foot-links a { color: #C3CAD6; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.foot-links a:hover { color: #fff; }
+.foot-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--dark-line); color: #8F98A8; font-size: 14px; }
+@media (min-width: 860px) { .footer-in { grid-template-columns: 1.2fr 1fr 1fr; } }
+
+/* sticky action on phones */
+.mobile-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line); transition: transform .25s; }
+.mobile-cta.hide { transform: translateY(110%); }
+body { padding-bottom: 76px; }
+@media (min-width: 860px) { .mobile-cta { display: none; } body { padding-bottom: 0; } }
+
+/* 404 */
+.notfound main { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px; }
+.notfound h1 { font-size: 40px; }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="IN IDEA NETWORK หน้าแรก"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="32" height="32"><span>IN IDEA <b>NETWORK</b></span></a>
+    <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
+      <a href="#services">บริการ</a><a href="#work">ผลงาน</a><a href="#steps">ขั้นตอน</a><a href="#contact">ติดต่อ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="#survey">ขอสำรวจหน้างาน</a>
+    <button class="nav-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="เปิดเมนู"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <p class="eyebrow">เครือข่าย · กล้องวงจรปิด · Wi‑Fi · Smart Systems</p>
+        <h1 id="heroTitle"><span class="nw">เครือข่ายที่</span><span class="nw">ใช้งานได้จริง</span> <span class="nw line">ตั้งแต่สายเส้นแรก</span></h1>
+        <p class="lead">สำรวจหน้างานจริงก่อนเสนอราคา ติดตั้งเป็นระเบียบ และทดสอบทุกจุดก่อนส่งมอบ</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="#survey">ขอสำรวจหน้างาน</a>
+          <a class="text-link light" href="#services">ดูบริการทั้งหมด <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+        </div>
+      </div>
+      <img class="hero-art" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDYyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTd2l0Y2gsIEFjY2VzcyBQb2ludCDguYHguKXguLDguIHguKXguYnguK3guIfguJfguLXguYjguYDguIrguLfguYjguK3guKHguYDguJvguYfguJnguYDguITguKPguLfguK3guILguYjguLLguKLguYDguJTguLXguKLguKciPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzRjVGOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I5QzFDRCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN3ZiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5RURGMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QwRDZERiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RERTJFOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0NCRDJEQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlBQTRCMiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvbWUiIGN4PSIwLjM4IiBjeT0iMC4zIiByPSIwLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVCNjQ3MiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiMxQzIyMkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzA5MEQiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJnbG93IiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZsb29yIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuMTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzb2Z0IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2Ii8+PC9maWx0ZXI+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI1MDAiIGN5PSI1MjAiIHJ4PSI0NDAiIHJ5PSI3MCIgZmlsbD0idXJsKCNmbG9vcikiLz4KICA8IS0tIGxpbmtzIC0tPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLW9wYWNpdHk9Ii4yNSIgZmlsdGVyPSJ1cmwoI3NvZnQpIi8+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjI1IiBmaWx0ZXI9InVybCgjc29mdCkiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjNUI5QkZGIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgPHBhdGggZD0iTTUwMCAzMzAgTDUwMCAyNTAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMTAiLz4KICA8L2c+CiAgPCEtLSBhY2Nlc3MgcG9pbnQgLS0+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjE1MCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwcykiLz4KICA8cmVjdCB4PSIxODAiIHk9IjEyOCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIyMiIgZmlsbD0idXJsKCNhcHMpIi8+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjEyOCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwdCkiLz4KICA8ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMTI4IiByeD0iNDQiIHJ5PSIxNCIgZmlsbD0idXJsKCNnbG93KSIvPgogIDxlbGxpcHNlIGN4PSIzMzAiIGN5PSIxMjgiIHJ4PSIyNCIgcnk9IjcuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8IS0tIGNhbWVyYSAtLT4KICA8ZWxsaXBzZSBjeD0iODIwIiBjeT0iMTkwIiByeD0iMTA0IiByeT0iMjgiIGZpbGw9InVybCgjYXB0KSIvPgogIDxwYXRoIGQ9Ik03MzYgMTg2IEE4NCA4NCAwIDAgMSA5MDQgMTg2IFoiIGZpbGw9InVybCgjZG9tZSkiLz4KICA8Y2lyY2xlIGN4PSI4MzIiIGN5PSIxNTAiIHI9IjIyIiBmaWxsPSIjMEYxQTMwIi8+PGNpcmNsZSBjeD0iODMyIiBjeT0iMTUwIiByPSIxMiIgZmlsbD0iIzJGN0JGRiIgZmlsbC1vcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSI4MjYiIGN5PSIxNDQiIHI9IjQiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjYiLz4KICA8IS0tIDI0LXBvcnQgc3dpdGNoIC0tPgogIDxyZWN0IHg9IjE2MCIgeT0iMzMwIiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjEyMCIgcng9IjE2IiBmaWxsPSJ1cmwoI3N3KSIvPgogIDxyZWN0IHg9IjE4NiIgeT0iMzQ2IiB3aWR0aD0iNjI4IiBoZWlnaHQ9Ijg4IiByeD0iMTAiIGZpbGw9InVybCgjc3dmKSIvPgogIDxnIGZpbGw9IiMxQTFGMjgiPgogICAgPHJlY3QgeD0iMjA2IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyNTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjI5NCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzM4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIzODIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjQyNiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgICA8cmVjdCB4PSI0OTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjUzNCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNTc4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2MjIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjY2NiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNzEwIiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz4KICAgIDxyZWN0IHg9IjIwNiIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMjUwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyOTQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjMzOCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzgyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI0MjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPgogICAgPHJlY3QgeD0iNDkwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI1MzQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjU3OCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNjIyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2NjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjcxMCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMzQjgyRjYiPjxjaXJjbGUgY3g9IjIxMiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjM4OCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNDk2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI1ODQiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjYyOCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNzE2IiBjeT0iMzUyIiByPSIyLjQiLz48L2c+CiAgPGcgZmlsbD0iIzIyQzU1RSI+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjQ1MiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNTQwIiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI2NzIiIGN5PSIzNTIiIHI9IjIuNCIvPjwvZz4KICA8cmVjdCB4PSI3NjQiIHk9IjM2NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzBFMTMxQiIvPjxjaXJjbGUgY3g9Ijc4MSIgY3k9IjM3OCIgcj0iNSIgZmlsbD0iIzIyQzU1RSIvPjxyZWN0IHg9Ijc3MiIgeT0iMzk0IiB3aWR0aD0iMTgiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMzQTQ0NTYiLz4KPC9zdmc+Cg==" alt="Switch, Access Point และกล้อง เชื่อมกันเป็นเครือข่ายเดียว" width="1000" height="620">
+    </div>
+  </section>
+
+  <section class="facts" aria-label="จุดเด่น">
+    <div class="wrap facts-in">
+      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></svg><div><b>สำรวจก่อนเสนอราคา</b><span>วัดระยะและดูจุดติดตั้งจริง ไม่เดาจากรูป</span></div></div>
+      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg><div><b>ใบเสนอราคาอ่านง่าย</b><span>แยกอุปกรณ์และค่าแรงทุกบรรทัด</span></div></div>
+      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg><div><b>ทดสอบก่อนส่งมอบ</b><span>บันทึก S/N ทุกเครื่องเพื่อการรับประกัน</span></div></div>
+    </div>
+  </section>
+
+  <section id="services" class="section" aria-labelledby="svcTitle">
+    <div class="wrap">
+      <header class="sec-head"><p class="eyebrow">บริการ</p><h2 id="svcTitle">4 งานที่เราทำทุกวัน</h2><p>เลือกงานที่ต้องการ แล้วให้ช่างไปดูหน้างานจริงก่อนตัดสินใจ</p></header>
+      <div class="tiles">
+        <article class="tile" id="svc-cabling">
+          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBhdGNoIHBhbmVsIOC5geC4peC4sOC4quC4suC4oiBMQU4iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYW5lbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhY2UiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGN0Y4RkEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFOUVDRjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzaCIgY3g9IjAuNSIgY3k9IjAuNSIgcj0iMC41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iLjIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzg4IiByeD0iMjYwIiByeT0iMjYiIGZpbGw9InVybCgjc2gpIi8+CiAgPCEtLSBjYWJsZXMgbGVhdmluZyB0aGUgcGFuZWwgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xNTAgMTk2IEMxNTAgMjgwIDExMCAzMDAgOTYgMzcyIiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik0yMDYgMTk2IEMyMDYgMzAwIDE5MCAzMzAgMjAwIDM4MiIgc3Ryb2tlPSIjMTJCNUE2IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNMjYyIDE5NiBDMjYyIDI5MCAzMDAgMzIwIDMwMCAzODQiIHN0cm9rZT0iIzhBOTRBMyIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPHBhdGggZD0iTTM3NCAxOTYgQzM3NCAzMDAgNDEwIDMyMCA0MjAgMzg0IiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik00MzAgMTk2IEM0MzAgMjgwIDQ5MCAzMTAgNTIwIDM3NiIgc3Ryb2tlPSIjRjU5RTBCIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNNDg2IDE5NiBDNDg2IDI2MCA1NjAgMzAwIDU4MiAzNjAiIHN0cm9rZT0iIzEyQjVBNiIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iLjQ1IiBzdHJva2Utd2lkdGg9IjMiPgogICAgICA8cGF0aCBkPSJNMTQ3IDIwMCBDMTQ3IDI4MCAxMDggMzAwIDkzIDM2OCIvPjxwYXRoIGQ9Ik0yMDMgMjAwIEMyMDMgMzAwIDE4NyAzMzAgMTk3IDM3OCIvPjxwYXRoIGQ9Ik0zNzEgMjAwIEMzNzEgMzAwIDQwNyAzMjAgNDE3IDM4MCIvPjxwYXRoIGQ9Ik00MjcgMjAwIEM0MjcgMjgwIDQ4NyAzMTAgNTE3IDM3MiIvPgogICAgPC9nPgogIDwvZz4KICA8IS0tIDFVIHBhbmVsIC0tPgogIDxyZWN0IHg9IjQ0IiB5PSI5MiIgd2lkdGg9IjU1MiIgaGVpZ2h0PSIxMTIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwYW5lbCkiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iNzgiIHk9IjEwNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI4OCIgcng9IjgiIGZpbGw9InVybCgjZmFjZSkiIHN0cm9rZT0iI0Q1REJFMyIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iMTI0IiByPSI2IiBmaWxsPSIjQzlEMEQ5Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxMjQiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz4KICA8ZyBmaWxsPSIjMjIyODMzIj4KICAgIDxyZWN0IHg9Ijk0IiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIxNTAiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjIwNiIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjYyIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIzMTgiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjM3NCIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iNDMwIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0ODYiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPgogICAgPHJlY3QgeD0iOTQiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjE1MCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjA2IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIyNjIiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjMxOCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMzc0IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0MzAiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjQ4NiIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+CiAgPC9nPgogIDwhLS0gcGx1Z2dlZCBjb25uZWN0b3JzIC0tPgogIDxnPjxyZWN0IHg9IjE0MCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iMTk2IiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiMxMkI1QTYiLz48cmVjdCB4PSIyNTIiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzhBOTRBMyIvPjxyZWN0IHg9IjM2NCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iNDIwIiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGNTlFMEIiLz48cmVjdCB4PSI0NzYiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzEyQjVBNiIvPjwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjE1OCIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjM4MiIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSI0OTQiIGN5PSIxMTAiIHI9IjIuNiIvPjwvZz4KICA8ZyBmaWxsPSIjOUFBNEIyIiBmb250LWZhbWlseT0iSUJNIFBsZXggU2FucyBUaGFpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIj48dGV4dCB4PSI5NCIgeT0iMjAwIj4wMTwvdGV4dD48dGV4dCB4PSIzMTgiIHk9IjIwMCI+MDU8L3RleHQ+PHRleHQgeD0iNTQyIiB5PSIxNTAiPjI0PC90ZXh0PjwvZz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
+          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" /> <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" /> <path d="M21 21v-2h-4" /> <path d="M3 5h4V3" /> <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /></svg> โครงข่ายสาย</p><h3>เดินสาย LAN / ไฟเบอร์</h3><p class="tile-lead">สายเป็นระเบียบ ทดสอบได้ทุกจุด รองรับการขยายในอนาคต</p>
+            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>สาย Cat6 / Cat6A และไฟเบอร์ออปติก</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ตู้ Rack, Patch Panel และป้ายกำกับทุกเส้น</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ทดสอบสัญญาณทุกจุดก่อนส่งมอบ</li></ul>
+            <button class="text-link pick" type="button" data-pick="cabling">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+        </article>
+        <article class="tile" id="svc-cctv">
+          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4geC4peC5ieC4reC4h+C4p+C4h+C4iOC4o+C4m+C4tOC4lCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEOURFRTYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJkb21lIiBjeD0iMC4zOCIgY3k9IjAuMyIgcj0iMC44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QjY0NzIiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMUMyMjJDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIwRTEzIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGVucyIgY3g9IjAuNCIgY3k9IjAuMzUiIHI9IjAuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM0I4MkY2Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxNDIxM0QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNTA3MEIiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJib2R5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U2RUFGMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M4Q0ZEOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzNzIiIHJ4PSIxNzAiIHJ5PSIyNCIgZmlsbD0idXJsKCNzaCkiLz4KICA8IS0tIGRvbWUgY2FtZXJhIC0tPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzMDYiIHJ4PSIxNTAiIHJ5PSI0MCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNODAgMzAwIFE4MCAzMzQgMjMwIDM0NCBRMzgwIDMzNCAzODAgMzAwIiBmaWxsPSIjQ0REM0RDIi8+CiAgPHBhdGggZD0iTTExMiAyOTYgQTExOCAxMTggMCAwIDEgMzQ4IDI5NiBaIiBmaWxsPSJ1cmwoI2RvbWUpIi8+CiAgPHBhdGggZD0iTTEzMiAyNzAgQTEwMCA5MCAwIDAgMSAyMjAgMTk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI0NiIgY3k9IjI1MCIgcj0iMzQiIGZpbGw9InVybCgjbGVucykiLz48Y2lyY2xlIGN4PSIyMzYiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+CiAgPGcgZmlsbD0iIzdGMUQxRCIgZmlsbC1vcGFjaXR5PSIuOSI+PGNpcmNsZSBjeD0iMTkwIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMjQ2IiBjeT0iMjA0IiByPSI1Ii8+PC9nPgogIDwhLS0gYnVsbGV0IGNhbWVyYSBvbiBhIHdhbGwgYnJhY2tldCAtLT4KICA8cmVjdCB4PSI1MjAiIHk9IjcwIiB3aWR0aD0iNzAiIGhlaWdodD0iMTIwIiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU0MCAxNjAgTDUwMCAxOTYiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDQyMCAyMjApIj4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMTc2IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjkyIiByeD0iNDAiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNMzE4IDE2OCBMNDcwIDE2OCBRNDgyIDE2OCA0ODIgMTgwIEw0ODIgMTg2IEwzMTggMTg2IFoiIGZpbGw9IiNGNEY2RjkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzM4IiBjeT0iMjIyIiByeD0iMjIiIHJ5PSI0MCIgZmlsbD0iIzExMTYxRSIvPgogICAgPGVsbGlwc2UgY3g9IjMzNCIgY3k9IjIyMiIgcng9IjEzIiByeT0iMjYiIGZpbGw9InVybCgjbGVucykiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjIxMiIgcj0iNCIgZmlsbD0iI0ZGRkZGRiIgZmlsbC1vcGFjaXR5PSIuNiIvPgogIDwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSI1NTUiIGN5PSI5MiIgcj0iNCIvPjwvZz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
+          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97" /> <path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z" /> <path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15" /> <path d="M2 21v-4" /> <path d="M7 9h.01" /></svg> ความปลอดภัย</p><h3>กล้องวงจรปิด CCTV</h3><p class="tile-lead">ภาพคมชัดทั้งกลางวันและกลางคืน ดูสดผ่านมือถือได้ทุกที่</p>
+            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>กล้อง IP ความละเอียดสูง พร้อมอินฟราเรด</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>เครื่องบันทึก NVR บันทึกต่อเนื่อง</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>วางมุมกล้องจากการสำรวจหน้างานจริง</li></ul>
+            <button class="text-link pick" type="button" data-pick="cctv">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+        </article>
+        <article class="tile" id="svc-wifi">
+          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFjY2VzcyBQb2ludCBXaeKAkUZpIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idG9wIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFOEVFIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2lkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0UxRTVFQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JGQzZEMSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkY3QkZGIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2giIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTkwIDE1MCBBMTcwIDEyMCAwIDAgMSA0NTAgMTUwIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjE4Ii8+CiAgICA8cGF0aCBkPSJNMjMwIDE2NiBBMTIwIDg0IDAgMCAxIDQxMCAxNjYiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1vcGFjaXR5PSIuMzIiLz4KICAgIDxwYXRoIGQ9Ik0yNjggMTgyIEE3MiA1MCAwIDAgMSAzNzIgMTgyIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjU1Ii8+CiAgPC9nPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIzODAiIHJ4PSIyMTAiIHJ5PSIyNiIgZmlsbD0idXJsKCNzaCkiLz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzAwIiByeD0iMjAwIiByeT0iNzAiIGZpbGw9InVybCgjc2lkZSkiLz4KICA8cmVjdCB4PSIxMjAiIHk9IjI3MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMCIgZmlsbD0idXJsKCNzaWRlKSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIyMDAiIHJ5PSI3MCIgZmlsbD0idXJsKCN0b3ApIiBzdHJva2U9IiNEM0Q5RTEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIxNTAiIHJ5PSI1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1vcGFjaXR5PSIuOSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSI2NCIgcnk9IjIyIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CiAgPGVsbGlwc2UgY3g9IjMyMCIgY3k9IjI3MCIgcng9IjM0IiByeT0iMTEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8Y2lyY2xlIGN4PSIzMjAiIGN5PSIyMTQiIHI9IjkiIGZpbGw9IiMyRjdCRkYiLz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
+          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg> อินเทอร์เน็ต</p><h3>Wi‑Fi / เราเตอร์</h3><p class="tile-lead">สัญญาณทั่วถึงทั้งพื้นที่ เดินไปห้องไหนก็ไม่หลุด</p>
+            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Access Point ติดเพดาน และระบบ Mesh</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Router / Firewall แยกวงแขกกับวงสำนักงาน</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>หาจุดอับสัญญาณก่อนเลือกตำแหน่ง</li></ul>
+            <button class="text-link pick" type="button" data-pick="wifi">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+        </article>
+        <article class="tile" id="svc-smart">
+          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNtYXJ0IEdhdGV3YXkg4LmB4Lil4Liw4LmA4LiL4LiZ4LmA4LiL4Lit4Lij4LmMIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNjciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzMTgyMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBMEQxNCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjMwMCIgY3k9IjM4NCIgcng9IjI1MCIgcnk9IjI0IiBmaWxsPSJ1cmwoI3NoKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIyIDkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW9wYWNpdHk9Ii43Ij4KICAgIDxwYXRoIGQ9Ik0yNTAgMjUwIEMyMDAgMjEwIDE1MCAyMDAgMTE4IDE2OCIvPjxwYXRoIGQ9Ik0yNjIgMzAwIEMyMTAgMzMwIDE2MCAzNDAgMTIwIDMzMCIvPjxwYXRoIGQ9Ik0zNTAgMjM4IEMzOTAgMTkwIDQzMCAxNzAgNDYwIDE2MCIvPgogIDwvZz4KICA8IS0tIGh1YiAtLT4KICA8cmVjdCB4PSIyMTAiIHk9IjIxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNTAiIHJ4PSIzNCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSIyMjYiIHk9IjIyNCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjIiIHJ4PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIyOTAiIGN5PSIyODUiIHI9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjI4NSIgcj0iNSIgZmlsbD0iIzJGN0JGRiIvPgogIDwhLS0gZG9vciBzZW5zb3IgLS0+CiAgPHJlY3QgeD0iNjIiIHk9IjEyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTMyIiB5PSIxMzIiIHdpZHRoPSIyMiIgaGVpZ2h0PSI3MiIgcng9IjgiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iOTQiIGN5PSIxNDIiIHI9IjQiIGZpbGw9IiMyMkM1NUUiLz4KICA8IS0tIG1vdGlvbiBzZW5zb3IgLS0+CiAgPGNpcmNsZSBjeD0iOTIiIGN5PSIzMjQiIHI9IjQ2IiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiNDOUQwRDkiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMzI0IiByPSIyMiIgZmlsbD0iI0U5RURGMyIgc3Ryb2tlPSIjRDNEOUUxIi8+CiAgPCEtLSBwaG9uZSAtLT4KICA8cmVjdCB4PSI0NTIiIHk9Ijk2IiB3aWR0aD0iMTM2IiBoZWlnaHQ9IjI1MiIgcng9IjI2IiBmaWxsPSIjMUIyMTJDIi8+PHJlY3QgeD0iNDYyIiB5PSIxMDgiIHdpZHRoPSIxMTYiIGhlaWdodD0iMjI4IiByeD0iMTgiIGZpbGw9InVybCgjc2NyKSIvPgogIDxyZWN0IHg9IjQ3NiIgeT0iMTMwIiB3aWR0aD0iODgiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjMkEzMjQyIi8+CiAgPGc+PHJlY3QgeD0iNDc2IiB5PSIxNTYiIHdpZHRoPSI4OCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSIjMUUyNjM0Ii8+PHJlY3QgeD0iNTMyIiB5PSIxNjYiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMkY3QkZGIi8+PGNpcmNsZSBjeD0iNTQ2IiBjeT0iMTc2IiByPSI3IiBmaWxsPSIjRkZGRkZGIi8+PC9nPgogIDxnPjxyZWN0IHg9IjQ3NiIgeT0iMjA0IiB3aWR0aD0iODgiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzFFMjYzNCIvPjxyZWN0IHg9IjUzMiIgeT0iMjE0IiB3aWR0aD0iMjQiIGhlaWdodD0iMjAiIHJ4PSIxMCIgZmlsbD0iIzNBNDQ1NiIvPjxjaXJjbGUgY3g9IjU0MiIgY3k9IjIyNCIgcj0iNyIgZmlsbD0iI0M3Q0VEQSIvPjwvZz4KICA8Zz48cmVjdCB4PSI0NzYiIHk9IjI1MiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjQwIiByeD0iMTAiIGZpbGw9IiMxRTI2MzQiLz48cmVjdCB4PSI1MzIiIHk9IjI2MiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIwIiByeD0iMTAiIGZpbGw9IiMyRjdCRkYiLz48Y2lyY2xlIGN4PSI1NDYiIGN5PSIyNzIiIHI9IjciIGZpbGw9IiNGRkZGRkYiLz48L2c+Cjwvc3ZnPgo=" alt="" width="640" height="440" loading="lazy"></div>
+          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2" /> <rect width="6" height="6" x="9" y="9" rx="1" /> <path d="M15 2v2" /> <path d="M15 20v2" /> <path d="M2 15h2" /> <path d="M2 9h2" /> <path d="M20 15h2" /> <path d="M20 9h2" /> <path d="M9 2v2" /> <path d="M9 20v2" /></svg> ระบบอัตโนมัติ</p><h3>Smart Systems</h3><p class="tile-lead">บ้านและอาคารที่สั่งงานและแจ้งเตือนได้จากที่เดียว</p>
+            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Controller, Gateway และเซนเซอร์</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ตั้งเวลาเปิด–ปิด และแจ้งเตือนอัตโนมัติ</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>เชื่อมกับกล้องและเครือข่ายเดิม</li></ul>
+            <button class="text-link pick" type="button" data-pick="smart">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="section soft" aria-labelledby="workTitle">
+    <div class="wrap">
+      <header class="sec-head"><p class="eyebrow">ผลงานจริง</p><h2 id="workTitle">จากหน้างานที่ทีมเราติดตั้ง</h2><p>ภาพจริงจากงานลูกค้า ไม่ใช่ภาพตัวอย่างจากผู้ผลิต</p></header>
+      <div class="chips" role="tablist" aria-label="กรองผลงานตามบริการ">
+        <button type="button" role="tab" aria-selected="true" data-filter="">ทั้งหมด</button><button type="button" role="tab" aria-selected="false" data-filter="cabling">LAN / ไฟเบอร์</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="cctv">CCTV</button><button type="button" role="tab" aria-selected="false" data-filter="wifi">Wi‑Fi</button><button type="button" role="tab" aria-selected="false" data-filter="smart">Smart</button>
+      </div>
+      <div class="gallery" id="gallery" aria-live="polite"></div>
+      <p class="empty-work" id="emptyWork" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg><span>กำลังรวบรวมภาพผลงานล่าสุด — ขอดูผลงานที่ใกล้เคียงกับงานของคุณได้ตอนนัดสำรวจ</span></p>
+    </div>
+  </section>
+
+  <section id="steps" class="section dark" aria-labelledby="stepsTitle">
+    <div class="wrap">
+      <header class="sec-head light"><p class="eyebrow">ขั้นตอน</p><h2 id="stepsTitle">จากคำขอถึงวันส่งมอบ</h2></header>
+      <ol class="steps">
+        <li><span class="num">1</span><b>แจ้งความต้องการ</b><span>กรอกฟอร์มสั้น ๆ ทีมงานโทรกลับภายในวันทำการถัดไป</span></li>
+        <li><span class="num">2</span><b>ช่างสำรวจหน้างาน</b><span>ดูพื้นที่จริง วัดระยะ และหาจุดติดตั้งที่เหมาะสม</span></li>
+        <li><span class="num">3</span><b>ใบเสนอราคาชัดเจน</b><span>แยกอุปกรณ์และค่าแรงทุกบรรทัด ไม่มีค่าใช้จ่ายแอบแฝง</span></li>
+        <li><span class="num">4</span><b>ติดตั้ง ทดสอบ ส่งมอบ</b><span>ทดสอบทุกจุดต่อหน้าคุณ พร้อมบันทึก S/N เพื่อการรับประกัน</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="survey" class="section" aria-labelledby="surveyTitle">
+    <div class="wrap survey-in">
+      <div class="survey-intro">
+        <p class="eyebrow">ขอสำรวจหน้างาน</p>
+        <h2 id="surveyTitle">บอกเราสั้น ๆ ว่าต้องการอะไร</h2>
+        <p>ทีมงานจะโทรกลับเพื่อนัดวันเข้าดูหน้างาน แล้วส่งใบเสนอราคาที่แยกอุปกรณ์และค่าแรงให้คุณตัดสินใจ</p>
+        <ul class="contact-list" id="contactList"></ul>
+      </div>
+      <div class="card form-card">
+        <form id="surveyForm" novalidate>
+          <fieldset class="svc-pick"><legend>งานที่ต้องการ <small>เลือกได้มากกว่า 1 ข้อ</small></legend>
+            <label><input type="checkbox" name="services" value="cabling"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" /> <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" /> <path d="M21 21v-2h-4" /> <path d="M3 5h4V3" /> <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /></svg>LAN / ไฟเบอร์</span></label>
+            <label><input type="checkbox" name="services" value="cctv"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97" /> <path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z" /> <path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15" /> <path d="M2 21v-4" /> <path d="M7 9h.01" /></svg>CCTV</span></label>
+            <label><input type="checkbox" name="services" value="wifi"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg>Wi‑Fi / เราเตอร์</span></label>
+            <label><input type="checkbox" name="services" value="smart"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2" /> <rect width="6" height="6" x="9" y="9" rx="1" /> <path d="M15 2v2" /> <path d="M15 20v2" /> <path d="M2 15h2" /> <path d="M2 9h2" /> <path d="M20 15h2" /> <path d="M20 9h2" /> <path d="M9 2v2" /> <path d="M9 20v2" /></svg>Smart Systems</span></label>
+          </fieldset>
+          <div class="grid2">
+            <label class="field"><span>ชื่อผู้ติดต่อ</span><input name="name" autocomplete="name" maxlength="80" required></label>
+            <label class="field"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx" required></label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>พื้นที่ / อำเภอ</span><input name="area" maxlength="120" placeholder="เช่น อ.เกาะสมุย" required></label>
+            <label class="field"><span>LINE ID <small>ไม่บังคับ</small></span><input name="line_id" maxlength="40" autocomplete="off"></label>
+          </div>
+          <label class="field"><span>รายละเอียดงาน <small>ไม่บังคับ</small></span><textarea name="detail" rows="3" maxlength="1000" placeholder="เช่น บ้าน 2 ชั้น อยากได้กล้อง 4 จุดและ Wi‑Fi ทั่วบ้าน"></textarea></label>
+          <div class="grid2">
+            <label class="field"><span>ที่อยู่หน้างาน <small>ไม่บังคับ</small></span><input name="address" maxlength="300" autocomplete="street-address"></label>
+            <label class="field"><span>วันที่สะดวกให้เข้าสำรวจ <small>ไม่บังคับ</small></span><input name="preferred_date" type="date"></label>
+          </div>
+          <div class="hp" aria-hidden="true"><label>เว็บไซต์ของคุณ<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          <label class="consent"><input type="checkbox" name="consent" required><span>ยินยอมให้ IN IDEA NETWORK ใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องการสำรวจหน้างานเท่านั้น</span></label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">ส่งคำขอสำรวจ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
+          <p class="form-msg" id="formMsg" role="alert"></p>
+        </form>
+        <div class="done" id="done" hidden tabindex="-1">
+          <div class="done-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></svg></div>
+          <h3>ได้รับคำขอแล้ว</h3>
+          <p>เลขที่คำขอ <b id="doneId"></b></p>
+          <p class="muted" id="doneNote">ทีมงานจะโทรกลับเพื่อนัดวันสำรวจ</p>
+          <button class="text-link" type="button" id="again">ส่งอีกคำขอ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="wrap footer-in">
+    <div><a class="brand light" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="28" height="28"><span>IN IDEA <b>NETWORK</b></span></a>
+      <p class="muted" id="footArea">เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems</p></div>
+    <ul class="contact-list light" id="footContact"></ul>
+    <nav class="foot-links" aria-label="ลิงก์ท้ายหน้า"><a href="#services">บริการ</a><a href="#work">ผลงาน</a><a href="#steps">ขั้นตอน</a><a href="#survey">ขอสำรวจหน้างาน</a></nav>
+  </div>
+  <div class="wrap foot-note"><span>© <span id="year">2026</span> IN IDEA NETWORK</span><span>ข้อมูลที่ส่งผ่านฟอร์มใช้เพื่อติดต่อกลับเรื่องงานของคุณเท่านั้น</span></div>
+</footer>
+<div class="mobile-cta" id="mobileCta"><a class="btn btn-primary btn-block" href="#survey">ขอสำรวจหน้างาน</a></div>
+<script>
+'use strict';
+function gasCall(fn, ...args) {
+  return new Promise((ok, bad) => {
+    if (!window.google || !google.script || !google.script.run) { bad(new Error('offline')); return; }
+    google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...args);
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (/^(tel|mailto|sms):/i.test(href)) a.setAttribute('target', '_top');
+  else if (/^https?:/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+}, true);
+const __m = {};
+/* ---- assets/icons.js ---- */
+__m["assets/icons.js"] = (() => {
+// Lucide icons (ISC licence, https://lucide.dev) — only the ones this app uses.
+const ICONS = {
+"check": "<path d=\"M20 6 9 17l-5-5\" />",
+"arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />",
+"phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />",
+"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
+"mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />",
+"map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+"menu": "<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /> <line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /> <line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />",
+"x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
+"cable": "<path d=\"M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1\" /> <path d=\"M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9\" /> <path d=\"M21 21v-2h-4\" /> <path d=\"M3 5h4V3\" /> <path d=\"M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3\" />",
+"cctv": "<path d=\"M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97\" /> <path d=\"M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z\" /> <path d=\"M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15\" /> <path d=\"M2 21v-4\" /> <path d=\"M7 9h.01\" />",
+"wifi": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />",
+"cpu": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\" /> <rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\" /> <path d=\"M15 2v2\" /> <path d=\"M15 20v2\" /> <path d=\"M2 15h2\" /> <path d=\"M2 9h2\" /> <path d=\"M20 15h2\" /> <path d=\"M20 9h2\" /> <path d=\"M9 2v2\" /> <path d=\"M9 20v2\" />",
+"clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />",
+"ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /> <path d=\"m14.5 12.5 2-2\" /> <path d=\"m11.5 9.5 2-2\" /> <path d=\"m8.5 6.5 2-2\" /> <path d=\"m17.5 15.5 2-2\" />",
+"file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />",
+"shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />",
+"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+"package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /> <path d=\"m7.5 4.27 9 5.15\" />",
+"clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />",
+"receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /> <path d=\"M12 17.5v-11\" />",
+"users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />",
+"settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+"log-out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /> <polyline points=\"16 17 21 12 16 7\" /> <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\" />",
+"search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
+"plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
+"chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
+"chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />",
+"truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />",
+"printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />",
+"image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
+"history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />",
+"download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />",
+"inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />",
+"folder-kanban": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\" /> <path d=\"M8 10v4\" /> <path d=\"M12 10v2\" /> <path d=\"M16 10v6\" />",
+"boxes": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\" /> <path d=\"m7 16.5-4.74-2.85\" /> <path d=\"m7 16.5 5-3\" /> <path d=\"M7 16.5v5.17\" /> <path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\" /> <path d=\"m17 16.5-5-3\" /> <path d=\"m17 16.5 4.74-2.85\" /> <path d=\"M17 16.5v5.17\" /> <path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\" /> <path d=\"M12 8 7.26 5.15\" /> <path d=\"m12 8 4.74-2.85\" /> <path d=\"M12 13.5V8\" />",
+"circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />",
+"circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />",
+"clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />",
+"user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />",
+"key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+"ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />",
+"pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
+"trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />",
+"copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+"send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />",
+"external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
+"building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /> <path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /> <path d=\"M10 6h4\" /> <path d=\"M10 10h4\" /> <path d=\"M10 14h4\" /> <path d=\"M10 18h4\" />",
+"warehouse": "<path d=\"M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z\" /> <path d=\"M6 18h12\" /> <path d=\"M6 14h12\" /> <rect width=\"12\" height=\"12\" x=\"6\" y=\"10\" />",
+"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+"moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />",
+"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />",
+"calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />",
+"minus": "<path d=\"M5 12h14\" />",
+"arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />",
+"circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
+"badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" /> <path d=\"m9 12 2 2 4-4\" />",
+"package-plus": "<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
+"package-minus": "<path d=\"M16 16h6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
+"sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />",
+"network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" />"
+};
+const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+return { ICONS, icon };
+})();
+/* ---- assets/site.js ---- */
+__m["assets/site.js"] = (() => {
+// Customer site: company contact + real-work photos from /api/public/site, and the survey request form.
+const { icon } = __m["assets/icons.js"];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LABEL = { cabling: 'LAN / ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi', smart: 'Smart' };
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v);
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+};
+const svg = name => { const t = document.createElement('template'); t.innerHTML = icon(name); return t.content.firstChild; };
+
+/* menu on phones */
+const nav = $('.nav'), toggle = $('.nav-toggle');
+toggle.addEventListener('click', () => { const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open); toggle.replaceChildren(svg(open ? 'x' : 'menu')); });
+$$('.nav-links a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.replaceChildren(svg('menu')); }));
+$('#year').textContent = String(new Date().getFullYear());
+
+/* company details + photos */
+let photos = [];
+function contactItems(c) {
+  const out = [];
+  if (c.company_phone) out.push(el('li', {}, el('a', { href: 'tel:' + c.company_phone.replace(/[^0-9+]/g, '') }, svg('phone'), c.company_phone.replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1-$2-$3'))));
+  if (c.company_line) out.push(el('li', {}, el('span', {}, svg('message-circle'), 'LINE ' + c.company_line)));
+  if (c.company_email) out.push(el('li', {}, el('a', { href: 'mailto:' + c.company_email }, svg('mail'), c.company_email)));
+  if (c.service_area) out.push(el('li', {}, el('span', {}, svg('map-pin'), c.service_area)));
+  return out;
+}
+const shot = p => { const i = el('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 });
+  i.addEventListener('error', () => { if (p.image2 && i.getAttribute('src') !== p.image2) i.setAttribute('src', p.image2); });
+  return i; };
+function renderGallery(filter = '') {
+  const list = photos.filter(p => !filter || p.service === filter);
+  $('#gallery').replaceChildren(...list.map(p => el('figure', { class: 'shot' },
+    shot(p),
+    el('figcaption', {}, el('b', {}, p.title), [LABEL[p.service], p.place].filter(Boolean).join(' · ')))));
+  $('#emptyWork').hidden = list.length > 0;
+}
+$$('.chips button').forEach(b => b.addEventListener('click', () => {
+  $$('.chips button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  renderGallery(b.dataset.filter);
+}));
+gasCall('publicSite').then(d => {
+  photos = d.portfolio || [];
+  renderGallery();
+  $('#contactList').replaceChildren(...contactItems(d.company));
+  $('#footContact').replaceChildren(...contactItems(d.company));
+  if (d.company.service_area) $('#footArea').textContent = 'ให้บริการ ' + d.company.service_area;
+}).catch(() => { $('#emptyWork').hidden = false; });
+
+/* "ขอสำรวจงานนี้" → tick that service and go to the form */
+const form = $('#surveyForm');
+$$('[data-pick]').forEach(b => b.addEventListener('click', () => {
+  const box = form.querySelector(`input[name="services"][value="${b.dataset.pick}"]`);
+  if (box) box.checked = true;
+  $('#survey').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  setTimeout(() => form.querySelector('input[name="name"]').focus({ preventScroll: true }), 450);
+}));
+
+/* hide the sticky button while the form is on screen */
+const cta = $('#mobileCta');
+new IntersectionObserver(es => es.forEach(e => cta.classList.toggle('hide', e.isIntersecting)), { threshold: 0.15 }).observe($('#survey'));
+
+/* the form */
+const opened = Date.now();
+const msg = $('#formMsg');
+const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+form.preferred_date.min = today;
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join('');
+let token = newToken();
+function check() {
+  const bad = [];
+  const mark = (input, ok) => { input.setAttribute('aria-invalid', String(!ok)); if (!ok) bad.push(input); };
+  if (!$$('input[name="services"]:checked').length) bad.push(form.querySelector('input[name="services"]'));
+  mark(form.name, form.name.value.trim().length > 0);
+  mark(form.phone, /^0\d{8,9}$/.test(form.phone.value.replace(/[\s-]/g, '').replace(/^\+66/, '0')));
+  mark(form.area, form.area.value.trim().length > 0);
+  if (!form.consent.checked) bad.push(form.consent);
+  return bad;
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  msg.textContent = '';
+  const bad = check();
+  if (bad.length) {
+    const first = bad[0];
+    msg.textContent = first.name === 'services' ? 'เลือกงานที่ต้องการอย่างน้อย 1 อย่าง' : first.name === 'phone' ? 'กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 081-234-5678)'
+      : first.name === 'consent' ? 'กรุณายินยอมให้ติดต่อกลับก่อนส่งคำขอ' : 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ';
+    first.focus();
+    return;
+  }
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  try {
+    const body = {
+      services: $$('input[name="services"]:checked').map(x => x.value), name: form.name.value, phone: form.phone.value, area: form.area.value,
+      line_id: form.line_id.value, detail: form.detail.value, address: form.address.value, preferred_date: form.preferred_date.value,
+      consent: form.consent.checked, website: form.website.value, elapsed: Date.now() - opened, token
+    };
+    let d;
+    try { d = await gasCall('publicSurvey', body); } catch { throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+    if (!d || d.error || !d.id) throw new Error((d && d.error) || 'ส่งไม่สำเร็จ กรุณาลองใหม่');
+    $('#doneId').textContent = d.id;
+    $('#doneNote').textContent = 'ทีมงานจะโทรกลับที่เบอร์ ' + form.phone.value + ' เพื่อนัดวันสำรวจ';
+    form.hidden = true; $('#done').hidden = false; $('#done').focus();
+  } catch (err) {
+    msg.textContent = err.message || 'ส่งไม่สำเร็จ กรุณาลองใหม่';
+  } finally { btn.disabled = false; }
+});
+$('#again').addEventListener('click', () => { form.reset(); token = newToken(); form.hidden = false; $('#done').hidden = true; form.name.focus(); });
+
+return {  };
+})();
+</script>
+</body>
+</html>

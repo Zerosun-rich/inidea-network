@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* IN IDEA NETWORK — back office. shadcn-style: neutral zinc, thin borders, compact cards; mobile first with a bottom bar. */
+:root {
+  --bg: #FFFFFF; --bg-2: #FAFAFA; --card: #FFFFFF; --ink: #09090B; --ink-2: #52525B; --ink-3: #71717A; --line: #E4E4E7; --line-2: #F4F4F5;
+  --primary: #0B66FF; --primary-h: #0052D9; --primary-ink: #FFFFFF; --ring: rgba(11, 102, 255, .35); --hover: #F4F4F5;
+  --ok: #15803D; --ok-bg: #DCFCE7; --warn: #B45309; --warn-bg: #FEF3C7; --err: #DC2626; --err-bg: #FEE2E2; --info: #1D4ED8; --info-bg: #DBEAFE; --muted-bg: #F4F4F5;
+  --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.05); --shadow-lg: 0 10px 38px -10px rgba(22,23,24,.35), 0 10px 20px -15px rgba(22,23,24,.2);
+  --f-text: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; --f-head: 'Anuphan', 'IBM Plex Sans Thai', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #09090B; --bg-2: #0C0C0F; --card: #111114; --ink: #FAFAFA; --ink-2: #A1A1AA; --ink-3: #8B8B94; --line: #27272A; --line-2: #1C1C20;
+  --hover: #1C1C20; --ok: #4ADE80; --ok-bg: #14301F; --warn: #FBBF24; --warn-bg: #33270F; --err: #F87171; --err-bg: #3A1717; --info: #93C5FD; --info-bg: #172A4A; --muted-bg: #1C1C20; --primary: #3B82F6; --primary-h: #2563EB; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #09090B; --bg-2: #0C0C0F; --card: #111114; --ink: #FAFAFA; --ink-2: #A1A1AA; --ink-3: #8B8B94; --line: #27272A; --line-2: #1C1C20;
+  --hover: #1C1C20; --ok: #4ADE80; --ok-bg: #14301F; --warn: #FBBF24; --warn-bg: #33270F; --err: #F87171; --err-bg: #3A1717; --info: #93C5FD; --info-bg: #172A4A; --muted-bg: #1C1C20; --primary: #3B82F6; --primary-h: #2563EB; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--f-text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--f-head); margin: 0; line-height: 1.25; letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ic { width: 18px; height: 18px; flex: none; }
+.muted { color: var(--ink-3); }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+.mono { font-variant-numeric: tabular-nums; }
+.r { text-align: right; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+  font-weight: 500; font-size: 14.5px; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .12s, border-color .12s, opacity .12s; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: var(--primary-ink); }
+.btn.primary:hover:not(:disabled) { background: var(--primary-h); }
+.btn.dark { background: var(--ink); color: var(--bg); }
+.btn.outline { background: var(--card); border-color: var(--line); }
+.btn.outline:hover:not(:disabled), .btn.ghost:hover:not(:disabled) { background: var(--hover); }
+.btn.ghost { background: transparent; }
+.btn.danger { background: var(--err); color: #fff; }
+.btn.ok { background: var(--ok); color: #fff; }
+:root[data-theme="dark"] .btn.ok, :root[data-theme="dark"] .btn.danger { color: #0B0B0E; }
+.btn.sm { min-height: 34px; padding: 4px 10px; font-size: 13.5px; }
+.btn.icon { padding: 0; width: 40px; }
+.btn.block { width: 100%; }
+
+/* ---------- login ---------- */
+.auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(900px 400px at 50% -10%, rgba(11,102,255,.10), transparent 70%), var(--bg-2); }
+.auth .card { width: 100%; max-width: 400px; }
+.auth-brand { display: flex; align-items: center; gap: 10px; font-family: var(--f-head); font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.auth-brand img { width: 36px; height: 36px; }
+.auth form { display: grid; gap: 14px; margin-top: 18px; }
+.auth .err { color: var(--err); font-weight: 500; font-size: 14px; }
+.pw { position: relative; }
+.pw .in { padding-right: 46px; }
+.pw button { position: absolute; right: 2px; top: 2px; }
+
+/* ---------- shell ---------- */
+.app { min-height: 100dvh; display: grid; grid-template-columns: 1fr; }
+.side { display: none; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.topbar .title { font-family: var(--f-head); font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .brandmini { display: inline-flex; width: 28px; height: 28px; }
+.main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); width: 100%; max-width: 1240px; margin: 0 auto; min-width: 0; }
+.bottom { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.bottom a, .bottom button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; text-decoration: none; color: var(--ink-3); font-size: 11.5px; font-weight: 500; background: none; border: 0; cursor: pointer; position: relative; min-height: 52px; }
+.bottom .ic { width: 22px; height: 22px; }
+.bottom [aria-current="page"] { color: var(--primary); }
+.dot { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--err); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.nav-list { display: grid; gap: 2px; padding: 8px; }
+.nav-list a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font-weight: 500; position: relative; }
+.nav-list a:hover { background: var(--hover); color: var(--ink); }
+.nav-list a[aria-current="page"] { background: var(--hover); color: var(--ink); font-weight: 600; }
+.nav-list a[aria-current="page"] .ic { color: var(--primary); }
+.nav-list .dot { position: static; margin-left: auto; }
+.nav-sec { padding: 14px 18px 4px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.me { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 600; flex: none; }
+.me b { display: block; font-size: 14px; line-height: 1.3; } .me small { color: var(--ink-3); font-size: 12px; }
+@media (min-width: 1024px) {
+  .app { grid-template-columns: 252px 1fr; }
+  .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; border-right: 1px solid var(--line); background: var(--bg-2); overflow-y: auto; }
+  .side .brand { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; border-bottom: 1px solid var(--line); font-family: var(--f-head); font-weight: 700; text-decoration: none; }
+  .side .brand img { width: 28px; height: 28px; } .side .brand b { color: var(--primary); }
+  .side .me { margin-top: auto; }
+  .bottom, .topbar .brandmini { display: none; }
+  .main { padding: 24px 28px 48px; }
+}
+
+/* ---------- page ---------- */
+.page-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.page-h h1 { font-size: 24px; font-weight: 700; }
+.page-h p { color: var(--ink-3); margin-top: 2px; }
+.page-a { display: flex; gap: 8px; flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-3); text-decoration: none; font-size: 14px; margin-bottom: 8px; min-height: 32px; }
+.back:hover { color: var(--ink); }
+.grid { display: grid; gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } .grid.two { grid-template-columns: 1fr 1fr; } .grid.three { grid-template-columns: repeat(3, 1fr); } .grid.side-r { grid-template-columns: 1fr 340px; align-items: start; } }
+
+/* ---------- cards ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
+.card-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 16px 0; }
+.card-h h2 { font-size: 16px; font-weight: 600; }
+.card-h .sub { color: var(--ink-3); font-size: 13.5px; }
+.card-b { padding: 14px 16px 16px; min-width: 0; }
+.kpi { display: block; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-decoration: none; box-shadow: var(--shadow); transition: border-color .15s; min-width: 0; }
+a.kpi:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--line)); }
+.kpi-top { display: flex; justify-content: space-between; gap: 6px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+.kpi-top .ic { color: var(--ink-3); }
+.kpi-v { font-family: var(--f-head); font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi-s { color: var(--ink-3); font-size: 13px; }
+.kpi.warn .kpi-v { color: var(--warn); } .kpi.err .kpi-v { color: var(--err); } .kpi.info .kpi-v { color: var(--info); }
+.list { display: grid; }
+.li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-2); text-decoration: none; min-width: 0; }
+.li:first-child { border-top: 0; padding-top: 0; }
+.li .t { min-width: 0; flex: 1; }
+.li .t b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li .t small { color: var(--ink-3); font-size: 13px; }
+a.li:hover b { color: var(--primary); }
+
+/* ---------- badges, tabs ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); } .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.err { background: var(--err-bg); color: var(--err); }
+.badge.info { background: var(--info-bg); color: var(--info); } .badge.muted { background: var(--muted-bg); color: var(--ink-2); border-color: var(--line); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 3px; background: var(--muted-bg); border-radius: 10px; margin-bottom: 12px; scrollbar-width: none; width: max-content; max-width: 100%; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; border: 0; background: none; padding: 6px 12px; min-height: 34px; border-radius: 7px; color: var(--ink-2); font-weight: 500; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.count { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.toolbar .search { flex: 1; min-width: 180px; max-width: 360px; }
+
+/* ---------- forms ---------- */
+.in { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); transition: border-color .12s, box-shadow .12s; font-size: 15px; }
+.in:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+.in[aria-invalid="true"] { border-color: var(--err); }
+select.in { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+textarea.in { resize: vertical; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field label { font-weight: 500; font-size: 14px; }
+.field small { color: var(--ink-3); font-size: 12.5px; }
+.req { color: var(--err); font-style: normal; }
+.form { display: grid; gap: 12px; }
+.form .cols { display: grid; gap: 12px; }
+.form .cols > * { min-width: 0; }
+.side-r .form .cols { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .form .cols { grid-template-columns: 1fr 1fr; } .form .cols.three { grid-template-columns: 1fr 1fr 1fr; } .form .wide { grid-column: 1 / -1; } }
+.seg { display: inline-flex; padding: 3px; gap: 3px; background: var(--muted-bg); border-radius: 9px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-weight: 500; font-size: 14px; color: var(--ink-2); cursor: pointer; min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.search-in { position: relative; } .search-in .ic { position: absolute; left: 11px; top: 11px; color: var(--ink-3); } .search-in .in { padding-left: 36px; }
+.picker { position: relative; } .picker > .ic { position: absolute; left: 11px; top: 11px; color: var(--ink-3); } .picker .in { padding-left: 36px; }
+.pick-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 300px; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lg); padding: 4px; }
+.pick { display: grid; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.pick:hover, .pick.on { background: var(--hover); }
+.pick-n { font-weight: 500; } .pick-m { color: var(--ink-3); font-size: 12.5px; } .pick-none { padding: 10px; color: var(--ink-3); }
+
+/* ---------- line editors (requisition / receipt / quotation) ---------- */
+.lines { display: grid; gap: 8px; }
+.line { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.line-top { display: flex; gap: 8px; align-items: flex-start; }
+.line-top .t { flex: 1; min-width: 0; }
+.line-top b { display: block; font-weight: 500; }
+.line-top small { color: var(--ink-3); font-size: 12.5px; }
+.line-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end; }
+.line .warn-t { color: var(--warn); font-size: 13px; font-weight: 500; }
+.unit-in { position: relative; } .unit-in span { position: absolute; right: 10px; top: 9px; color: var(--ink-3); font-size: 13.5px; pointer-events: none; } .unit-in .in { padding-right: 52px; }
+.totals { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.totals div { display: flex; justify-content: space-between; gap: 12px; }
+.totals .net { font-family: var(--f-head); font-weight: 700; font-size: 20px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+.words { color: var(--ink-3); font-size: 13px; text-align: right; }
+
+/* ---------- tables → cards on phones ---------- */
+.tbl-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tbl th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 10px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.tbl tr.click { cursor: pointer; }
+.tbl tr.click:hover td { background: var(--hover); }
+.tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl td.sub { color: var(--ink-3); font-size: 13px; }
+.tbl-empty { padding: 28px 10px; text-align: center; color: var(--ink-3); }
+@media (max-width: 719px) {
+  .tbl-wrap { margin: 0; padding: 0; overflow: visible; }
+  .tbl thead { display: none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl tr { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: var(--card); }
+  .tbl td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  .tbl td::before { content: attr(data-label); color: var(--ink-3); font-size: 13px; text-align: left; flex: none; max-width: 45%; }
+  .tbl td:first-child { font-weight: 600; } .tbl td:first-child::before { display: none; } .tbl td:first-child { text-align: left; }
+}
+
+/* ---------- empty, toast, sheet ---------- */
+.empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 32px 16px; color: var(--ink-3); }
+.empty .ic { width: 36px; height: 36px; } .empty b { color: var(--ink); font-weight: 600; }
+.toasts { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; gap: 8px; width: min(420px, calc(100vw - 32px)); }
+@media (min-width: 1024px) { .toasts { left: auto; right: 24px; transform: none; bottom: 24px; } }
+.toast { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow-lg); font-weight: 500; animation: tin .2s ease-out; }
+.toast.err .ic { color: #F87171; } .toast.ok .ic { color: #4ADE80; } .toast.warn .ic { color: #FBBF24; }
+.toast.out { opacity: 0; transform: translateY(6px); transition: .25s; }
+@keyframes tin { from { opacity: 0; transform: translateY(8px); } }
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; animation: fin .15s; }
+.overlay.out { opacity: 0; transition: opacity .15s; }
+@keyframes fin { from { opacity: 0; } }
+.sheet { width: 100%; max-height: 92dvh; display: flex; flex-direction: column; background: var(--card); border-radius: 16px 16px 0 0; box-shadow: var(--shadow-lg); animation: sup .2s ease-out; }
+@keyframes sup { from { transform: translateY(30px); opacity: .6; } }
+.sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 8px 18px; border-bottom: 1px solid var(--line); }
+.sheet-h h2 { font-size: 17px; }
+.sheet-b { padding: 16px 18px; overflow-y: auto; }
+.sheet-f { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.sheet-f .btn { flex: 1; }
+@media (min-width: 720px) {
+  .overlay { align-items: stretch; justify-content: flex-end; }
+  .sheet { width: 480px; max-height: none; height: 100dvh; border-radius: 0; animation: sin .2s ease-out; }
+  .sheet.wide { width: min(760px, 92vw); }
+  .sheet-f .btn { flex: none; }
+  @keyframes sin { from { transform: translateX(30px); opacity: .6; } }
+}
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding-bottom: 14px; position: relative; }
+.timeline li::before { content: ''; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.timeline li:last-child::before { display: none; }
+.timeline .ic { width: 22px; height: 22px; color: var(--ink-3); } .timeline .on .ic { color: var(--ok); } .timeline .bad .ic { color: var(--err); }
+.timeline small { color: var(--ink-3); display: block; font-size: 13px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14.5px; }
+.kv dt { color: var(--ink-3); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.photo { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--muted-bg); }
+.photo .pb { padding: 10px 12px; display: grid; gap: 6px; }
+.secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; letter-spacing: .04em; padding: 12px; border-radius: 10px; background: var(--muted-bg); text-align: center; user-select: all; }
+.loading { padding: 40px; text-align: center; color: var(--ink-3); }
+.note-box { padding: 10px 12px; border-radius: 10px; background: var(--muted-bg); color: var(--ink-2); font-size: 14px; }
+.note-box.warn { background: var(--warn-bg); color: var(--warn); }
+.preview { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 10px; background: #E9ECF1; }
+
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">กำลังโหลด…</div></div>
+<noscript><p class="loading">ระบบหลังบ้านต้องเปิด JavaScript</p></noscript>
+<script>
+'use strict';
+function gasCall(fn, ...args) {
+  return new Promise((ok, bad) => {
+    if (!window.google || !google.script || !google.script.run) { bad(new Error('offline')); return; }
+    google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...args);
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  const href = a.getAttribute('href') || '';
+  if (/^(tel|mailto|sms):/i.test(href)) a.setAttribute('target', '_top');
+  else if (/^https?:/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+}, true);
+const __m = {};
+/* ---- assets/icons.js ---- */
+__m["assets/icons.js"] = (() => {
+// Lucide icons (ISC licence, https://lucide.dev) — only the ones this app uses.
+const ICONS = {
+"check": "<path d=\"M20 6 9 17l-5-5\" />",
+"arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />",
+"phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />",
+"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
+"mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />",
+"map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+"menu": "<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /> <line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /> <line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />",
+"x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
+"cable": "<path d=\"M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1\" /> <path d=\"M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9\" /> <path d=\"M21 21v-2h-4\" /> <path d=\"M3 5h4V3\" /> <path d=\"M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3\" />",
+"cctv": "<path d=\"M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97\" /> <path d=\"M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z\" /> <path d=\"M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15\" /> <path d=\"M2 21v-4\" /> <path d=\"M7 9h.01\" />",
+"wifi": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />",
+"cpu": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\" /> <rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\" /> <path d=\"M15 2v2\" /> <path d=\"M15 20v2\" /> <path d=\"M2 15h2\" /> <path d=\"M2 9h2\" /> <path d=\"M20 15h2\" /> <path d=\"M20 9h2\" /> <path d=\"M9 2v2\" /> <path d=\"M9 20v2\" />",
+"clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />",
+"ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /> <path d=\"m14.5 12.5 2-2\" /> <path d=\"m11.5 9.5 2-2\" /> <path d=\"m8.5 6.5 2-2\" /> <path d=\"m17.5 15.5 2-2\" />",
+"file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />",
+"shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />",
+"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+"package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /> <path d=\"m7.5 4.27 9 5.15\" />",
+"clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />",
+"receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /> <path d=\"M12 17.5v-11\" />",
+"users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />",
+"settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+"log-out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /> <polyline points=\"16 17 21 12 16 7\" /> <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\" />",
+"search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
+"plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
+"chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
+"chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />",
+"truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />",
+"printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />",
+"image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
+"history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />",
+"download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />",
+"inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />",
+"folder-kanban": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\" /> <path d=\"M8 10v4\" /> <path d=\"M12 10v2\" /> <path d=\"M16 10v6\" />",
+"boxes": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\" /> <path d=\"m7 16.5-4.74-2.85\" /> <path d=\"m7 16.5 5-3\" /> <path d=\"M7 16.5v5.17\" /> <path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\" /> <path d=\"m17 16.5-5-3\" /> <path d=\"m17 16.5 4.74-2.85\" /> <path d=\"M17 16.5v5.17\" /> <path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\" /> <path d=\"M12 8 7.26 5.15\" /> <path d=\"m12 8 4.74-2.85\" /> <path d=\"M12 13.5V8\" />",
+"circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />",
+"circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />",
+"clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />",
+"user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />",
+"key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+"ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />",
+"pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
+"trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />",
+"copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+"send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />",
+"external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
+"building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /> <path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /> <path d=\"M10 6h4\" /> <path d=\"M10 10h4\" /> <path d=\"M10 14h4\" /> <path d=\"M10 18h4\" />",
+"warehouse": "<path d=\"M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z\" /> <path d=\"M6 18h12\" /> <path d=\"M6 14h12\" /> <rect width=\"12\" height=\"12\" x=\"6\" y=\"10\" />",
+"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+"moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />",
+"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />",
+"calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />",
+"minus": "<path d=\"M5 12h14\" />",
+"arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />",
+"circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
+"badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" /> <path d=\"m9 12 2 2 4-4\" />",
+"package-plus": "<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
+"package-minus": "<path d=\"M16 16h6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
+"sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />",
+"network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" />"
+};
+const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+return { ICONS, icon };
+})();
+/* ---- assets/admin/ui.js ---- */
+__m["assets/admin/ui.js"] = (() => {
+// Back-office UI kit (shadcn-style): element builder, formatting, badges, tables that turn into cards on phones,
+// sheets (bottom on phones, right side on desktop), confirm, toast, pickers. No innerHTML with data — text only.
+const { ICONS } = __m["assets/icons.js"];
+
+const $ = (s, root = document) => root.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') Object.assign(e.style, v);           // CSSOM, allowed by the CSP (no style attributes)
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' && 'value' in e) e.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden') e[k] = !!v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(9)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+function icon(name, cls = '') {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2');
+  s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', ('ic ' + cls).trim());
+  // the icon set is our own static file (lucide), never user data
+  s.innerHTML = ICONS[name] || '';
+  return s;
+}
+
+/* ---------- formatting ---------- */
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const money = n => r2(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const baht = n => '฿' + r2(n).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+const qty = n => Number(n).toLocaleString('th-TH', { maximumFractionDigits: 3 });
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const dateTh = ymd => { if (!ymd) return '—'; const [y, m, d] = String(ymd).slice(0, 10).split('-').map(Number); return d + ' ' + MON[m - 1] + ' ' + String(y + 543).slice(2); };
+const bkk = iso => iso ? new Date(Date.parse(iso) + 7 * 3600_000).toISOString() : '';
+const dt = iso => iso ? dateTh(bkk(iso).slice(0, 10)) + ' ' + bkk(iso).slice(11, 16) : '—';
+const today = () => bkk(new Date().toISOString()).slice(0, 10);
+function ago(iso) {
+  if (!iso) return '';
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return 'เมื่อสักครู่'; if (s < 3600) return Math.floor(s / 60) + ' นาทีที่แล้ว'; if (s < 86400) return Math.floor(s / 3600) + ' ชม.ที่แล้ว';
+  const d = Math.floor(s / 86400); return d === 1 ? 'เมื่อวาน' : d + ' วันที่แล้ว';
+}
+const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join('');
+
+/* ---------- status badges ---------- */
+const TONE = {
+  'รออนุมัติ': 'warn', 'อนุมัติ': 'info', 'จ่ายแล้ว': 'ok', 'ไม่อนุมัติ': 'err', 'ยกเลิก': 'muted',
+  'ร่าง': 'muted', 'ส่งแล้ว': 'warn',
+  'ปกติ': 'ok', 'ถึงจุดสั่งซื้อ': 'warn', 'ติดลบ': 'err',
+  'สำรวจ': 'muted', 'เสนอราคา': 'info', 'รอติดตั้ง': 'warn', 'กำลังติดตั้ง': 'info', 'ส่งมอบ': 'ok',
+  'ใหม่': 'info', 'ติดต่อแล้ว': 'warn', 'นัดสำรวจ': 'warn', 'เป็นโครงการ': 'ok', 'ปิด': 'muted',
+  'รับเข้า': 'ok', 'เบิกออก': 'err', 'ใช้งาน': 'ok', 'พ้นสภาพ': 'muted'
+};
+const LABEL = { 'ส่งแล้ว': 'รอลูกค้าตอบ', 'อนุมัติ:quote': 'ลูกค้าอนุมัติ' };
+const badge = (text, tone) => h('span', { class: 'badge ' + (tone || TONE[text] || 'muted') }, text);
+const quoteBadge = s => badge(s === 'ส่งแล้ว' ? LABEL['ส่งแล้ว'] : s === 'อนุมัติ' ? LABEL['อนุมัติ:quote'] : s, s === 'อนุมัติ' ? 'ok' : TONE[s]);
+const SERVICE = { cabling: 'LAN/ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi', smart: 'Smart' };
+const ROLE = { owner: 'เจ้าของ', admin: 'ผู้จัดการ', sales: 'ฝ่ายขาย', stock: 'คลังสินค้า', tech: 'ช่าง' };
+
+/* ---------- building blocks ---------- */
+const btn = (label, { kind = 'primary', ic, onclick, type = 'button', disabled, size = '', title, href } = {}) =>
+  h(href ? 'a' : 'button', { class: `btn ${kind} ${size}`.trim(), type: href ? null : type, onclick, disabled, title, href, 'aria-label': !label && title ? title : null }, ic ? icon(ic) : null, label ? h('span', null, label) : null);
+const card = (title, body, { action, cls = '', sub } = {}) =>
+  h('section', { class: 'card ' + cls }, title ? h('header', { class: 'card-h' }, h('div', null, h('h2', null, title), sub ? h('p', { class: 'sub' }, sub) : null), action || null) : null, h('div', { class: 'card-b' }, body));
+const kpi = ({ label, value, sub, ic, href, tone = '' }) =>
+  h(href ? 'a' : 'div', { class: 'kpi ' + tone, href }, h('div', { class: 'kpi-top' }, h('span', null, label), ic ? icon(ic) : null), h('div', { class: 'kpi-v' }, value), sub ? h('div', { class: 'kpi-s' }, sub) : null);
+const empty = (ic, title, text, action) => h('div', { class: 'empty' }, icon(ic), h('b', null, title), text ? h('p', null, text) : null, action || null);
+const pageHead = (title, sub, ...actions) => h('div', { class: 'page-h' }, h('div', null, h('h1', null, title), sub ? h('p', null, sub) : null), actions.length ? h('div', { class: 'page-a' }, actions) : null);
+function field(label, control, { hint, req, wide } = {}) {
+  const id = control.id || (control.id = 'f' + Math.random().toString(36).slice(2, 9));
+  return h('div', { class: 'field' + (wide ? ' wide' : '') }, h('label', { for: id }, label, req ? h('i', { class: 'req', 'aria-hidden': 'true' }, ' *') : null), control, hint ? h('small', null, hint) : null);
+}
+const input = (attrs = {}) => h('input', { class: 'in', autocomplete: 'off', ...attrs });
+const textarea = (attrs = {}) => h('textarea', { class: 'in', rows: 3, ...attrs });
+function select(options, value, attrs = {}) {
+  const s = h('select', { class: 'in', ...attrs });
+  for (const o of options) {
+    const [v, l, extra] = Array.isArray(o) ? o : [o, o];
+    s.append(h('option', { value: v, selected: String(v) === String(value ?? ''), ...(extra || {}) }, l));
+  }
+  return s;
+}
+function tabs(items, active, onChange) {
+  return h('div', { class: 'tabs', role: 'tablist' }, items.map(([key, label, count]) =>
+    h('button', { type: 'button', role: 'tab', 'aria-selected': String(key === active), onclick: () => onChange(key) }, label, count != null ? h('span', { class: 'count' }, count) : null)));
+}
+
+/** Table on wide screens, stacked cards on phones (labels from the column titles). */
+function table(cols, rows, { onRow, emptyText = 'ไม่มีข้อมูล', rowClass } = {}) {
+  if (!rows.length) return h('div', { class: 'tbl-empty' }, emptyText);
+  return h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
+    h('thead', null, h('tr', null, cols.map(c => h('th', { class: c.cls || '', scope: 'col' }, c.title)))),
+    h('tbody', null, rows.map(r => h('tr', { class: (onRow ? 'click ' : '') + (rowClass ? rowClass(r) : ''), tabindex: onRow ? 0 : null,
+      onclick: onRow ? e => { if (!e.target.closest('a,button,input,select,label')) onRow(r); } : null,
+      onkeydown: onRow ? e => { if (e.key === 'Enter' && e.target === e.currentTarget) onRow(r); } : null },
+    cols.map(c => { const v = c.get(r); return h('td', { class: c.cls || '', 'data-label': c.title }, v == null || v === '' ? '—' : v); }))))));
+}
+
+/* ---------- toast, sheet, confirm ---------- */
+function toast(msg, tone = 'ok') {
+  let box = $('#toasts');
+  if (!box) { box = h('div', { id: 'toasts', class: 'toasts', role: 'status', 'aria-live': 'polite' }); document.body.append(box); }
+  const t = h('div', { class: 'toast ' + tone }, icon(tone === 'err' ? 'circle-x' : tone === 'warn' ? 'triangle-alert' : 'circle-check'), h('span', null, msg));
+  box.append(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, tone === 'err' ? 6000 : 3200);
+}
+let sheetOpen = null;
+/** A panel for forms: slides up on phones, from the right on desktop. Returns { el, close, body }. */
+function sheet(title, body, { actions = [], wide = false, onClose } = {}) {
+  if (sheetOpen) sheetOpen.close();
+  const prev = document.activeElement;
+  const close = () => { wrap.classList.add('out'); document.removeEventListener('keydown', key); setTimeout(() => wrap.remove(), 180); sheetOpen = null; if (onClose) onClose(); if (prev && prev.focus) prev.focus(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  const panel = h('div', { class: 'sheet' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('header', { class: 'sheet-h' }, h('h2', null, title), btn('', { kind: 'ghost', ic: 'x', title: 'ปิด', onclick: () => close() })),
+    h('div', { class: 'sheet-b' }, body), actions.length ? h('footer', { class: 'sheet-f' }, actions) : null);
+  const wrap = h('div', { class: 'overlay', onclick: e => { if (e.target === wrap) close(); } }, panel);
+  document.body.append(wrap); document.addEventListener('keydown', key);
+  setTimeout(() => { const f = panel.querySelector('input:not([type=hidden]),select,textarea,button.primary'); (f || panel).focus(); }, 30);
+  sheetOpen = { close, el: panel };
+  return { el: panel, close, body: panel.querySelector('.sheet-b') };
+}
+function confirmBox(title, text, { ok = 'ยืนยัน', kind = 'primary', input: withInput } = {}) {
+  return new Promise(res => {
+    const box = withInput ? textarea({ rows: 3, placeholder: withInput }) : null;
+    let done = false;
+    const s = sheet(title, h('div', { class: 'stack' }, text ? h('p', { class: 'muted' }, text) : null, box), {
+      actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }),
+        btn(ok, { kind, onclick: () => { if (withInput && !box.value.trim()) { box.focus(); box.setAttribute('aria-invalid', 'true'); return; } done = true; s.close(); res(withInput ? box.value.trim() : true); } })],
+      onClose: () => { if (!done) res(false); }
+    });
+  });
+}
+/** Run an async action with the button busy; shows the server's message on failure. */
+async function busy(button, fn) {
+  if (button) button.disabled = true;
+  try { return await fn(); }
+  catch (e) { toast(e.message || 'เกิดข้อผิดพลาด', 'err'); return undefined; }
+  finally { if (button) button.disabled = false; }
+}
+
+/** Search-as-you-type product picker (name, id, brand) showing stock where it matters. */
+function productPicker(products, { onPick, placeholder = 'ค้นหาสินค้า ชื่อ / รหัส', stockAt, showPrice } = {}) {
+  const box = input({ type: 'search', placeholder, 'aria-label': placeholder, role: 'combobox', 'aria-expanded': 'false' });
+  const list = h('div', { class: 'pick-list', role: 'listbox', hidden: true });
+  let hits = [], active = -1;
+  const render = () => {
+    const q = box.value.trim().toLowerCase();
+    hits = products.filter(p => !q || (p.id + ' ' + p.name).toLowerCase().includes(q)).slice(0, 30);
+    list.replaceChildren(...hits.map((p, i) => h('button', { type: 'button', role: 'option', class: 'pick' + (i === active ? ' on' : ''), onmousedown: e => e.preventDefault(), onclick: () => choose(p) },
+      h('span', { class: 'pick-n' }, p.name), h('span', { class: 'pick-m' }, p.id,
+        stockAt ? ' · มี ' + qty(stockAt(p)) + ' ' + p.unit : '', showPrice && p.price_ref != null ? ' · ' + baht(p.price_ref) : ''))));
+    if (!hits.length) list.append(h('div', { class: 'pick-none' }, 'ไม่พบสินค้า'));
+    list.hidden = false; box.setAttribute('aria-expanded', 'true');
+  };
+  const choose = p => { onPick(p); box.value = ''; list.hidden = true; active = -1; box.setAttribute('aria-expanded', 'false'); };
+  box.addEventListener('input', () => { active = -1; render(); });
+  box.addEventListener('focus', render);
+  box.addEventListener('blur', () => setTimeout(() => { list.hidden = true; box.setAttribute('aria-expanded', 'false'); }, 120));
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { active = Math.min(hits.length - 1, active + 1); render(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { active = Math.max(0, active - 1); render(); e.preventDefault(); }
+    else if (e.key === 'Enter' && hits[Math.max(0, active)]) { choose(hits[Math.max(0, active)]); e.preventDefault(); }
+    else if (e.key === 'Escape') list.hidden = true;
+  });
+  return h('div', { class: 'picker' }, icon('search'), box, list);
+}
+
+return { $, h, icon, money, baht, qty, dateTh, bkk, dt, today, ago, newToken, badge, quoteBadge, SERVICE, ROLE, btn, card, kpi, empty, pageHead, field, input, textarea, select, tabs, table, toast, sheet, confirmBox, busy, productPicker };
+})();
+/* ---- assets/admin/views/quotes.js ---- */
+__m["assets/admin/views/quotes.js"] = (() => {
+// ใบเสนอราคา: ร่าง → ส่งแล้ว (รอลูกค้าตอบ) → อนุมัติ / ยกเลิก. ดูตัวอย่างหน้า A4 ก่อนพิมพ์หรือบันทึก PDF.
+const { h, icon, btn, card, quoteBadge, badge, tabs, table, field, input, select, textarea, toast, sheet, confirmBox, busy, pageHead, empty, productPicker, money, baht, qty, dateTh, today, ago, newToken } = __m["assets/admin/ui.js"];
+
+const TABS = [['ร่าง', 'ร่าง'], ['ส่งแล้ว', 'รอลูกค้าตอบ'], ['อนุมัติ', 'อนุมัติแล้ว'], ['ยกเลิก', 'ยกเลิก'], ['', 'ทั้งหมด']];
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+let guard = null; // unsaved changes in the editor
+window.addEventListener('beforeunload', e => { if (guard && guard()) { e.preventDefault(); e.returnValue = ''; } });
+const isDirty = () => !!(guard && guard());
+const clearGuard = () => { guard = null; };
+
+async function list(ctx) {
+  ctx.title('ใบเสนอราคา');
+  const all = await ctx.api('GET', '/api/admin/quotes');
+  let tab = all.some(q => q.status === 'ส่งแล้ว') ? 'ส่งแล้ว' : '', q = '';
+  const box = h('div');
+  const draw = () => {
+    const rows = all.filter(x => (!tab || x.status === tab) && (!q || [x.id, x.customer_name, x.project_name].join(' ').toLowerCase().includes(q)));
+    box.replaceChildren(tabs(TABS.map(([k, l]) => [k, l, all.filter(x => !k || x.status === k).length]), tab, k => { tab = k; draw(); }),
+      table([
+        { title: 'เลขที่', get: x => h('span', { class: 'nowrap' }, x.id) },
+        { title: 'ลูกค้า / โครงการ', get: x => h('div', null, x.customer_name, x.project_name ? h('div', { class: 'muted', style: { fontSize: '13px' } }, x.project_name) : null) },
+        { title: 'ยอดสุทธิ', cls: 'r', get: x => h('b', { class: 'mono' }, money(x.net)) },
+        { title: 'สถานะ', get: x => quoteBadge(x.status) },
+        { title: 'วันที่', get: x => h('span', { class: 'nowrap' }, dateTh(x.date)) },
+        { title: 'ยืนราคาถึง', get: x => h('span', { class: 'nowrap ' + (x.status === 'ส่งแล้ว' && x.valid_until < today() ? 'badge err' : '') }, dateTh(x.valid_until)) }
+      ], rows, { onRow: x => ctx.go('#/quotes/' + x.id), emptyText: 'ไม่มีใบเสนอราคาในสถานะนี้' }));
+  };
+  draw();
+  return h('div', null, pageHead('ใบเสนอราคา', 'ส่งแล้ว = รอลูกค้าตอบ · ลูกค้าอนุมัติแล้วโครงการจะเป็น "รอติดตั้ง"', ctx.can('quotes:edit') ? btn('สร้างใบเสนอราคา', { ic: 'plus', onclick: () => createDialog(ctx) }) : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), input({ type: 'search', placeholder: 'ค้นหาเลขที่ ลูกค้า โครงการ', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } }))),
+    card(null, box));
+}
+
+/** New quotation: pick (or quickly add) the customer, optionally the project, then open the editor. */
+async function createDialog(ctx, preset = {}) {
+  const look = await ctx.look(true);
+  const token = newToken();
+  const cust = select([['', '— เลือกลูกค้า —'], ...look.customers.map(c => [c.id, c.id + ' · ' + c.name]), ['__new', '+ ลูกค้าใหม่']], preset.customer_id || '');
+  const proj = select([['', '— ไม่ผูกโครงการ —']], '');
+  const newName = input({ maxlength: 160, placeholder: 'ชื่อบุคคล / บริษัท' }), newPhone = input({ type: 'tel', maxlength: 20, placeholder: '08x-xxx-xxxx' });
+  const newBox = h('div', { class: 'cols', hidden: true }, field('ชื่อลูกค้าใหม่', newName, { req: true }), field('โทรศัพท์', newPhone));
+  const fill = () => {
+    newBox.hidden = cust.value !== '__new';
+    const ps = look.projects.filter(p => p.customer_id === cust.value);
+    proj.replaceChildren(h('option', { value: '' }, '— ไม่ผูกโครงการ —'), ...ps.map(p => h('option', { value: p.id, selected: p.id === preset.project_id }, p.id + ' · ' + p.name)));
+  };
+  cust.addEventListener('change', fill); fill();
+  const go = btn('สร้างและเริ่มใส่รายการ', { onclick: () => busy(go, async () => {
+    let customer_id = cust.value;
+    if (!customer_id) { cust.focus(); throw new Error('เลือกลูกค้าก่อน'); }
+    if (customer_id === '__new') customer_id = (await ctx.api('POST', '/api/admin/customers', { name: newName.value, phone: newPhone.value })).id;
+    const r = await ctx.api('POST', '/api/admin/quotes', { customer_id, project_id: proj.value, token });
+    ctx.dirty(); s.close(); ctx.go('#/quotes/' + r.id);
+  }) });
+  const s = sheet('สร้างใบเสนอราคา', h('div', { class: 'form' }, field('ลูกค้า', cust, { req: true }), newBox, field('โครงการ / หน้างาน', proj, { hint: 'ผูกโครงการเพื่อให้สถานะงานเดินตามใบเสนอราคา' })),
+    { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), go] });
+}
+
+async function editor(ctx, id) {
+  ctx.title(id);
+  const [q, look] = await Promise.all([ctx.api('GET', '/api/admin/quotes/' + id), ctx.look(true)]);
+  const draft = q.status === 'ร่าง' && ctx.can('quotes:edit'), cost = ctx.can('cost:view');
+  let dirty = false;
+  guard = () => dirty;
+  const mark = () => { dirty = true; state.textContent = 'ยังไม่ได้บันทึก'; state.className = 'badge warn'; drawTotals(); };
+  const state = h('span', { class: 'muted' }, '');
+
+  /* header fields */
+  const cust = select(look.customers.map(c => [c.id, c.name]), q.customer_id, { disabled: !draft });
+  const proj = select([], '', { disabled: !draft });
+  const fillProj = () => proj.replaceChildren(h('option', { value: '' }, '— ไม่ผูกโครงการ —'), ...look.projects.filter(p => p.customer_id === cust.value).map(p => h('option', { value: p.id, selected: p.id === q.project_id }, p.id + ' · ' + p.name)));
+  fillProj();
+  cust.addEventListener('change', () => { fillProj(); mark(); });
+  const date = input({ type: 'date', value: q.date, disabled: !draft }), valid = input({ type: 'date', value: q.valid_until, disabled: !draft });
+  const vat = select([['0.07', 'VAT 7%'], ['0', 'ไม่มี VAT']], String(q.vat_rate), { disabled: !draft });
+  const terms = textarea({ rows: 2, value: q.payment_terms, maxlength: 300, disabled: !draft }), note = textarea({ rows: 2, value: q.note, maxlength: 1000, disabled: !draft, placeholder: 'เช่น ระยะเวลาติดตั้ง 3 วัน' });
+  [proj, date, valid, vat, terms, note].forEach(x => x.addEventListener('input', mark));
+
+  /* lines */
+  const lines = q.lines.map(l => ({ ...l }));
+  const linesBox = h('div', { class: 'lines' });
+  const totalsBox = h('div', { class: 'totals' });
+  const drawTotals = () => {
+    const sub = r2(lines.reduce((a, l) => a + r2(Number(l.qty) * Number(l.unit_price)), 0)), net = r2(sub * (1 + Number(vat.value))), v = r2(net - sub);
+    totalsBox.replaceChildren(...[h('div', null, h('span', null, 'รวมเป็นเงิน'), h('span', null, money(sub))), h('div', null, h('span', null, Number(vat.value) ? 'VAT ' + Math.round(Number(vat.value) * 100) + '%' : 'ไม่มี VAT'), h('span', null, money(v))),
+      h('div', { class: 'net' }, h('span', null, 'ยอดสุทธิ'), h('span', null, baht(net))), dirty ? h('small', { class: 'muted' }, 'ยังไม่ได้บันทึก — ยอดจริงคำนวณใหม่ที่เซิร์ฟเวอร์เมื่อบันทึก') : null].filter(Boolean));
+  };
+  const drawLines = () => {
+    if (!draft) {
+      linesBox.replaceChildren(table([
+        { title: '#', get: l => l.seq }, { title: 'รายละเอียด', get: l => h('div', null, l.description, h('div', { class: 'muted', style: { fontSize: '12.5px' } }, l.kind + (l.product_id ? ' · ' + l.product_id : ''))) },
+        { title: 'จำนวน', cls: 'r', get: l => qty(l.qty) + ' ' + l.unit }, { title: 'ราคา/หน่วย', cls: 'r', get: l => money(l.unit_price) }, { title: 'จำนวนเงิน', cls: 'r', get: l => h('b', null, money(l.amount)) }], lines, { emptyText: 'ไม่มีรายการ' }));
+      return;
+    }
+    linesBox.replaceChildren(...lines.map((l, i) => {
+      const upd = (k, el) => el.addEventListener('input', () => { l[k] = el.value; amt.textContent = money(r2(Number(l.qty) * Number(l.unit_price))); mark(); });
+      const desc = textarea({ rows: 1, value: l.description, maxlength: 400, 'aria-label': 'รายละเอียด' }); upd('description', desc);
+      const qn = input({ type: 'number', inputmode: 'decimal', min: '0', step: 'any', value: l.qty, 'aria-label': 'จำนวน' }); upd('qty', qn);
+      const un = input({ value: l.unit, maxlength: 20, 'aria-label': 'หน่วย' }); upd('unit', un);
+      const pr = input({ type: 'number', inputmode: 'decimal', min: '0', step: '0.01', value: l.unit_price, 'aria-label': 'ราคาต่อหน่วย' }); upd('unit_price', pr);
+      const amt = h('b', { class: 'mono' }, money(r2(Number(l.qty) * Number(l.unit_price))));
+      const kind = select(look.lists.kind, l.kind, { 'aria-label': 'ประเภทรายการ', onchange: e => { l.kind = e.target.value; mark(); } });
+      return h('div', { class: 'line' },
+        h('div', { class: 'line-top' }, h('span', { class: 'muted mono' }, String(i + 1)), h('div', { class: 't' }, desc, l.product_id ? h('small', null, l.product_id) : null),
+          btn('', { kind: 'ghost', size: 'sm', ic: 'trash-2', title: 'ลบรายการ', onclick: () => { lines.splice(i, 1); mark(); drawLines(); } })),
+        h('div', { class: 'line-f' }, field('ประเภท', kind), field('จำนวน', qn), field('หน่วย', un), field('ราคา/หน่วย', pr), h('div', { class: 'field' }, h('label', null, 'จำนวนเงิน'), amt)));
+    }));
+    if (!lines.length) linesBox.append(h('div', { class: 'note-box' }, 'เพิ่มอุปกรณ์จากรายการสินค้า หรือเพิ่มค่าแรง/บริการ'));
+  };
+  const addProduct = productPicker(look.products, { showPrice: ctx.can('price:view'), placeholder: 'เพิ่มอุปกรณ์ — ค้นหาชื่อ / รหัส', onPick: p => {
+    lines.push({ product_id: p.id, description: p.name, unit: p.unit, qty: 1, unit_price: p.price_ref ?? 0, kind: 'อุปกรณ์' }); mark(); drawLines();
+  } });
+  const addLabour = btn('ค่าแรง / บริการ', { kind: 'outline', ic: 'plus', onclick: () => { lines.push({ product_id: null, description: '', unit: 'จุด', qty: 1, unit_price: 0, kind: 'ค่าแรง' }); mark(); drawLines(); setTimeout(() => linesBox.querySelector('.line:last-child textarea').focus(), 20); } });
+
+  const body = () => ({ customer_id: cust.value, project_id: proj.value, date: date.value, valid_until: valid.value, vat_rate: vat.value, payment_terms: terms.value, note: note.value,
+    lines: lines.map(l => ({ product_id: l.product_id || '', description: l.description, unit: l.unit, qty: Number(l.qty), unit_price: Number(l.unit_price), kind: l.kind })) });
+  const save = async () => { await ctx.api('PUT', '/api/admin/quotes/' + id, body()); dirty = false; ctx.dirty(); };
+  const setStatus = async (status, msg) => { await ctx.api('POST', `/api/admin/quotes/${id}/status`, { status }); ctx.dirty(); toast(msg); dirty = false; ctx.go('#/quotes/' + id); };
+  const actions = [];
+  if (draft) {
+    const sv = btn('บันทึก', { ic: 'check', onclick: () => busy(sv, async () => { await save(); toast('บันทึกแล้ว'); ctx.go('#/quotes/' + id); }) });
+    actions.push(sv);
+  }
+  actions.push(btn('ดูตัวอย่าง / PDF', { kind: 'outline', ic: 'printer', onclick: async () => { if (draft && dirty) { await busy(null, save); } preview(ctx, id, q); } }));
+  if (draft) actions.push(btn('ส่งให้ลูกค้าแล้ว', { kind: 'dark', ic: 'send', onclick: async () => {
+    if (!(await confirmBox('ส่ง ' + id + ' ให้ลูกค้าแล้ว?', 'หลังจากนี้แก้ไขไม่ได้จนกว่าจะกด "กลับเป็นร่าง" — ชื่อลูกค้าบนเอกสารจะถูกบันทึกตามวันนี้', { ok: 'ยืนยันส่งแล้ว' }))) return;
+    await busy(null, async () => { if (dirty) await save(); await setStatus('ส่งแล้ว', 'บันทึกว่าส่งแล้ว — อยู่ในรายการรอลูกค้าตอบ'); });
+  } }));
+  if (q.status === 'ส่งแล้ว' && ctx.can('quotes:edit')) actions.push(
+    btn('ลูกค้าอนุมัติ', { kind: 'ok', ic: 'circle-check', onclick: async () => { if (await confirmBox('ลูกค้าอนุมัติ ' + id + '?', q.project_id ? 'โครงการ ' + q.project_name + ' จะเปลี่ยนเป็น "รอติดตั้ง"' : '', { ok: 'ลูกค้าอนุมัติ', kind: 'ok' })) await busy(null, () => setStatus('อนุมัติ', 'ลูกค้าอนุมัติแล้ว')); } }),
+    btn('กลับเป็นร่าง', { kind: 'outline', ic: 'pencil', onclick: () => busy(null, () => setStatus('ร่าง', 'กลับเป็นร่างแล้ว แก้ไขได้')) }));
+  if (['ร่าง', 'ส่งแล้ว'].includes(q.status) && ctx.can('quotes:edit')) actions.push(btn('ยกเลิกใบนี้', { kind: 'ghost', ic: 'circle-x', onclick: async () => { if (await confirmBox('ยกเลิก ' + id + '?', 'ใช้เมื่อลูกค้าปฏิเสธหรือไม่ใช้ใบนี้แล้ว', { ok: 'ยกเลิกใบเสนอราคา', kind: 'danger' })) await busy(null, () => setStatus('ยกเลิก', 'ยกเลิกแล้ว')); } }));
+  if (ctx.can('quotes:edit')) actions.push(btn('คัดลอกเป็นฉบับใหม่', { kind: 'ghost', ic: 'copy', onclick: () => busy(null, async () => { const r = await ctx.api('POST', `/api/admin/quotes/${id}/copy`, {}); ctx.dirty(); toast('สร้าง ' + r.id + ' (ร่าง) แล้ว'); ctx.go('#/quotes/' + r.id); }) }));
+
+  drawLines(); drawTotals();
+  const info = [q.author_name ? 'ผู้เสนอ ' + q.author_name : '', q.sent_at ? 'ส่งเมื่อ ' + ago(q.sent_at) : '', q.status === 'ส่งแล้ว' && q.valid_until < today() ? 'เกินวันยืนราคาแล้ว' : ''].filter(Boolean).join(' · ');
+  return h('div', null,
+    h('a', { class: 'back', href: '#/quotes' }, icon('chevron-left'), 'ใบเสนอราคา'),
+    pageHead(q.id, q.customer_name + (q.project_name ? ' · ' + q.project_name : ''), quoteBadge(q.status), state),
+    h('div', { class: 'row', style: { marginBottom: '14px' } }, actions),
+    info ? h('p', { class: 'muted', style: { marginBottom: '12px' } }, info) : null,
+    h('div', { class: 'grid side-r' },
+      card('รายการ', h('div', { class: 'stack' }, linesBox, draft ? h('div', { class: 'row' }, h('div', { class: 'grow' }, addProduct), addLabour) : null), { sub: draft ? 'ราคาขายตั้งต้นจากราคาอ้างอิงของสินค้า แก้ได้ทุกบรรทัด' : null }),
+      h('div', { class: 'stack' },
+        card('สรุปยอด', h('div', { class: 'stack' }, totalsBox, !dirty && q.lines.length ? h('p', { class: 'words' }, '(' + bahtWords(q.net) + ')') : null)),
+        cost && q.cost_total != null ? card('กำไรขั้นต้น (เห็นเฉพาะผู้มีสิทธิ์ดูต้นทุน)', h('dl', { class: 'kv' }, h('dt', null, 'ทุนอุปกรณ์'), h('dd', null, money(q.cost_total)), h('dt', null, 'ส่วนต่างก่อน VAT'), h('dd', null, money(q.subtotal - q.cost_total) + ' (' + q.margin + '%)'))) : null,
+        card('ข้อมูลเอกสาร', h('div', { class: 'form' }, field('ลูกค้า', cust), field('โครงการ', proj), h('div', { class: 'cols' }, field('วันที่', date), field('ยืนราคาถึง', valid)), field('ภาษี', vat),
+          field('เงื่อนไขการชำระเงิน', terms), field('หมายเหตุบนเอกสาร', note))))));
+}
+function preview(ctx, id, q) {
+  const frame = h('iframe', { class: 'preview', title: 'ตัวอย่างใบเสนอราคา ' + id });
+  const links = h('div', { class: 'row' });
+  const showLink = (url, fresh, shared) => links.replaceChildren(btn(fresh ? 'เปิด PDF' : 'เปิด PDF ล่าสุด', { kind: fresh ? 'primary' : 'outline', size: 'sm', ic: 'external-link', href: url }),
+    h('small', { class: 'muted' }, shared === false ? 'ไฟล์เปิดได้เฉพาะเจ้าของ Drive (บัญชีนี้แชร์ไฟล์แบบมีลิงก์ไม่ได้)' : 'ใครมีลิงก์เปิดดูได้ — ส่งให้ลูกค้ารายนี้เท่านั้น'));
+  if (q.pdf_link) showLink(q.pdf_link, false);
+  const mk = ctx.can('quotes:edit') ? btn('สร้าง PDF', { ic: 'file-text', onclick: () => busy(mk, async () => {
+    const r = await ctx.api('POST', '/api/admin/quotes/' + encodeURIComponent(id) + '/pdf', {});
+    q.pdf_link = r.url; showLink(r.url, true, r.shared); toast('สร้าง PDF แล้ว');
+  }) }) : null;
+  // the browser's own print → "Save as PDF" gives the sharpest A4 (fonts and layout exactly as on screen)
+  const pr = btn('พิมพ์ / บันทึก PDF', { kind: 'outline', ic: 'printer', onclick: () => {
+    if (!frame.srcdoc) { toast('รอตัวอย่างโหลดเสร็จก่อน', 'warn'); return; }
+    const w = window.open('', '_blank');
+    if (w) { w.document.open(); w.document.write(frame.srcdoc.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body>')); w.document.close(); return; }
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — ใช้ "สร้าง PDF"', 'warn'); }
+  } });
+  sheet('ตัวอย่าง ' + id, h('div', { class: 'stack' }, h('p', { class: 'muted' }, 'ตรวจความถูกต้องก่อนส่ง — "สร้าง PDF" บันทึกไฟล์ในโฟลเดอร์ IN IDEA NETWORK/ใบเสนอราคา ของ Google Drive และเก็บลิงก์ไว้ในทะเบียนราคา'), links, frame),
+    { wide: true, actions: [pr, mk].filter(Boolean) });
+  ctx.api('GET', '/api/admin/quotes/' + encodeURIComponent(id) + '/print').then(r => { frame.srcdoc = r.html; }).catch(e => toast(e.message, 'err'));
+}
+/* the same Thai baht text as the printed document (for the summary card) */
+const D = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], P = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+const u6 = n => { let o = ''; const s = String(n); for (let i = 0; i < s.length; i++) { const d = +s[i], p = s.length - 1 - i; if (!d) continue; o += p === 0 && d === 1 && s.length > 1 ? 'เอ็ด' : p === 1 && d === 2 ? 'ยี่' : p === 1 && d === 1 ? '' : D[d]; o += P[p]; } return o; };
+const words = n => { if (!n) return 'ศูนย์'; const g = []; while (n > 0) { g.unshift(n % 1e6); n = Math.floor(n / 1e6); } return g.map((x, i) => (x ? (i > 0 && x === 1 ? 'เอ็ด' : u6(x)) : '') + (i < g.length - 1 ? 'ล้าน' : '')).join(''); };
+function bahtWords(a) { const v = r2(a), b = Math.floor(v), s = Math.round((v - b) * 100); if (!b && !s) return 'ศูนย์บาทถ้วน'; return (b ? words(b) + 'บาท' : '') + (s ? words(s) + 'สตางค์' : 'ถ้วน'); }
+
+return { isDirty, clearGuard, list, createDialog, editor };
+})();
+/* ---- assets/admin/views/dashboard.js ---- */
+__m["assets/admin/views/dashboard.js"] = (() => {
+// หน้าแรก: what needs attention now — what is running low, requisitions waiting, quotations waiting for the customer.
+const { h, icon, kpi, card, badge, btn, empty, pageHead, qty, baht, ago, dateTh, today, SERVICE } = __m["assets/admin/ui.js"];
+const { createDialog: newQuote } = __m["assets/admin/views/quotes.js"];
+
+async function view(ctx) {
+  ctx.title('หน้าแรก');
+  const d = await ctx.api('GET', '/api/admin/dashboard');
+  ctx.state.dash = d; ctx.state.countsAt = Date.now();
+  const c = d.cards, can = ctx.can, me = ctx.state.me;
+  const approver = can('req:approve'), issuer = can('req:issue');
+
+  const k = [];
+  k.push(kpi({ label: 'สินค้าใกล้หมด', value: c.low_stock, sub: c.low_stock ? 'ถึงจุดสั่งซื้อหรือติดลบ' : 'สต็อกปกติทั้งหมด', ic: 'triangle-alert', href: '#/stock', tone: c.low_stock ? 'warn' : '' }));
+  if (approver || can('req:create')) k.push(kpi({ label: approver ? 'ใบเบิกรออนุมัติ' : 'ใบเบิกของฉันรออนุมัติ', value: c.req_pending, ic: 'clipboard-list', href: '#/reqs', tone: c.req_pending ? 'warn' : '' }));
+  if (issuer || can('req:create')) k.push(kpi({ label: issuer ? 'อนุมัติแล้ว รอจ่ายของ' : 'อนุมัติแล้ว รอรับของ', value: c.req_to_issue, ic: 'package-minus', href: '#/reqs', tone: c.req_to_issue ? 'info' : '' }));
+  if (can('quotes:view')) k.push(kpi({ label: 'ใบเสนอราคารอลูกค้าตอบ', value: c.quotes_waiting, sub: c.quotes_waiting ? 'รวม ' + baht(c.quotes_waiting_value) : 'ไม่มีที่ค้าง', ic: 'receipt', href: '#/quotes', tone: c.quotes_waiting ? 'info' : '' }));
+  if (can('leads:view')) k.push(kpi({ label: 'คำขอสำรวจใหม่', value: c.leads_new, ic: 'inbox', href: '#/leads', tone: c.leads_new ? 'info' : '' }));
+  k.push(kpi({ label: 'งานกำลังติดตั้ง', value: c.projects_active, sub: 'รอติดตั้ง + กำลังติดตั้ง', ic: 'folder-kanban', href: can('crm:view') ? '#/projects' : null }));
+  if (can('cost:view')) k.push(kpi({ label: 'มูลค่าสต็อก (ทุน)', value: baht(c.stock_value), ic: 'warehouse', href: '#/stock' }));
+
+  const actions = [];
+  if (can('req:create')) actions.push(btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }));
+  if (can('stock:receive')) actions.push(btn('รับของเข้า', { kind: 'outline', ic: 'package-plus', href: '#/receive' }));
+  if (can('quotes:edit')) actions.push(btn('สร้างใบเสนอราคา', { kind: can('req:create') ? 'outline' : 'primary', ic: 'plus', onclick: () => newQuote(ctx) }));
+
+  const low = card('อะไรใกล้หมด', d.low_stock.length ? h('div', { class: 'list' }, d.low_stock.map(p => h('a', { class: 'li', href: '#/stock/' + p.id },
+    h('div', { class: 't' }, h('b', null, p.name), h('small', null, 'เหลือ ' + qty(p.balance) + ' ' + p.unit + ' · จุดสั่งซื้อ ' + qty(p.reorder_point) + (p.reserved ? ' · จองแล้ว ' + qty(p.reserved) : ''))),
+    badge(p.status)))) : empty('circle-check', 'สต็อกปกติ', 'ยังไม่มีสินค้าถึงจุดสั่งซื้อ'), { action: btn('ดูทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/stock' }) });
+
+  const reqList = (rows, none) => rows.length ? h('div', { class: 'list' }, rows.map(r => h('a', { class: 'li', href: '#/reqs/' + r.id },
+    h('div', { class: 't' }, h('b', null, r.id + ' · ' + r.project_name), h('small', null, (r.requester_name || r.requester_username || '') + ' · ' + r.line_count + ' รายการ · ' + r.location_name + ' · ' + ago(r.created_at))),
+    badge(r.status)))) : empty('circle-check', none);
+  const panels = [low];
+  if (approver) panels.push(card('ใบเบิกรออนุมัติ', reqList(d.req_pending, 'ไม่มีใบเบิกรออนุมัติ'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
+  if (issuer) panels.push(card('อนุมัติแล้ว รอจ่ายของ', reqList(d.req_to_issue, 'ไม่มีใบเบิกรอจ่าย'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/reqs' }) }));
+  if (!approver && !issuer && can('req:create')) panels.push(card('ใบเบิกของฉัน', reqList([...d.req_pending, ...d.req_to_issue], 'ยังไม่มีใบเบิกที่ค้าง'), { action: btn('ขอเบิกของ', { kind: 'ghost', size: 'sm', ic: 'plus', href: '#/reqs/new' }) }));
+  if (can('quotes:view')) panels.push(card('ใบเสนอราคารอลูกค้าตอบ', d.quotes_waiting.length ? h('div', { class: 'list' }, d.quotes_waiting.map(q => h('a', { class: 'li', href: '#/quotes/' + q.id },
+    h('div', { class: 't' }, h('b', null, q.id + ' · ' + q.customer_name), h('small', null, (q.project_name ? q.project_name + ' · ' : '') + 'ส่งเมื่อ ' + (q.days ? q.days + ' วันที่แล้ว' : 'วันนี้') + (q.valid_until && q.valid_until < today() ? ' · เกินวันยืนราคา' : ''))),
+    h('b', { class: 'mono nowrap' }, baht(q.net))))) : empty('circle-check', 'ไม่มีใบเสนอราคาค้าง'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/quotes' }) }));
+  if (can('leads:view')) panels.push(card('คำขอสำรวจใหม่', d.leads_new.length ? h('div', { class: 'list' }, d.leads_new.map(l => h('a', { class: 'li', href: '#/leads' },
+    h('div', { class: 't' }, h('b', null, l.name + ' · ' + l.area), h('small', null, l.services.map(s => SERVICE[s]).join(' + ') + ' · ' + ago(l.created_at) + (l.preferred_date ? ' · สะดวก ' + dateTh(l.preferred_date) : ''))),
+    icon('chevron-right')))) : empty('inbox', 'ยังไม่มีคำขอใหม่'), { action: btn('ทั้งหมด', { kind: 'ghost', size: 'sm', href: '#/leads' }) }));
+
+  const hour = new Date(Date.now() + 7 * 3600_000).getUTCHours();
+  return h('div', null,
+    pageHead((hour < 12 ? 'สวัสดีตอนเช้า' : hour < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น') + ', ' + (me.name || me.username).replace(/\s*\(ตัวอย่าง\)/, ''), dateTh(today()) + ' · สิ่งที่ต้องดูวันนี้', ...actions),
+    h('div', { class: 'kpis' }, k),
+    h('div', { class: 'grid two' }, panels));
+}
+
+return { view };
+})();
+/* ---- assets/admin/views/reqs.js ---- */
+__m["assets/admin/views/reqs.js"] = (() => {
+// ใบเบิก: ช่างขอเบิก → ผู้จัดการอนุมัติ → คลังจ่ายของจริง (ตัดสต็อกตอนนี้เท่านั้น).
+const { h, icon, btn, card, badge, tabs, table, field, input, select, textarea, toast, sheet, confirmBox, busy, pageHead, empty, productPicker, qty, dt, dateTh, ago, today, newToken } = __m["assets/admin/ui.js"];
+
+const TABS = [['รออนุมัติ', 'รออนุมัติ'], ['อนุมัติ', 'รอจ่ายของ'], ['จ่ายแล้ว', 'จ่ายแล้ว'], ['', 'ทั้งหมด']];
+const remember = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { return null; } };
+
+async function list(ctx) {
+  ctx.title('ใบเบิก');
+  const approver = ctx.can('req:approve'), issuer = ctx.can('req:issue');
+  let tab = remember('ini-req-tab') ?? (approver ? 'รออนุมัติ' : issuer ? 'อนุมัติ' : '');
+  let q = '';
+  const all = await ctx.api('GET', '/api/admin/requisitions');
+  const box = h('div');
+  const draw = () => {
+    const rows = all.filter(r => !tab || r.status === tab).filter(r => !q || [r.id, r.project_name, r.customer_name, r.requester_name, r.requester_username].join(' ').toLowerCase().includes(q));
+    box.replaceChildren(
+      tabs(TABS.map(([k, l]) => [k, l, all.filter(r => !k || r.status === k).length]), tab, k => { tab = k; remember('ini-req-tab', k); draw(); }),
+      table([
+        { title: 'เลขที่', get: r => h('span', { class: 'nowrap' }, r.id) },
+        { title: 'โครงการ', get: r => h('div', null, r.project_name, h('div', { class: 'muted', style: { fontSize: '13px' } }, r.customer_name)) },
+        { title: 'ผู้ขอ', get: r => r.requester_name || r.requester_username },
+        { title: 'จุดเก็บ', get: r => r.location_name },
+        { title: 'รายการ', cls: 'r', get: r => r.line_count },
+        { title: 'สถานะ', get: r => badge(r.status) },
+        { title: 'เมื่อ', get: r => h('span', { class: 'muted nowrap' }, ago(r.created_at)) }
+      ], rows, { onRow: r => ctx.go('#/reqs/' + r.id), emptyText: tab ? 'ไม่มีใบเบิกสถานะ "' + (TABS.find(t => t[0] === tab) || [0, tab])[1] + '"' : 'ยังไม่มีใบเบิก' }));
+  };
+  const search = input({ type: 'search', placeholder: 'ค้นหาเลขที่ โครงการ ผู้ขอ', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } });
+  draw();
+  return h('div', null,
+    pageHead('ใบเบิก', approver ? 'อนุมัติก่อน แล้วคลังจึงจ่ายของและตัดสต็อก' : issuer ? 'จ่ายของตามใบที่อนุมัติแล้ว — สต็อกตัดตอนกดจ่ายจริง' : 'ขอเบิกของเข้าหน้างาน', ctx.can('req:create') ? btn('ขอเบิกของ', { ic: 'plus', href: '#/reqs/new' }) : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), search)), box);
+}
+
+async function create(ctx) {
+  ctx.title('ขอเบิกของ');
+  const look = await ctx.look(true);
+  if (!look.projects.length) return h('div', null, pageHead('ขอเบิกของ'), card(null, empty('folder-kanban', 'ยังไม่มีโครงการที่เปิดอยู่', 'ใบเบิกต้องผูกกับโครงการ — ให้ฝ่ายขายหรือผู้จัดการเพิ่มโครงการก่อน')));
+  const token = newToken();
+  const pre = remember('ini-req-project'); remember('ini-req-project', '');
+  const project = select([['', '— เลือกโครงการ —'], ...look.projects.map(p => [p.id, p.id + ' · ' + p.name + ' (' + p.customer_name + ')'])], pre || '', { required: true });
+  const location = select(look.locations.map(l => [l.id, l.name]), look.locations[0] && look.locations[0].id);
+  const need = input({ type: 'date', min: today() });
+  const note = textarea({ rows: 2, maxlength: 300, placeholder: 'เช่น เดินสายชั้น 2 ห้องประชุม' });
+  const lines = [];
+  const linesBox = h('div', { class: 'lines' });
+  const at = p => (p.by_location && p.by_location[location.value]) || 0;
+  // typing a quantity only updates that line's hint (re-drawing would move the focused box and close the phone keyboard)
+  const hint = l => { const have = at(l.p); l.have.textContent = l.p.id + ' · มีที่จุดเก็บนี้ ' + qty(have) + ' ' + l.p.unit; l.warn.hidden = !(Number(l.qty.value) > have); };
+  const drawLines = () => {
+    linesBox.replaceChildren(...lines.map((l, i) => h('div', { class: 'line' },
+      h('div', { class: 'line-top' }, h('div', { class: 't' }, h('b', null, l.p.name), l.have),
+        btn('', { kind: 'ghost', ic: 'trash-2', title: 'ลบรายการ', onclick: () => { lines.splice(i, 1); drawLines(); } })),
+      h('div', { class: 'line-f' }, field('จำนวนที่ขอ', h('div', { class: 'unit-in' }, l.qty, h('span', null, l.p.unit)))), l.warn)));
+    lines.forEach(hint);
+    if (!lines.length) linesBox.append(h('div', { class: 'note-box' }, 'ค้นหาสินค้าด้านบน แล้วใส่จำนวนที่ต้องใช้'));
+  };
+  const picker = productPicker(look.products, { stockAt: at, onPick: p => {
+    if (lines.some(l => l.p.id === p.id)) { toast('มีสินค้านี้ในใบเบิกแล้ว', 'warn'); return; }
+    const l = { p, have: h('small'), warn: h('div', { class: 'warn-t', hidden: true }, 'มากกว่าที่มีในจุดเก็บนี้ — ส่งขอได้ แต่คลังจะจ่ายได้เมื่อมีของ') };
+    l.qty = input({ type: 'number', inputmode: 'decimal', min: '0', step: 'any', value: '1', oninput: () => hint(l) });
+    lines.push(l); drawLines(); setTimeout(() => { l.qty.focus(); l.qty.select(); }, 20);
+  } });
+  location.addEventListener('change', drawLines);
+  drawLines();
+  const submit = btn('ส่งขออนุมัติ', { ic: 'send', type: 'submit' });
+  const form = h('form', { class: 'form', onsubmit: async e => {
+    e.preventDefault();
+    if (!project.value) { project.focus(); toast('เลือกโครงการก่อน', 'warn'); return; }
+    if (!lines.length) { toast('เพิ่มสินค้าอย่างน้อย 1 รายการ', 'warn'); return; }
+    await busy(submit, async () => {
+      const r = await ctx.api('POST', '/api/admin/requisitions', { project_id: project.value, location_id: location.value, need_date: need.value, note: note.value,
+        lines: lines.map(l => ({ product_id: l.p.id, qty: Number(l.qty.value) })), token });
+      ctx.dirty(); toast('ส่งใบเบิก ' + r.id + ' แล้ว — รอผู้จัดการอนุมัติ'); ctx.go('#/reqs/' + r.id);
+    });
+  } },
+    card('งานที่จะใช้ของ', h('div', { class: 'form' }, field('โครงการ / หน้างาน', project, { req: true }),
+      h('div', { class: 'cols' }, field('เบิกจาก', location, { hint: 'คลังหรือรถช่างที่จะรับของ' }), field('วันที่ต้องใช้', need)), field('หมายเหตุ', note))),
+    card('รายการที่ขอเบิก', h('div', { class: 'stack' }, picker, linesBox)),
+    h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, btn('ยกเลิก', { kind: 'outline', href: '#/reqs' }), submit));
+  return h('div', null, h('a', { class: 'back', href: '#/reqs' }, icon('chevron-left'), 'ใบเบิก'), pageHead('ขอเบิกของ', 'ของจะถูกตัดสต็อกเมื่อคลังจ่ายจริงเท่านั้น'), h('div', { class: 'stack' }, form));
+}
+
+async function detail(ctx, id) {
+  ctx.title(id);
+  const r = await ctx.api('GET', '/api/admin/requisitions/' + id);
+  const me = ctx.state.me, mine = r.requester_username === me.username;
+  const act = async (path, body, msg) => { const out = await ctx.api('POST', `/api/admin/requisitions/${id}/${path}`, body); ctx.dirty(); toast(msg); ctx.go('#/reqs/' + id); return out; };
+  const actions = [];
+  if (r.status === 'รออนุมัติ' && ctx.can('req:approve') && (!mine || me.role === 'owner')) {
+    const a = btn('อนุมัติ', { kind: 'ok', ic: 'check', onclick: () => busy(a, () => act('approve', {}, 'อนุมัติ ' + id + ' แล้ว')) });
+    actions.push(a, btn('ไม่อนุมัติ', { kind: 'outline', ic: 'x', onclick: async () => {
+      const reason = await confirmBox('ไม่อนุมัติ ' + id, 'บอกเหตุผลให้ผู้ขอเบิกทราบ', { ok: 'ไม่อนุมัติ', kind: 'danger', input: 'เหตุผล เช่น ใช้ของในรถช่างก่อน' });
+      if (reason) await busy(null, () => act('reject', { reason }, 'บันทึกว่าไม่อนุมัติแล้ว'));
+    } }));
+  }
+  if (r.status === 'อนุมัติ' && ctx.can('req:issue')) actions.push(btn('จ่ายของ', { ic: 'package-minus', onclick: () => issueSheet(ctx, r, act) }));
+  if (['รออนุมัติ', 'อนุมัติ'].includes(r.status) && (mine || ctx.can('req:approve'))) actions.push(btn('ยกเลิกใบเบิก', { kind: 'ghost', ic: 'circle-x', onclick: async () => {
+    if (await confirmBox('ยกเลิก ' + id + '?', 'ใบเบิกนี้จะใช้ต่อไม่ได้ ต้องสร้างใหม่ถ้ายังต้องการของ', { ok: 'ยกเลิกใบเบิก', kind: 'danger' })) await busy(null, () => act('cancel', {}, 'ยกเลิกใบเบิกแล้ว'));
+  } }));
+  if (r.status === 'รออนุมัติ' && mine && !ctx.can('req:approve')) actions.push(h('span', { class: 'muted' }, 'รอผู้จัดการอนุมัติ'));
+
+  const issued = r.status === 'จ่ายแล้ว';
+  const steps = [
+    { on: true, ic: 'send', t: 'ขอเบิก', s: (r.requester_name || r.requester_username) + ' · ' + dt(r.created_at) },
+    r.status === 'ไม่อนุมัติ' ? { bad: true, ic: 'circle-x', t: 'ไม่อนุมัติ', s: (r.approved_by_name || '') + ' · ' + dt(r.approved_at) + ' · ' + r.reason }
+      : { on: !!r.approved_at, ic: 'badge-check', t: 'อนุมัติ', s: r.approved_at ? r.approved_by_name + ' · ' + dt(r.approved_at) : 'รอผู้จัดการ' },
+    r.status === 'ยกเลิก' ? { bad: true, ic: 'circle-x', t: 'ยกเลิก', s: r.reason || '' }
+      : { on: issued, ic: 'package-minus', t: 'จ่ายของ ตัดสต็อก', s: issued ? r.issued_by_name + ' · ' + dt(r.issued_at) : 'รอคลังจ่ายของ' }
+  ];
+  return h('div', null,
+    h('a', { class: 'back', href: '#/reqs' }, icon('chevron-left'), 'ใบเบิก'),
+    pageHead(r.id, r.project_name + ' · ' + r.customer_name, badge(r.status)),
+    actions.length ? h('div', { class: 'row', style: { marginBottom: '14px' } }, actions) : null,
+    h('div', { class: 'grid side-r' },
+      card('รายการ', table([
+        { title: 'สินค้า', get: l => h('div', null, l.product_name, h('div', { class: 'muted', style: { fontSize: '13px' } }, l.product_id)) },
+        { title: 'ขอ', cls: 'r', get: l => qty(l.qty) + ' ' + l.unit },
+        issued ? { title: 'จ่ายจริง', cls: 'r', get: l => h('b', null, qty(l.issued) + ' ' + l.unit) } : { title: 'มีที่ ' + r.location_name, cls: 'r', get: l => h('span', { class: l.at_location < l.qty ? 'badge warn' : '' }, qty(l.at_location) + ' ' + l.unit) }
+      ], r.lines, { onRow: l => ctx.go('#/stock/' + l.product_id) })),
+      h('div', { class: 'stack' },
+        card('ขั้นตอน', h('ol', { class: 'timeline' }, steps.map(s => h('li', { class: s.on ? 'on' : s.bad ? 'bad' : '' }, icon(s.on ? 'circle-check' : s.bad ? 'circle-x' : 'clock'), h('div', null, h('b', null, s.t), h('small', null, s.s)))))),
+        card('รายละเอียด', h('dl', { class: 'kv' },
+          h('dt', null, 'โครงการ'), h('dd', null, ctx.can('crm:view') ? h('a', { href: '#/projects/' + r.project_id }, r.project_id + ' ' + r.project_name) : r.project_id + ' ' + r.project_name),
+          h('dt', null, 'เบิกจาก'), h('dd', null, r.location_name), h('dt', null, 'ผู้ขอ'), h('dd', null, r.requester_name || r.requester_username),
+          h('dt', null, 'ต้องใช้วันที่'), h('dd', null, r.need_date ? dateTh(r.need_date) : '—'), h('dt', null, 'หมายเหตุ'), h('dd', null, r.note || '—'))))));
+}
+
+function issueSheet(ctx, r, act) {
+  const rows = r.lines.map(l => ({ l, q: input({ type: 'number', inputmode: 'decimal', min: '0', step: 'any', max: String(l.qty), value: String(Math.min(l.qty, Math.max(0, l.at_location))) }) }));
+  const go = btn('ยืนยันจ่ายของ ตัดสต็อก', { kind: 'primary', ic: 'package-minus', onclick: () => busy(go, async () => {
+    await act('issue', { lines: rows.map(x => ({ seq: x.l.seq, qty: Number(x.q.value) })) }, 'จ่ายของตาม ' + r.id + ' แล้ว สต็อกถูกตัด');
+    s.close();
+  }) });
+  const s = sheet('จ่ายของตาม ' + r.id, h('div', { class: 'stack' },
+    h('p', { class: 'note-box' }, 'ใส่จำนวนที่ส่งมอบจริง (ไม่เกินที่ขอ) — ระบบตัดสต็อกที่ ' + r.location_name + ' และบันทึกเป็น "เบิกออก" ผูกกับ ' + r.project_id),
+    h('div', { class: 'lines' }, rows.map(({ l, q }) => h('div', { class: 'line' },
+      h('div', { class: 'line-top' }, h('div', { class: 't' }, h('b', null, l.product_name), h('small', null, 'ขอ ' + qty(l.qty) + ' ' + l.unit + ' · มีที่จุดเก็บ ' + qty(l.at_location) + ' ' + l.unit))),
+      h('div', { class: 'line-f' }, field('จ่ายจริง', h('div', { class: 'unit-in' }, q, h('span', null, l.unit))))))) ), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), go] });
+}
+
+return { list, create, detail };
+})();
+/* ---- assets/admin/views/stock.js ---- */
+__m["assets/admin/views/stock.js"] = (() => {
+// สินค้า & สต็อก, ประวัติเคลื่อนไหว, รับของเข้า (ซื้อเข้า · ยอดตั้งต้น · คืนจากหน้างาน)
+const { h, icon, btn, card, badge, kpi, tabs, table, field, input, select, textarea, toast, sheet, busy, pageHead, empty, productPicker, qty, baht, money, dateTh, today, newToken } = __m["assets/admin/ui.js"];
+
+const remember = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { return null; } };
+const SOURCE = { purchase: 'ซื้อเข้า', opening: 'ยอดตั้งต้น', return: 'คืนจากหน้างาน', issue: 'จ่ายตามใบเบิก' };
+
+async function list(ctx) {
+  ctx.title('สินค้า & สต็อก');
+  const [rows, look] = await Promise.all([ctx.api('GET', '/api/admin/products?inactive=' + (ctx.can('products:edit') ? '1' : '0')), ctx.look()]);
+  const cost = ctx.can('cost:view'), price = ctx.can('price:view');
+  let q = '', cat = remember('ini-stock-cat') || '', st = remember('ini-stock-st') || '';
+  const box = h('div');
+  const draw = () => {
+    const shown = rows.filter(p => (!cat || p.category === cat) && (!st || (st === 'low' ? p.status !== 'ปกติ' : st === 'off' ? !p.active : p.status === st))
+      && (st === 'off' || p.active) && (!q || [p.id, p.name, p.brand, p.model, p.spec].join(' ').toLowerCase().includes(q)));
+    box.replaceChildren(
+      tabs([['', 'ทั้งหมด', rows.filter(p => p.active).length], ['low', 'ใกล้หมด', rows.filter(p => p.active && p.status !== 'ปกติ').length], ['ติดลบ', 'ติดลบ', rows.filter(p => p.status === 'ติดลบ').length],
+        ...(ctx.can('products:edit') && rows.some(p => !p.active) ? [['off', 'เลิกใช้', rows.filter(p => !p.active).length]] : [])], st, k => { st = k; remember('ini-stock-st', k); draw(); }),
+      table([
+        { title: 'สินค้า', get: p => h('div', null, p.name, h('div', { class: 'muted', style: { fontSize: '13px' } }, [p.id, p.brand, p.model].filter(Boolean).join(' · '))) },
+        { title: 'หมวด', get: p => p.category },
+        { title: 'คงเหลือ', cls: 'r', get: p => h('b', { class: p.balance < 0 ? 'badge err' : '' }, qty(p.balance) + ' ' + p.unit) },
+        { title: 'จองแล้ว', cls: 'r', get: p => p.reserved ? qty(p.reserved) : '' },
+        { title: 'จุดสั่งซื้อ', cls: 'r', get: p => qty(p.reorder_point) },
+        { title: 'สถานะ', get: p => p.active ? badge(p.status) : badge('เลิกใช้', 'muted') },
+        ...(price ? [{ title: 'ราคาขาย', cls: 'r', get: p => money(p.price_ref) }] : []),
+        ...(cost ? [{ title: 'ทุน', cls: 'r', get: p => money(p.cost_ref) }] : [])
+      ], shown, { onRow: p => ctx.go('#/stock/' + p.id), emptyText: 'ไม่พบสินค้า' }));
+  };
+  const catSel = select([['', 'ทุกหมวด'], ...look.categories.map(c => [c.code, c.code + ' · ' + c.name])], cat, { 'aria-label': 'หมวด', onchange: e => { cat = e.target.value; remember('ini-stock-cat', cat); draw(); } });
+  catSel.style.width = 'auto';
+  draw();
+  const active = rows.filter(p => p.active);
+  return h('div', null,
+    pageHead('สินค้า & สต็อก', 'คงเหลือ = รับเข้า − เบิกออก ทุกจุดเก็บ (ตามสูตรในชีตบริษัท)',
+      ctx.can('stock:receive') ? btn('รับของเข้า', { kind: 'outline', ic: 'package-plus', href: '#/receive' }) : null,
+      ctx.can('products:edit') ? btn('เพิ่มสินค้า', { ic: 'plus', onclick: () => productSheet(ctx, null, look) }) : null),
+    h('div', { class: 'kpis' },
+      kpi({ label: 'รายการสินค้า', value: active.length, ic: 'boxes' }),
+      kpi({ label: 'ถึงจุดสั่งซื้อ', value: active.filter(p => p.status === 'ถึงจุดสั่งซื้อ').length, ic: 'triangle-alert', tone: active.some(p => p.status === 'ถึงจุดสั่งซื้อ') ? 'warn' : '' }),
+      kpi({ label: 'ติดลบ', value: active.filter(p => p.status === 'ติดลบ').length, ic: 'circle-alert', tone: active.some(p => p.status === 'ติดลบ') ? 'err' : '' }),
+      cost ? kpi({ label: 'มูลค่าสต็อก (ทุน)', value: baht(active.reduce((a, p) => a + (p.stock_value || 0), 0)), ic: 'warehouse' })
+        : kpi({ label: 'จองแล้ว (รอจ่าย)', value: active.filter(p => p.reserved > 0).length, sub: 'รายการ', ic: 'clipboard-list' })),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), input({ type: 'search', placeholder: 'ค้นหา ชื่อ รหัส ยี่ห้อ สเปก', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } })), catSel),
+    card(null, box));
+}
+
+async function detail(ctx, id) {
+  const [p, look] = await Promise.all([ctx.api('GET', '/api/admin/products/' + id), ctx.look()]);
+  ctx.title(p.name);
+  const cost = ctx.can('cost:view'), price = ctx.can('price:view');
+  const locs = look.locations.map(l => ({ ...l, n: (p.by_location || {})[l.id] || 0 }));
+  return h('div', null,
+    h('a', { class: 'back', href: '#/stock' }, icon('chevron-left'), 'สินค้า & สต็อก'),
+    pageHead(p.name, p.id + ' · ' + p.category_name, p.active ? badge(p.status) : badge('เลิกใช้'),
+      ctx.can('products:edit') ? btn('แก้ไข', { kind: 'outline', ic: 'pencil', onclick: () => productSheet(ctx, p, look) }) : null,
+      ctx.can('stock:receive') ? btn('รับเข้า', { kind: 'outline', ic: 'package-plus', onclick: () => { remember('ini-receive-product', p.id); ctx.go('#/receive'); } }) : null),
+    h('div', { class: 'kpis' },
+      kpi({ label: 'คงเหลือรวม', value: qty(p.balance), sub: p.unit, tone: p.balance < 0 ? 'err' : '' }),
+      kpi({ label: 'จองแล้ว (อนุมัติ รอจ่าย)', value: qty(p.reserved), sub: p.unit }),
+      kpi({ label: 'ใช้ได้', value: qty(p.available), sub: p.unit, tone: p.available <= p.reorder_point ? 'warn' : '' }),
+      kpi({ label: 'จุดสั่งซื้อ', value: qty(p.reorder_point), sub: p.unit })),
+    h('div', { class: 'grid side-r' },
+      card('ความเคลื่อนไหว', table([
+        { title: 'วันที่', get: m => h('span', { class: 'nowrap' }, dateTh(m.date)) },
+        { title: 'เอกสาร', get: m => /^RQ-/.test(m.doc_no) ? h('a', { href: '#/reqs/' + m.doc_no }, m.doc_no) : m.doc_no },
+        { title: 'ประเภท', get: m => h('div', null, badge(m.type), h('div', { class: 'muted', style: { fontSize: '12.5px' } }, SOURCE[m.source] || '')) },
+        { title: 'จำนวน', cls: 'r', get: m => h('b', { class: 'mono' }, (m.type === 'รับเข้า' ? '+' : '−') + qty(m.qty)) },
+        { title: 'จุดเก็บ', get: m => m.location_name },
+        { title: 'หน้างาน', get: m => m.site_label || '' },
+        { title: 'ผู้รับผิดชอบ', get: m => m.responsible },
+        ...(cost ? [{ title: 'ทุน/หน่วย', cls: 'r', get: m => m.unit_cost == null ? '' : money(m.unit_cost) }] : [])
+      ], p.movements, { emptyText: 'ยังไม่มีความเคลื่อนไหว — ลงยอดตั้งต้นที่ "รับของเข้า"' })),
+      h('div', { class: 'stack' },
+        card('แยกตามจุดเก็บ', h('div', { class: 'list' }, locs.map(l => h('div', { class: 'li' }, h('div', { class: 't' }, h('b', null, l.name), h('small', null, l.id)), h('b', { class: 'mono' }, qty(l.n) + ' ' + p.unit))))),
+        card('ข้อมูลสินค้า', h('dl', { class: 'kv' },
+          h('dt', null, 'หน่วย'), h('dd', null, p.unit), h('dt', null, 'ยี่ห้อ / รุ่น'), h('dd', null, [p.brand, p.model].filter(Boolean).join(' · ') || '—'),
+          h('dt', null, 'สเปก'), h('dd', null, p.spec || '—'), h('dt', null, 'ผู้จำหน่ายหลัก'), h('dd', null, p.supplier_name || '—'),
+          ...(price ? [h('dt', null, 'ราคาขายอ้างอิง'), h('dd', null, money(p.price_ref) + ' / ' + p.unit)] : []),
+          ...(cost ? [h('dt', null, 'ต้นทุนอ้างอิง'), h('dd', null, money(p.cost_ref) + ' / ' + p.unit), h('dt', null, 'ทุนซื้อล่าสุด'), h('dd', null, p.last_cost == null ? '—' : money(p.last_cost))] : []))))));
+}
+
+function productSheet(ctx, p, look) {
+  const v = p || {};
+  const f = {
+    category: select(look.categories.map(c => [c.code, c.code + ' · ' + c.name]), v.category || 'LAN'), name: input({ value: v.name || '', maxlength: 160 }),
+    unit: input({ value: v.unit || '', maxlength: 20, placeholder: 'เมตร / ตัว / ชิ้น', list: 'unitList' }), reorder_point: input({ type: 'number', min: '0', step: 'any', value: v.reorder_point ?? 0 }),
+    brand: input({ value: v.brand || '', maxlength: 60 }), model: input({ value: v.model || '', maxlength: 80 }), spec: textarea({ rows: 2, value: v.spec || '', maxlength: 300, placeholder: 'เช่น Cat6 UTP 23AWG หรือ ไฟเบอร์ 12 คอร์' }),
+    supplier_id: select([['', '— ไม่ระบุ —'], ...look.suppliers.map(s => [s.id, s.name])], v.supplier_id || ''),
+    cost_ref: input({ type: 'number', min: '0', step: '0.01', value: v.cost_ref ?? 0 }), price_ref: input({ type: 'number', min: '0', step: '0.01', value: v.price_ref ?? 0 }),
+    active: h('input', { type: 'checkbox', checked: v.active !== 0 })
+  };
+  const save = btn(p ? 'บันทึก' : 'เพิ่มสินค้า', { onclick: () => busy(save, async () => {
+    const body = { category: f.category.value, name: f.name.value, unit: f.unit.value, reorder_point: f.reorder_point.value, brand: f.brand.value, model: f.model.value, spec: f.spec.value,
+      supplier_id: f.supplier_id.value, active: f.active.checked };
+    if (ctx.can('cost:view')) body.cost_ref = f.cost_ref.value;
+    if (ctx.can('price:view')) body.price_ref = f.price_ref.value;
+    const r = await ctx.api(p ? 'PUT' : 'POST', '/api/admin/products' + (p ? '/' + p.id : ''), body);
+    ctx.dirty(); s.close(); toast(p ? 'บันทึกแล้ว' : 'เพิ่ม ' + r.id + ' แล้ว'); ctx.go('#/stock/' + r.id);
+  }) });
+  const s = sheet(p ? 'แก้ไข ' + p.id : 'เพิ่มสินค้า', h('div', { class: 'form' },
+    h('datalist', { id: 'unitList' }, ['เมตร', 'ตัว', 'ชิ้น', 'เครื่อง', 'ม้วน', 'กล่อง', 'ชุด', 'ลูก', 'จุด'].map(u => h('option', { value: u }))),
+    h('div', { class: 'cols' }, field('หมวด', f.category, { hint: p ? '' : 'รหัสสินค้าสร้างจากหมวด เช่น LAN-0004' }), field('หน่วยนับ', f.unit, { req: true, hint: 'สายที่เบิกเป็นเมตร ให้ลงรับเป็นเมตร' })),
+    field('ชื่ออุปกรณ์ / รุ่น', f.name, { req: true }),
+    h('div', { class: 'cols' }, field('ยี่ห้อ', f.brand), field('รุ่นผู้ผลิต', f.model)), field('สเปกทางเทคนิค', f.spec),
+    h('div', { class: 'cols' }, field('จุดสั่งซื้อ', f.reorder_point, { hint: 'เตือนเมื่อคงเหลือเท่านี้หรือน้อยกว่า' }), field('ผู้จำหน่ายหลัก', f.supplier_id)),
+    h('div', { class: 'cols' }, ctx.can('price:view') ? field('ราคาขายอ้างอิง / หน่วย', f.price_ref) : null, ctx.can('cost:view') ? field('ต้นทุนอ้างอิง / หน่วย', f.cost_ref, { hint: 'เห็นเฉพาะเจ้าของ ผู้จัดการ และคลัง' }) : null),
+    p ? h('label', { class: 'row' }, f.active, 'ยังใช้งาน (เอาออกเพื่อซ่อนจากการเบิกและใบเสนอราคา)') : null), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+
+async function receive(ctx) {
+  ctx.title('รับของเข้า');
+  const [look, recent] = await Promise.all([ctx.look(true), ctx.api('GET', '/api/admin/receipts')]);
+  const cost = ctx.can('cost:view');
+  let source = 'purchase', token = newToken();
+  const lines = [];
+  const linesBox = h('div', { class: 'lines' });
+  const location = select(look.locations.map(l => [l.id, l.name]), look.locations[0] && look.locations[0].id);
+  const supplier = select([['', '— ไม่ระบุ —'], ...look.suppliers.map(s => [s.id, s.name])], '');
+  const project = select([['', '— เลือกโครงการ —'], ...look.projects.map(p => [p.id, p.id + ' · ' + p.name])], '');
+  const date = input({ type: 'date', max: today(), value: today() });
+  const evidence = input({ type: 'url', placeholder: 'https://… ลิงก์ใบส่งของ / ใบกำกับ (ไม่บังคับ)' });
+  const note = input({ maxlength: 300, placeholder: 'เช่น เลขที่บิล INV-1234' });
+  const supF = field('ผู้จำหน่าย', supplier), projF = field('คืนจากโครงการ', project, { req: true });
+  const segBtns = Object.entries({ purchase: 'ซื้อเข้า', opening: 'ยอดตั้งต้น', return: 'คืนจากหน้างาน' }).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === source), onclick: () => { source = k; segBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); sync(); }, 'data-k': k }, l));
+  const hint = h('p', { class: 'note-box' });
+  const sync = () => {
+    supF.hidden = source !== 'purchase'; projF.hidden = source !== 'return';
+    hint.textContent = { purchase: 'ของที่ซื้อเข้าคลัง — ใส่ทุนจริงต่อหน่วยเพื่อดูมูลค่าสต็อก', opening: 'ลงยอดที่นับได้ตอนเริ่มใช้ระบบ — ทำได้ครั้งเดียวต่อสินค้าต่อจุดเก็บ', return: 'ของที่เหลือกลับมาจากหน้างาน — ผูกกับโครงการเพื่อย้อนดูได้' }[source];
+  };
+  const drawLines = () => {
+    linesBox.replaceChildren(...lines.map((l, i) => h('div', { class: 'line' },
+      h('div', { class: 'line-top' }, h('div', { class: 't' }, h('b', null, l.p.name), h('small', null, l.p.id + ' · ตอนนี้มี ' + qty(l.p.balance) + ' ' + l.p.unit + ' (ทุกจุดเก็บ)')),
+        btn('', { kind: 'ghost', ic: 'trash-2', title: 'ลบรายการ', onclick: () => { lines.splice(i, 1); drawLines(); } })),
+      h('div', { class: 'line-f' }, field('จำนวน', h('div', { class: 'unit-in' }, l.qty, h('span', null, l.p.unit))), cost ? field('ทุนต่อหน่วย', l.cost) : null))));
+    if (!lines.length) linesBox.append(h('div', { class: 'note-box' }, 'ค้นหาสินค้าแล้วใส่จำนวนที่รับเข้า'));
+  };
+  const add = p => {
+    if (lines.some(l => l.p.id === p.id)) { toast('มีสินค้านี้แล้ว', 'warn'); return; }
+    const q = input({ type: 'number', inputmode: 'decimal', min: '0', step: 'any', value: '' });
+    lines.push({ p, qty: q, cost: input({ type: 'number', inputmode: 'decimal', min: '0', step: '0.01', value: p.cost_ref != null ? String(p.cost_ref) : '' }) });
+    drawLines(); setTimeout(() => q.focus(), 20);
+  };
+  const pre = remember('ini-receive-product'); remember('ini-receive-product', '');
+  if (pre) { const p = look.products.find(x => x.id === pre); if (p) add(p); }
+  sync(); drawLines();
+  const submit = btn('บันทึกรับเข้า', { ic: 'check', type: 'submit' });
+  const form = h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault();
+    if (!lines.length) { toast('เพิ่มสินค้าอย่างน้อย 1 รายการ', 'warn'); return; }
+    if (source === 'return' && !project.value) { project.focus(); toast('เลือกโครงการที่คืนของ', 'warn'); return; }
+    await busy(submit, async () => {
+      const r = await ctx.api('POST', '/api/admin/receipts', { source, location_id: location.value, supplier_id: source === 'purchase' ? supplier.value : '', project_id: source === 'return' ? project.value : '',
+        date: date.value, evidence: evidence.value, note: note.value, token, lines: lines.map(l => ({ product_id: l.p.id, qty: Number(l.qty.value), unit_cost: cost ? l.cost.value : '' })) });
+      ctx.dirty(); toast('รับเข้าแล้ว ' + r.id); ctx.go('#/receive');
+    });
+  } },
+    card('ประเภทการรับ', h('div', { class: 'form' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'ประเภท' }, segBtns), hint,
+      h('div', { class: 'cols' }, field('เข้าที่จุดเก็บ', location), field('วันที่รับ', date)), h('div', { class: 'cols' }, supF, projF),
+      h('div', { class: 'cols' }, field('หมายเหตุ / เลขที่บิล', note), field('ลิงก์หลักฐาน', evidence)))),
+    card('รายการรับเข้า', h('div', { class: 'stack' }, productPicker(look.products, { onPick: add }), linesBox)),
+    h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, submit));
+  return h('div', null, pageHead('รับของเข้า', 'ทุกการรับเข้าเป็นเอกสาร RC- ย้อนตรวจได้ในประวัติสินค้า'), h('div', { class: 'grid side-r' }, form,
+    card('รับเข้าล่าสุด', recent.length ? h('div', { class: 'list' }, recent.slice(0, 12).map(r => h('button', { class: 'li', type: 'button', style: { width: '100%', textAlign: 'left', background: 'none', border: 0, borderTop: '1px solid var(--line-2)', cursor: 'pointer' }, onclick: () => docSheet(ctx, r) },
+      h('div', { class: 't' }, h('b', null, r.doc_no + ' · ' + SOURCE[r.source]), h('small', null, dateTh(r.date) + ' · ' + r.location_name + ' · ' + r.lines + ' รายการ' + (r.supplier_name ? ' · ' + r.supplier_name : ''))),
+      cost && r.cost_total ? h('span', { class: 'mono nowrap' }, baht(r.cost_total)) : icon('chevron-right')))) : empty('package', 'ยังไม่มีการรับเข้า'))));
+}
+async function docSheet(ctx, r) {
+  const rows = await ctx.api('GET', '/api/admin/movements?doc=' + encodeURIComponent(r.doc_no));
+  sheet(r.doc_no, h('div', { class: 'stack' }, h('p', { class: 'muted' }, SOURCE[r.source] + ' · ' + dateTh(r.date) + ' · ' + r.location_name + ' · โดย ' + r.responsible),
+    table([{ title: 'สินค้า', get: m => m.product_name }, { title: 'จำนวน', cls: 'r', get: m => qty(m.qty) + ' ' + m.unit },
+      ...(ctx.can('cost:view') ? [{ title: 'ทุน/หน่วย', cls: 'r', get: m => m.unit_cost == null ? '' : money(m.unit_cost) }] : [])], rows, { onRow: m => ctx.go('#/stock/' + m.product_id) })));
+}
+
+return { list, detail, productSheet, receive };
+})();
+/* ---- assets/admin/views/crm.js ---- */
+__m["assets/admin/views/crm.js"] = (() => {
+// คำขอสำรวจ (จากหน้าเว็บ) · โครงการ · ลูกค้า
+const { h, icon, btn, card, badge, quoteBadge, tabs, table, field, input, select, textarea, toast, sheet, busy, pageHead, empty, qty, money, dateTh, today, ago, SERVICE } = __m["assets/admin/ui.js"];
+const { createDialog: newQuote } = __m["assets/admin/views/quotes.js"];
+
+const remember = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { return null; } };
+
+async function leads(ctx) {
+  ctx.title('คำขอสำรวจ');
+  const [all, look] = await Promise.all([ctx.api('GET', '/api/admin/leads'), ctx.look()]);
+  let tab = all.some(l => l.status === 'ใหม่') ? 'ใหม่' : '';
+  const box = h('div', { class: 'stack' });
+  const edit = ctx.can('leads:edit');
+  const draw = () => {
+    const rows = all.filter(l => !tab || l.status === tab);
+    box.replaceChildren(tabs([...look.lists.lead.map(s => [s, s, all.filter(l => l.status === s).length]), ['', 'ทั้งหมด', all.length]], tab, k => { tab = k; draw(); }),
+      ...(rows.length ? rows.map(l => leadCard(ctx, l, look, edit)) : [card(null, empty('inbox', 'ไม่มีคำขอในสถานะนี้', 'คำขอใหม่มาจากฟอร์ม "ขอสำรวจหน้างาน" บนหน้าเว็บ'))]));
+  };
+  draw();
+  return h('div', null, pageHead('คำขอสำรวจหน้างาน', 'จากฟอร์มบนหน้าเว็บลูกค้า — โทรกลับ นัดสำรวจ แล้วสร้างเป็นโครงการ'), box);
+}
+function leadCard(ctx, l, look, edit) {
+  const status = select(look.lists.lead.filter(s => s !== 'เป็นโครงการ' || l.project_id), l.status, { disabled: !edit || !!l.project_id });
+  const who = select([['', '— ยังไม่มอบหมาย —'], ...look.employees.map(e => [e.id, e.name])], l.assigned_to || '', { disabled: !edit });
+  const note = textarea({ rows: 2, value: l.note, maxlength: 1000, placeholder: 'บันทึกการคุย เช่น นัดสำรวจวันเสาร์ 10 โมง', disabled: !edit });
+  const save = btn('บันทึก', { kind: 'outline', size: 'sm', onclick: () => busy(save, async () => {
+    await ctx.api('PUT', '/api/admin/leads/' + l.id, { status: status.value, assigned_to: who.value, note: note.value }); ctx.dirty(); toast('บันทึกคำขอแล้ว'); ctx.go('#/leads');
+  }) });
+  const convert = btn('สร้างโครงการ', { size: 'sm', ic: 'folder-kanban', onclick: () => busy(convert, async () => {
+    const r = await ctx.api('POST', `/api/admin/leads/${l.id}/convert`, {}); ctx.dirty(); toast('สร้างลูกค้า ' + r.customer_id + ' และโครงการ ' + r.project_id + ' แล้ว'); ctx.go('#/projects/' + r.project_id);
+  }) });
+  return card(null, h('div', { class: 'stack' },
+    h('div', { class: 'row' }, h('div', { class: 'grow' }, h('b', { style: { fontSize: '16px' } }, l.name), h('div', { class: 'muted', style: { fontSize: '13px' } }, l.id + ' · ' + ago(l.created_at))), badge(l.status)),
+    h('div', { class: 'row' }, l.services.map(s => badge(SERVICE[s] || s, 'info'))),
+    h('dl', { class: 'kv' }, h('dt', null, 'โทร'), h('dd', null, h('a', { href: 'tel:' + l.phone }, l.phone.replace(/^(\d{3})(\d{3})(\d+)$/, '$1-$2-$3'))),
+      l.line_id ? [h('dt', null, 'LINE'), h('dd', null, l.line_id)] : null, l.email ? [h('dt', null, 'อีเมล'), h('dd', null, l.email)] : null,
+      h('dt', null, 'พื้นที่'), h('dd', null, l.area + (l.address ? ' · ' + l.address : '')), l.preferred_date ? [h('dt', null, 'สะดวก'), h('dd', null, dateTh(l.preferred_date))] : null,
+      l.detail ? [h('dt', null, 'รายละเอียด'), h('dd', null, l.detail)] : null, l.project_id ? [h('dt', null, 'โครงการ'), h('dd', null, h('a', { href: '#/projects/' + l.project_id }, l.project_id))] : null),
+    edit ? h('div', { class: 'form' }, h('div', { class: 'cols' }, field('สถานะ', status), field('ผู้รับผิดชอบ', who)), field('บันทึก', note),
+      h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, save, !l.project_id && ctx.can('crm:edit') ? convert : null)) : null));
+}
+
+const STATUS_TABS = s => [...s.map(x => [x, x]), ['', 'ทั้งหมด']];
+async function projects(ctx) {
+  ctx.title('โครงการ');
+  const [all, look] = await Promise.all([ctx.api('GET', '/api/admin/projects'), ctx.look()]);
+  let tab = remember('ini-proj-tab') ?? '', q = '';
+  const box = h('div');
+  const draw = () => {
+    const rows = all.filter(p => (!tab || p.status === tab) && (!q || [p.id, p.name, p.customer_name, p.address].join(' ').toLowerCase().includes(q)));
+    box.replaceChildren(tabs(STATUS_TABS(look.lists.project).map(([k, l]) => [k, l, all.filter(p => !k || p.status === k).length]), tab, k => { tab = k; remember('ini-proj-tab', k); draw(); }),
+      table([
+        { title: 'รหัส', get: p => h('span', { class: 'nowrap' }, p.id) },
+        { title: 'โครงการ', get: p => h('div', null, p.name, h('div', { class: 'muted', style: { fontSize: '13px' } }, p.customer_name)) },
+        { title: 'ระบบ', get: p => p.system || '' }, { title: 'สถานะ', get: p => badge(p.status) },
+        { title: 'ผู้ดูแล', get: p => p.owner_name || '' }, { title: 'กำหนดส่ง', get: p => p.due_date ? h('span', { class: 'nowrap' }, dateTh(p.due_date)) : '' }
+      ], rows, { onRow: p => ctx.go('#/projects/' + p.id), emptyText: 'ไม่มีโครงการ' }));
+  };
+  draw();
+  return h('div', null, pageHead('โครงการ', 'หนึ่งโครงการ = หนึ่งหน้างาน (ลูกค้าหนึ่งรายมีหลายโครงการได้)', ctx.can('crm:edit') ? btn('เพิ่มโครงการ', { ic: 'plus', onclick: () => projectSheet(ctx, null, look) }) : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), input({ type: 'search', placeholder: 'ค้นหา รหัส ชื่อ ลูกค้า ที่อยู่', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } }))),
+    card(null, box));
+}
+
+async function project(ctx, id) {
+  const [p, look] = await Promise.all([ctx.api('GET', '/api/admin/projects/' + id), ctx.look()]);
+  ctx.title(p.name);
+  // materials used on site: issued − returned, per product
+  const used = {};
+  for (const m of p.movements) { const u = used[m.product_id] || (used[m.product_id] = { name: m.product_name, unit: m.unit, n: 0 }); u.n += m.type === 'เบิกออก' ? m.qty : -m.qty; }
+  const c = p.customer || {};
+  return h('div', null,
+    h('a', { class: 'back', href: '#/projects' }, icon('chevron-left'), 'โครงการ'),
+    pageHead(p.name, p.id + ' · ' + p.customer_name, badge(p.status),
+      ctx.can('crm:edit') ? btn('แก้ไข', { kind: 'outline', ic: 'pencil', onclick: () => projectSheet(ctx, p, look) }) : null,
+      ctx.can('quotes:edit') ? btn('ใบเสนอราคา', { kind: 'outline', ic: 'plus', onclick: () => newQuote(ctx, { customer_id: p.customer_id, project_id: p.id }) }) : null,
+      ctx.can('req:create') && p.status !== 'ยกเลิก' ? btn('ขอเบิกของ', { ic: 'plus', onclick: () => { remember('ini-req-project', p.id); ctx.go('#/reqs/new'); } }) : null),
+    h('div', { class: 'grid side-r' },
+      h('div', { class: 'stack' },
+        card('ใบเสนอราคา', table([{ title: 'เลขที่', get: q => q.id }, { title: 'สถานะ', get: q => quoteBadge(q.status) }, { title: 'ยอดสุทธิ', cls: 'r', get: q => money(q.net) }, { title: 'วันที่', get: q => dateTh(q.date) }],
+          p.quotes, { onRow: q => ctx.go('#/quotes/' + q.id), emptyText: 'ยังไม่มีใบเสนอราคา' })),
+        card('ใบเบิก', table([{ title: 'เลขที่', get: r => r.id }, { title: 'สถานะ', get: r => badge(r.status) }, { title: 'ผู้ขอ', get: r => r.requester_name || r.requester_username }, { title: 'เมื่อ', get: r => ago(r.created_at) }],
+          p.requisitions, { onRow: r => ctx.go('#/reqs/' + r.id), emptyText: 'ยังไม่มีใบเบิก' })),
+        card('วัสดุที่ใช้ในหน้างาน', Object.keys(used).length ? table([{ title: 'สินค้า', get: ([pid, u]) => u.name }, { title: 'ใช้ไป (จ่าย − คืน)', cls: 'r', get: ([pid, u]) => h('b', null, qty(u.n) + ' ' + u.unit) }],
+          Object.entries(used), { onRow: ([pid]) => ctx.go('#/stock/' + pid) }) : empty('package', 'ยังไม่มีของที่จ่ายเข้าหน้างานนี้'))),
+      card('รายละเอียด', h('dl', { class: 'kv' },
+        h('dt', null, 'ลูกค้า'), h('dd', null, c.name || p.customer_name), c.phone ? [h('dt', null, 'โทรลูกค้า'), h('dd', null, h('a', { href: 'tel:' + c.phone }, c.phone))] : null,
+        h('dt', null, 'ระบบหลัก'), h('dd', null, p.system_name || '—'), h('dt', null, 'ที่อยู่ติดตั้ง'), h('dd', null, p.address || '—'),
+        p.map_link ? [h('dt', null, 'แผนที่'), h('dd', null, h('a', { href: p.map_link, target: '_blank', rel: 'noopener noreferrer' }, 'เปิดแผนที่'))] : null,
+        h('dt', null, 'ผู้ประสานงาน'), h('dd', null, [p.coordinator, p.site_phone].filter(Boolean).join(' · ') || '—'),
+        h('dt', null, 'ผู้ดูแล'), h('dd', null, p.owner_name || '—'), h('dt', null, 'เริ่ม – ส่ง'), h('dd', null, (p.start_date ? dateTh(p.start_date) : '—') + ' – ' + (p.due_date ? dateTh(p.due_date) : '—')),
+        p.lead_id ? [h('dt', null, 'มาจาก'), h('dd', null, 'คำขอ ' + p.lead_id)] : null))));
+}
+
+function projectSheet(ctx, p, look) {
+  const v = p || {};
+  const f = {
+    customer_id: select([['', '— เลือกลูกค้า —'], ...look.customers.map(c => [c.id, c.id + ' · ' + c.name])], v.customer_id || ''), name: input({ value: v.name || '', maxlength: 160 }),
+    system: select([['', '— ไม่ระบุ —'], ...look.categories.map(c => [c.code, c.code + ' · ' + c.name])], v.system || ''), status: select(look.lists.project, v.status || 'สำรวจ'),
+    address: textarea({ rows: 2, value: v.address || '', maxlength: 400 }), map_link: input({ type: 'url', value: v.map_link || '', placeholder: 'https://maps.google.com/…' }),
+    coordinator: input({ value: v.coordinator || '', maxlength: 80 }), site_phone: input({ type: 'tel', value: v.site_phone || '', maxlength: 20 }),
+    owner_id: select([['', '— ไม่ระบุ —'], ...look.employees.map(e => [e.id, e.name])], v.owner_id || ''), start_date: input({ type: 'date', value: v.start_date || '' }), due_date: input({ type: 'date', value: v.due_date || '' })
+  };
+  const save = btn(p ? 'บันทึก' : 'เพิ่มโครงการ', { onclick: () => busy(save, async () => {
+    const body = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]));
+    const r = await ctx.api(p ? 'PUT' : 'POST', '/api/admin/projects' + (p ? '/' + p.id : ''), body);
+    ctx.dirty(); s.close(); toast(p ? 'บันทึกแล้ว' : 'เพิ่ม ' + r.id + ' แล้ว'); ctx.go('#/projects/' + r.id);
+  }) });
+  const s = sheet(p ? 'แก้ไข ' + p.id : 'เพิ่มโครงการ', h('div', { class: 'form' }, field('ลูกค้า', f.customer_id, { req: true, hint: look.customers.length ? '' : 'ยังไม่มีลูกค้า — เพิ่มที่หน้า "ลูกค้า" ก่อน' }), field('ชื่อโครงการ', f.name, { req: true }),
+    h('div', { class: 'cols' }, field('ระบบหลัก', f.system), field('สถานะ', f.status)), field('ที่อยู่ติดตั้ง', f.address), field('ลิงก์แผนที่', f.map_link),
+    h('div', { class: 'cols' }, field('ผู้ประสานงานหน้างาน', f.coordinator), field('โทรศัพท์หน้างาน', f.site_phone)), field('ผู้ดูแลโครงการ', f.owner_id),
+    h('div', { class: 'cols' }, field('วันเริ่ม', f.start_date), field('กำหนดส่ง', f.due_date))), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+
+async function customers(ctx) {
+  ctx.title('ลูกค้า');
+  const all = await ctx.api('GET', '/api/admin/customers');
+  let q = '';
+  const box = h('div');
+  const draw = () => box.replaceChildren(table([
+    { title: 'รหัส', get: c => c.id }, { title: 'ชื่อ', get: c => h('div', null, c.name, c.tax_id ? h('div', { class: 'muted', style: { fontSize: '13px' } }, 'เลขภาษี ' + c.tax_id + (c.branch ? ' · ' + c.branch : '')) : null) },
+    { title: 'ผู้ติดต่อ', get: c => [c.contact, c.phone].filter(Boolean).join(' · ') }, { title: 'โครงการ', cls: 'r', get: c => c.projects }
+  ], all.filter(c => !q || [c.id, c.name, c.phone, c.contact, c.tax_id].join(' ').toLowerCase().includes(q)), { onRow: c => ctx.can('crm:edit') && customerSheet(ctx, c), emptyText: 'ยังไม่มีลูกค้า' }));
+  draw();
+  return h('div', null, pageHead('ลูกค้า', 'ใช้รหัสเดิมเมื่อลูกค้ามีโครงการใหม่', ctx.can('crm:edit') ? btn('เพิ่มลูกค้า', { ic: 'plus', onclick: () => customerSheet(ctx, null) }) : null),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), input({ type: 'search', placeholder: 'ค้นหา ชื่อ เบอร์ เลขภาษี', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } }))),
+    card(null, box));
+}
+function customerSheet(ctx, c) {
+  const v = c || {};
+  const f = { name: input({ value: v.name || '', maxlength: 160 }), tax_id: input({ value: v.tax_id || '', maxlength: 17, inputmode: 'numeric', placeholder: '13 หลัก' }), branch: input({ value: v.branch || '', maxlength: 40, placeholder: 'สำนักงานใหญ่ / สาขาที่ …' }),
+    contact: input({ value: v.contact || '', maxlength: 80 }), phone: input({ type: 'tel', value: v.phone || '', maxlength: 20 }), email: input({ type: 'email', value: v.email || '', maxlength: 120 }),
+    address: textarea({ rows: 3, value: v.address || '', maxlength: 400 }), note: textarea({ rows: 2, value: v.note || '', maxlength: 500 }) };
+  const save = btn(c ? 'บันทึก' : 'เพิ่มลูกค้า', { onclick: () => busy(save, async () => {
+    const r = await ctx.api(c ? 'PUT' : 'POST', '/api/admin/customers' + (c ? '/' + c.id : ''), Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value])));
+    ctx.dirty(); s.close(); toast(c ? 'บันทึกแล้ว' : 'เพิ่ม ' + r.id + ' แล้ว'); ctx.go('#/customers');
+  }) });
+  const s = sheet(c ? 'แก้ไข ' + c.id : 'เพิ่มลูกค้า', h('div', { class: 'form' }, field('ชื่อบุคคล / นิติบุคคล', f.name, { req: true }), h('div', { class: 'cols' }, field('เลขผู้เสียภาษี', f.tax_id), field('สาขา', f.branch)),
+    h('div', { class: 'cols' }, field('ผู้ติดต่อ', f.contact), field('โทรศัพท์', f.phone)), field('อีเมล', f.email), field('ที่อยู่ออกเอกสาร', f.address, { hint: 'ใช้บนใบเสนอราคา' }), field('หมายเหตุ', f.note)),
+    { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+
+return { leads, projects, project, projectSheet, customers };
+})();
+/* ---- assets/admin/views/settings.js ---- */
+__m["assets/admin/views/settings.js"] = (() => {
+// ผลงานหน้าเว็บ · ทีมงาน & บัญชี · ข้อมูลบริษัท (จุดเก็บ ผู้จำหน่าย) · บันทึกการใช้งาน · ส่งออกไปชีต
+const { h, icon, btn, card, badge, table, field, input, select, textarea, toast, sheet, confirmBox, busy, pageHead, empty, dt, ago, SERVICE, ROLE } = __m["assets/admin/ui.js"];
+
+/* ---------- photos of real work for the public site ---------- */
+async function portfolio(ctx) {
+  ctx.title('ผลงานหน้าเว็บ');
+  const items = await ctx.api('GET', '/api/admin/portfolio');
+  return h('div', null, pageHead('ผลงานหน้าเว็บ', 'ภาพงานจริงในหัวข้อ "ผลงานจริง" บนหน้าลูกค้า — รูปถูกย่อและลบข้อมูลตำแหน่ง (GPS) ก่อนอัปโหลด', btn('เพิ่มรูปผลงาน', { ic: 'plus', onclick: () => photoSheet(ctx) })),
+    items.length ? h('div', { class: 'photo-grid' }, items.map(p => h('div', { class: 'photo' }, h('img', { src: p.image, alt: p.title, loading: 'lazy' }),
+      h('div', { class: 'pb' }, h('b', null, p.title), h('div', { class: 'row' }, badge(SERVICE[p.service], 'info'), p.published ? badge('แสดงบนเว็บ', 'ok') : badge('ซ่อนอยู่', 'muted')),
+        p.place ? h('small', { class: 'muted' }, p.place) : null,
+        h('div', { class: 'row' }, btn(p.published ? 'ซ่อน' : 'แสดง', { kind: 'outline', size: 'sm', onclick: e => busy(e.currentTarget, async () => { await ctx.api('PUT', '/api/admin/portfolio/' + p.id, { published: !p.published }); ctx.go('#/portfolio'); }) }),
+          btn('แก้ไข', { kind: 'ghost', size: 'sm', onclick: () => photoSheet(ctx, p) }),
+          btn('', { kind: 'ghost', size: 'sm', ic: 'trash-2', title: 'ลบ', onclick: async () => { if (await confirmBox('ลบ "' + p.title + '"?', 'รูปจะหายจากหน้าเว็บทันที', { ok: 'ลบ', kind: 'danger' })) await busy(null, async () => { await ctx.api('DELETE', '/api/admin/portfolio/' + p.id); toast('ลบแล้ว'); ctx.go('#/portfolio'); }); } }))))))
+      : card(null, empty('image', 'ยังไม่มีรูปผลงาน', 'เพิ่มภาพงานจริง 3–6 ภาพต่อบริการ หน้าเว็บจะดูน่าเชื่อถือขึ้นมาก', btn('เพิ่มรูปผลงาน', { ic: 'plus', onclick: () => photoSheet(ctx) }))));
+}
+/** Re-encode on the device: max 1600 px, JPEG — strips camera EXIF (including GPS) and keeps uploads small. */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return rej(new Error('รองรับเฉพาะรูป JPEG, PNG หรือ WebP'));
+    if (file.size > 25 * 1024 * 1024) return rej(new Error('ไฟล์ใหญ่เกินไป'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('เปิดรูปนี้ไม่ได้')); };
+    img.src = url;
+  });
+}
+function photoSheet(ctx, p) {
+  const v = p || {};
+  const service = select(Object.entries(SERVICE), v.service || 'cctv'), title = input({ value: v.title || '', maxlength: 120, placeholder: 'เช่น กล้อง 8 จุด รีสอร์ทริมทะเล' });
+  const place = input({ value: v.place || '', maxlength: 120, placeholder: 'เช่น อ.เกาะสมุย' }), caption = textarea({ rows: 2, value: v.caption || '', maxlength: 300 });
+  const file = input({ type: 'file', accept: 'image/jpeg,image/png,image/webp' }), prev = h('img', { alt: '', hidden: !p, src: v.image || null, style: { width: '100%', borderRadius: '10px', aspectRatio: '4 / 3', objectFit: 'cover' } });
+  let data = null;
+  file.addEventListener('change', async () => { if (!file.files[0]) return; try { data = await shrink(file.files[0]); prev.src = data; prev.hidden = false; } catch (e) { toast(e.message, 'err'); file.value = ''; } });
+  const save = btn(p ? 'บันทึก' : 'อัปโหลด', { onclick: () => busy(save, async () => {
+    if (p) await ctx.api('PUT', '/api/admin/portfolio/' + p.id, { service: service.value, title: title.value, place: place.value, caption: caption.value });
+    else { if (!data) throw new Error('เลือกรูปก่อน'); await ctx.api('POST', '/api/admin/portfolio', { service: service.value, title: title.value, place: place.value, caption: caption.value, image: data }); }
+    s.close(); toast('บันทึกแล้ว'); ctx.go('#/portfolio');
+  }) });
+  const s = sheet(p ? 'แก้ไขผลงาน' : 'เพิ่มรูปผลงาน', h('div', { class: 'form' }, p ? null : field('รูปภาพ', file, { req: true, hint: 'ภาพงานจริงของบริษัท ไม่ใส่หน้าคนหรือข้อมูลลูกค้าที่ไม่ได้ขออนุญาต' }), prev,
+    h('div', { class: 'cols' }, field('บริการ', service), field('สถานที่', place)), field('ชื่อผลงาน', title, { req: true }), field('คำอธิบายสั้น', caption)),
+    { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+
+/* ---------- team and accounts ---------- */
+const ROLE_HELP = [['owner', 'ทุกอย่าง รวมถึงจัดการบัญชีผู้ใช้'], ['admin', 'อนุมัติใบเบิก ดูต้นทุน ใบเสนอราคา ตั้งค่า (ยกเว้นบัญชีผู้ใช้)'],
+  ['sales', 'คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา — ไม่เห็นต้นทุน'], ['stock', 'รับของเข้า จ่ายของตามใบเบิก แก้รายการสินค้า — เห็นต้นทุน ไม่เห็นราคาขาย'], ['tech', 'ขอเบิกของ ดูสต็อก — ไม่เห็นราคาและต้นทุน']];
+async function team(ctx) {
+  ctx.title('ทีมงาน & บัญชี');
+  const manage = ctx.can('users:manage');
+  const [emps, users] = await Promise.all([ctx.api('GET', '/api/admin/employees'), manage ? ctx.api('GET', '/api/admin/users') : Promise.resolve([])]);
+  return h('div', null, pageHead('ทีมงาน & บัญชีผู้ใช้', 'หนึ่งคนหนึ่งบัญชี — ห้ามใช้บัญชีร่วมกัน', ctx.can('settings:edit') ? btn('เพิ่มพนักงาน', { kind: 'outline', ic: 'plus', onclick: () => empSheet(ctx) }) : null, manage ? btn('เพิ่มบัญชีผู้ใช้', { ic: 'key-round', onclick: () => userSheet(ctx, null, emps) }) : null),
+    h('div', { class: 'stack' },
+      manage ? card('บัญชีผู้ใช้', table([
+        { title: 'ชื่อผู้ใช้', get: u => u.username }, { title: 'บทบาท', get: u => ROLE[u.role] }, { title: 'พนักงาน', get: u => u.employee_name || '' },
+        { title: 'สถานะ', get: u => !u.active ? badge('ปิดใช้', 'muted') : u.locked_until > Date.now() ? badge('ล็อกชั่วคราว', 'err') : u.must_change ? badge('รอตั้งรหัส', 'warn') : badge('ใช้งาน', 'ok') },
+        { title: 'เข้าใช้ล่าสุด', get: u => u.last_login ? ago(u.last_login) : 'ยังไม่เคย' }], users, { onRow: u => userSheet(ctx, u, emps) })) : null,
+      card('พนักงาน (แท็บ ทีมงาน ในชีต)', table([
+        { title: 'รหัส', get: e => e.id }, { title: 'ชื่อ', get: e => e.name }, { title: 'หน้าที่', get: e => e.duty }, { title: 'โทร', get: e => e.phone },
+        { title: 'สถานะ', get: e => badge(e.status) }], emps, { onRow: ctx.can('settings:edit') ? e => empSheet(ctx, e) : null })),
+      card('สิทธิ์ของแต่ละบทบาท', h('dl', { class: 'kv' }, ROLE_HELP.map(([r, t]) => [h('dt', null, ROLE[r]), h('dd', null, t)])))));
+}
+function empSheet(ctx, e) {
+  const v = e || {};
+  const f = { name: input({ value: v.name || '', maxlength: 80 }), duty: input({ value: v.duty || '', maxlength: 60, placeholder: 'เช่น ช่างติดตั้ง' }), phone: input({ type: 'tel', value: v.phone || '', maxlength: 20 }),
+    email: input({ type: 'email', value: v.email || '', maxlength: 120 }), status: select(['ใช้งาน', 'พ้นสภาพ'], v.status || 'ใช้งาน') };
+  const save = btn('บันทึก', { onclick: () => busy(save, async () => {
+    await ctx.api(e ? 'PUT' : 'POST', '/api/admin/employees' + (e ? '/' + e.id : ''), Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))); ctx.dirty(); s.close(); toast('บันทึกแล้ว'); ctx.go('#/team');
+  }) });
+  const s = sheet(e ? 'แก้ไข ' + e.id : 'เพิ่มพนักงาน', h('div', { class: 'form' }, field('ชื่อแสดงผล', f.name, { req: true }), field('หน้าที่', f.duty), h('div', { class: 'cols' }, field('โทรศัพท์งาน', f.phone), field('อีเมลงาน', f.email)),
+    field('สถานะ', f.status, { hint: 'พ้นสภาพ = ปิดบัญชีผู้ใช้ของคนนี้ทันที' })), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+function showSecret(username, password) {
+  const box = h('div', { class: 'secret' }, password);
+  const s = sheet('รหัสใช้ครั้งเดียว', h('div', { class: 'stack' }, h('p', null, 'ส่งให้ ', h('b', null, username), ' ทางช่องทางส่วนตัว (ไม่โพสต์ในกลุ่ม) — แสดงครั้งเดียว ปิดแล้วดูอีกไม่ได้'), box,
+    h('p', { class: 'muted' }, 'เข้าครั้งแรกที่ /admin ระบบจะให้ตั้งรหัสของตัวเองทันที')),
+    { actions: [btn('คัดลอก', { kind: 'outline', ic: 'copy', onclick: () => navigator.clipboard.writeText(password).then(() => toast('คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้ ให้กดค้างที่รหัส', 'warn')) }), btn('ปิด', { onclick: () => s.close() })] });
+}
+function userSheet(ctx, u, emps) {
+  const free = emps.filter(e => e.status === 'ใช้งาน' && (!e.username || (u && e.username === u.username)));
+  const username = input({ value: u ? u.username : '', maxlength: 40, disabled: !!u, autocapitalize: 'none', placeholder: 'เช่น somchai' });
+  const role = select(Object.entries(ROLE).filter(([r]) => r !== 'owner' || ctx.state.me.role === 'owner'), u ? u.role : 'tech');
+  const emp = select([['', '— ไม่ผูกพนักงาน —'], ...free.map(e => [e.id, e.id + ' · ' + e.name])], u ? u.employee_id || '' : '');
+  const active = h('input', { type: 'checkbox', checked: u ? !!u.active : true });
+  const save = btn(u ? 'บันทึก' : 'สร้างบัญชี', { onclick: () => busy(save, async () => {
+    if (u) { await ctx.api('PUT', '/api/admin/users/' + u.id, { role: role.value, employee_id: emp.value, active: active.checked }); s.close(); toast('บันทึกแล้ว'); ctx.go('#/team'); }
+    else { const r = await ctx.api('POST', '/api/admin/users', { username: username.value, role: role.value, employee_id: emp.value }); s.close(); ctx.go('#/team'); showSecret(r.username, r.password); }
+  }) });
+  const reset = u ? btn('รีเซ็ตรหัส', { kind: 'outline', ic: 'key-round', onclick: async () => {
+    if (!(await confirmBox('รีเซ็ตรหัสของ ' + u.username + '?', 'ทุกเครื่องที่เข้าอยู่จะถูกออกจากระบบ และจะได้รหัสใช้ครั้งเดียวใหม่', { ok: 'รีเซ็ต', kind: 'danger' }))) return;
+    await busy(null, async () => { const r = await ctx.api('POST', `/api/admin/users/${u.id}/reset`, {}); ctx.go('#/team'); showSecret(r.username, r.password); });
+  } }) : null;
+  const s = sheet(u ? 'บัญชี ' + u.username : 'เพิ่มบัญชีผู้ใช้', h('div', { class: 'form' }, field('ชื่อผู้ใช้', username, { req: !u, hint: 'a-z 0-9 . _ - ใช้เข้าสู่ระบบ' }), field('บทบาท', role), field('ผูกกับพนักงาน', emp, { hint: 'ชื่อพนักงานจะขึ้นในใบเบิกและใบเสนอราคา' }),
+    u ? h('label', { class: 'row' }, active, 'เปิดใช้บัญชีนี้') : h('p', { class: 'note-box' }, 'ระบบจะสร้างรหัสใช้ครั้งเดียวให้ แล้วบังคับเปลี่ยนเมื่อเข้าครั้งแรก')),
+    { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), reset, save].filter(Boolean) });
+}
+
+/* ---------- company, locations, suppliers ---------- */
+async function settings(ctx) {
+  ctx.title('ข้อมูลบริษัท');
+  const [s, locs, sups, emps] = await Promise.all([ctx.api('GET', '/api/admin/settings'), ctx.api('GET', '/api/admin/locations'), ctx.can('products:edit') ? ctx.api('GET', '/api/admin/suppliers') : [], ctx.api('GET', '/api/admin/employees')]);
+  const keys = [['company_name', 'ชื่อบนเว็บและเอกสาร', 'input'], ['company_legal', 'ชื่อนิติบุคคล (บนใบเสนอราคา)', 'input'], ['company_tax_id', 'เลขประจำตัวผู้เสียภาษี', 'input'],
+    ['company_address', 'ที่อยู่บริษัท', 'textarea'], ['company_phone', 'โทรศัพท์', 'input'], ['company_line', 'LINE', 'input'], ['company_email', 'อีเมล', 'input'], ['service_area', 'พื้นที่ให้บริการ (แสดงบนเว็บ)', 'input'],
+    ['vat_rate', 'อัตรา VAT ตั้งต้น', 'vat'], ['quote_valid_days', 'ยืนราคา (วัน)', 'number'], ['payment_terms', 'เงื่อนไขชำระตั้งต้น', 'textarea'], ['quote_footer', 'ข้อความท้ายใบเสนอราคา', 'textarea']];
+  const f = {};
+  for (const [k, , t] of keys) f[k] = t === 'textarea' ? textarea({ rows: 2, value: s[k] || '', maxlength: 600 }) : t === 'vat' ? select([['0.07', '7%'], ['0', 'ไม่มี VAT']], s[k]) : input({ value: s[k] || '', type: t === 'number' ? 'number' : 'text', maxlength: 160 });
+  const save = btn('บันทึกข้อมูลบริษัท', { onclick: () => busy(save, async () => { await ctx.api('PUT', '/api/admin/settings', Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))); ctx.dirty(); toast('บันทึกแล้ว — หน้าเว็บและใบเสนอราคาใช้ข้อมูลใหม่ทันที'); }) });
+  return h('div', null, pageHead('ข้อมูลบริษัท', 'ใช้บนหน้าเว็บลูกค้าและหัวใบเสนอราคา'),
+    h('div', { class: 'grid side-r' },
+      card('บริษัท', h('div', { class: 'form' }, h('div', { class: 'cols' }, keys.map(([k, l, t]) => field(l, f[k], { wide: t === 'textarea' }))), h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, save))),
+      h('div', { class: 'stack' },
+        card('จุดเก็บ (คลัง / รถช่าง)', h('div', { class: 'list' }, locs.map(l => h('button', { class: 'li', type: 'button', style: { width: '100%', background: 'none', border: 0, borderTop: '1px solid var(--line-2)', textAlign: 'left', cursor: 'pointer' }, onclick: () => locSheet(ctx, l, emps) },
+          h('div', { class: 't' }, h('b', null, l.id + ' · ' + l.name), h('small', null, [l.keeper_name && 'ผู้ดูแล ' + l.keeper_name, l.active ? '' : 'ปิดใช้'].filter(Boolean).join(' · ') || l.address)), icon('pencil')))),
+          { action: btn('เพิ่ม', { kind: 'ghost', size: 'sm', ic: 'plus', onclick: () => locSheet(ctx, null, emps) }) }),
+        ctx.can('products:edit') ? card('ผู้จำหน่าย', sups.length ? h('div', { class: 'list' }, sups.map(v => h('button', { class: 'li', type: 'button', style: { width: '100%', background: 'none', border: 0, borderTop: '1px solid var(--line-2)', textAlign: 'left', cursor: 'pointer' }, onclick: () => supSheet(ctx, v) },
+          h('div', { class: 't' }, h('b', null, v.id + ' · ' + v.name), h('small', null, [v.contact, v.phone, v.payment_terms].filter(Boolean).join(' · '))), icon('pencil')))) : empty('truck', 'ยังไม่มีผู้จำหน่าย'),
+          { action: btn('เพิ่ม', { kind: 'ghost', size: 'sm', ic: 'plus', onclick: () => supSheet(ctx, null) }) }) : null)));
+}
+function locSheet(ctx, l, emps) {
+  const v = l || {};
+  const f = { name: input({ value: v.name || '', maxlength: 80, placeholder: 'เช่น รถช่าง 2' }), address: input({ value: v.address || '', maxlength: 300 }),
+    keeper_id: select([['', '— ไม่ระบุ —'], ...emps.filter(e => e.status === 'ใช้งาน').map(e => [e.id, e.name])], v.keeper_id || ''), note: input({ value: v.note || '', maxlength: 300 }) };
+  const active = h('input', { type: 'checkbox', checked: v.active !== 0 });
+  const save = btn('บันทึก', { onclick: () => busy(save, async () => { await ctx.api(l ? 'PUT' : 'POST', '/api/admin/locations' + (l ? '/' + l.id : ''), { ...Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value])), active: active.checked }); ctx.dirty(); s.close(); toast('บันทึกแล้ว'); ctx.go('#/settings'); }) });
+  const s = sheet(l ? 'แก้ไข ' + l.id : 'เพิ่มจุดเก็บ', h('div', { class: 'form' }, field('ชื่อคลัง / รถช่าง', f.name, { req: true }), field('ที่ตั้ง', f.address), field('ผู้ดูแล', f.keeper_id), field('หมายเหตุ', f.note),
+    l ? h('label', { class: 'row' }, active, 'ใช้งานอยู่') : null), { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+function supSheet(ctx, v0) {
+  const v = v0 || {};
+  const keys = [['name', 'ชื่อผู้จำหน่าย'], ['contact', 'ผู้ติดต่อ'], ['phone', 'โทรศัพท์'], ['email', 'อีเมล'], ['tax_id', 'เลขผู้เสียภาษี'], ['payment_terms', 'เงื่อนไขชำระ'], ['claim_channel', 'ช่องทางเคลม'], ['address', 'ที่อยู่']];
+  const f = Object.fromEntries(keys.map(([k]) => [k, k === 'address' ? textarea({ rows: 2, value: v[k] || '', maxlength: 400 }) : input({ value: v[k] || '', maxlength: 160 })]));
+  const save = btn('บันทึก', { onclick: () => busy(save, async () => { await ctx.api(v0 ? 'PUT' : 'POST', '/api/admin/suppliers' + (v0 ? '/' + v0.id : ''), Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]))); ctx.dirty(); s.close(); toast('บันทึกแล้ว'); ctx.go('#/settings'); }) });
+  const s = sheet(v0 ? 'แก้ไข ' + v0.id : 'เพิ่มผู้จำหน่าย', h('div', { class: 'form' }, h('div', { class: 'cols' }, keys.map(([k, l]) => field(l, f[k], { req: k === 'name', wide: k === 'address' })))),
+    { actions: [btn('ยกเลิก', { kind: 'outline', onclick: () => s.close() }), save] });
+}
+
+/* ---------- audit log ---------- */
+async function audit(ctx) {
+  ctx.title('บันทึกการใช้งาน');
+  const rows = await ctx.api('GET', '/api/admin/audit?limit=400');
+  let q = '';
+  const box = h('div');
+  const draw = () => box.replaceChildren(table([
+    { title: 'เวลา', get: a => h('span', { class: 'nowrap' }, dt(a.at)) }, { title: 'ผู้ใช้', get: a => a.username }, { title: 'การกระทำ', get: a => a.action },
+    { title: 'รายการ', get: a => a.entity_id || '' }, { title: 'รายละเอียด', get: a => h('span', { class: 'muted' }, a.detail) }, { title: 'IP', get: a => h('span', { class: 'muted' }, a.ip) }
+  ], rows.filter(a => !q || [a.username, a.action, a.entity_id, a.detail].join(' ').toLowerCase().includes(q)), { emptyText: 'ไม่พบรายการ' }));
+  draw();
+  return h('div', null, pageHead('บันทึกการใช้งาน', 'ทุกการเปลี่ยนแปลงถูกบันทึก: ใคร ทำอะไร เมื่อไร จากที่ไหน (400 รายการล่าสุด)'),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search-in search' }, icon('search'), input({ type: 'search', placeholder: 'ค้นหา ผู้ใช้ การกระทำ เลขที่', oninput: e => { q = e.target.value.trim().toLowerCase(); draw(); } }))),
+    card(null, box));
+}
+
+/* ---------- the company sheet (the system writes into it directly) ---------- */
+async function exportView(ctx) {
+  ctx.title('ชีตบริษัท');
+  const d = await ctx.api('GET', '/api/admin/export');
+  return h('div', null, pageHead('ชีตบริษัท', 'ทุกครั้งที่กดบันทึก ระบบเขียนลงชีต "IN IDEA NETWORK | สต็อก เบิกจ่าย และใบเสนอราคา" ทันที — ไม่ต้องส่งออก',
+    btn('เปิดชีต', { ic: 'external-link', href: d.sheet_url })),
+    h('div', { class: 'grid side-r' },
+      card('แท็บในชีต', table([{ title: 'แท็บ', get: t => t.tab }, { title: 'แถวข้อมูล', cls: 'r', get: t => t.rows }, { title: 'คอลัมน์', cls: 'r', get: t => t.columns }], d.tabs)),
+      card('ข้อควรรู้', h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
+        h('li', null, 'ชีตเปิดได้เฉพาะบัญชี Google ที่เจ้าของแชร์ให้ ทีมงานใช้หลังบ้านนี้แทน'),
+        h('li', null, 'คอลัมน์สูตร (รับเข้า เบิกออก คงเหลือ สถานะ ยอดรวม) ชีตคำนวณเองตามเดิม'),
+        h('li', null, 'คอลัมน์ที่มีคำว่า "(ระบบ)" และแท็บที่ขึ้นต้นด้วย _ (ซ่อนอยู่) ระบบใช้งาน — อย่าแก้หรือลบ'),
+        h('li', { class: 'muted' }, 'ชีตมีต้นทุนและข้อมูลลูกค้า — อย่าแชร์ให้ลูกค้าหรือคนนอกทีม')))));
+}
+
+return { portfolio, team, settings, audit, exportView };
+})();
+/* ---- assets/admin/app.js ---- */
+__m["assets/admin/app.js"] = (() => {
+// Back office shell: sign-in, password change, role-based navigation (sidebar on desktop, bottom bar on phones), hash router.
+const { h, $, icon, btn, field, input, toast, sheet, busy, confirmBox, ROLE } = __m["assets/admin/ui.js"];
+const dashboard = __m["assets/admin/views/dashboard.js"];
+const reqs = __m["assets/admin/views/reqs.js"];
+const stockV = __m["assets/admin/views/stock.js"];
+const quotesV = __m["assets/admin/views/quotes.js"];
+const crmV = __m["assets/admin/views/crm.js"];
+const setV = __m["assets/admin/views/settings.js"];
+
+const root = $('#app');
+const state = { me: null, perms: new Set(), csrf: '', look: null, lookAt: 0, counts: {}, countsAt: 0 };
+
+/* ---------- API: google.script.run → api(method, path, body, token); sign in again on 401 ---------- */
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+const TOKEN_KEY = 'ini-token';
+function tokenGet() { try { return localStorage.getItem(TOKEN_KEY) || state.token || ''; } catch { return state.token || ''; } }
+function tokenSet(t) { state.token = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } }
+async function api(method, path, body) {
+  let r;
+  try { r = await gasCall('api', method, path, body === undefined ? null : body, tokenGet()); }
+  catch { throw new ApiError('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 0); }
+  const status = (r && r.status) || 500, data = r ? r.data : null;
+  if (status === 401 && !path.startsWith('/api/auth/login')) { tokenSet(''); const was = !!state.me; state.me = null; showLogin(was ? 'หมดเวลาใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง' : ''); throw new ApiError('กรุณาเข้าสู่ระบบ', 401); }
+  if (status === 403 && data && data.must_change) { showPassword(true); throw new ApiError(data.error, 403); }
+  if (status !== 200) throw new ApiError((data && data.error) || 'เกิดข้อผิดพลาด (' + status + ')', status);
+  return data;
+}
+const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.csrf = d.csrf; if (d.token) tokenSet(d.token); };
+
+/* ---------- context handed to every view ---------- */
+const ctx = {
+  api, state,
+  can: p => Array.isArray(p) ? p.some(x => state.perms.has(x)) : state.perms.has(p),
+  async look(force = false) {
+    if (force || !state.look || Date.now() - state.lookAt > 60_000) { state.look = await api('GET', '/api/admin/lookups'); state.lookAt = Date.now(); }
+    return state.look;
+  },
+  dirty() { state.lookAt = 0; state.countsAt = 0; },
+  go(hash) { if (location.hash === hash) route(); else location.hash = hash; },
+  title(t) { document.title = t + ' · IN IDEA NETWORK'; const el = $('.topbar .title'); if (el) el.textContent = t; }
+};
+
+/* ---------- navigation by role ---------- */
+const NAV = [
+  { key: 'dash', href: '#/', label: 'หน้าแรก', ic: 'layout-dashboard', perm: 'dash:view' },
+  { key: 'leads', href: '#/leads', label: 'คำขอสำรวจ', short: 'คำขอ', ic: 'inbox', perm: 'leads:view', count: 'leads_new' },
+  { key: 'projects', href: '#/projects', label: 'โครงการ', ic: 'folder-kanban', perm: 'crm:view' },
+  { key: 'customers', href: '#/customers', label: 'ลูกค้า', ic: 'building-2', perm: 'crm:view' },
+  { key: 'quotes', href: '#/quotes', label: 'ใบเสนอราคา', short: 'ใบเสนอ', ic: 'receipt', perm: 'quotes:view', count: 'quotes_waiting' },
+  { key: 'reqs', href: '#/reqs', label: 'ใบเบิก', ic: 'clipboard-list', perm: ['req:create', 'req:approve', 'req:issue'], count: 'reqs' },
+  { key: 'stock', href: '#/stock', label: 'สินค้า & สต็อก', short: 'สต็อก', ic: 'boxes', perm: 'stock:view' },
+  { key: 'receive', href: '#/receive', label: 'รับของเข้า', short: 'รับเข้า', ic: 'package-plus', perm: 'stock:receive' },
+  { sec: 'ร้านและทีม' },
+  { key: 'portfolio', href: '#/portfolio', label: 'ผลงานหน้าเว็บ', ic: 'image', perm: 'portfolio:edit' },
+  { key: 'team', href: '#/team', label: 'ทีมงาน & บัญชี', ic: 'users', perm: 'team:view' },
+  { key: 'settings', href: '#/settings', label: 'ข้อมูลบริษัท', ic: 'settings', perm: 'settings:edit' },
+  { key: 'audit', href: '#/audit', label: 'บันทึกการใช้งาน', ic: 'history', perm: 'audit:view' },
+  { key: 'export', href: '#/export', label: 'ชีตบริษัท', ic: 'file-text', perm: 'export:sheet' }
+];
+const BOTTOM = { tech: ['dash', 'reqs', 'stock'], stock: ['dash', 'reqs', 'stock', 'receive'], sales: ['dash', 'leads', 'quotes', 'projects'], admin: ['dash', 'reqs', 'stock', 'quotes'], owner: ['dash', 'reqs', 'stock', 'quotes'] };
+const allowed = () => NAV.filter(n => n.sec || ctx.can(n.perm)).filter((n, i, a) => !n.sec || (a[i + 1] && !a[i + 1].sec));
+
+async function counts() {
+  if (Date.now() - state.countsAt < 20_000) return state.counts;
+  try {
+    const d = await api('GET', '/api/admin/dashboard');
+    const c = d.cards;
+    state.counts = { leads_new: c.leads_new || 0, quotes_waiting: c.quotes_waiting || 0,
+      reqs: ctx.can('req:approve') ? c.req_pending : ctx.can('req:issue') ? c.req_to_issue : 0 };
+    state.countsAt = Date.now(); state.dash = d;
+  } catch { /* keep the old numbers */ }
+  return state.counts;
+}
+
+/* ---------- screens before the app ---------- */
+function authFrame(...kids) {
+  root.replaceChildren(h('main', { class: 'auth' }, h('div', { class: 'card' }, h('div', { class: 'card-b' },
+    h('div', { class: 'auth-brand' }, h('img', { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=', alt: '' }), 'IN IDEA NETWORK'), ...kids))));
+}
+function pwInput(attrs) {
+  const i = input({ type: 'password', autocomplete: 'current-password', ...attrs });
+  const b = btn('', { kind: 'ghost', ic: 'key-round', title: 'แสดงรหัสผ่าน', onclick: () => { i.type = i.type === 'password' ? 'text' : 'password'; } });
+  b.classList.add('icon', 'sm');
+  return [i, h('div', { class: 'pw' }, i, b)];
+}
+function showLogin(message = '') {
+  document.title = 'เข้าสู่ระบบ · IN IDEA NETWORK';
+  const user = input({ name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+  const [pass, passBox] = pwInput({ name: 'password' });
+  const err = h('p', { class: 'err', role: 'alert' }, message);
+  const go = btn('เข้าสู่ระบบ', { type: 'submit', kind: 'primary', size: 'block' });
+  authFrame(h('p', { class: 'muted' }, 'ระบบหลังบ้านสำหรับทีมงาน'),
+    h('form', { onsubmit: async e => {
+      e.preventDefault(); err.textContent = '';
+      await busy(go, async () => {
+        try { setMe(await api('POST', '/api/auth/login', { username: user.value, password: pass.value })); }
+        catch (x) { err.textContent = x.message; pass.select(); return; }
+        if (state.me.must_change) showPassword(true); else start();
+      });
+    } }, field('ชื่อผู้ใช้', user), field('รหัสผ่าน', passBox), err, go),
+    h('p', { class: 'muted', style: { fontSize: '13px', marginTop: '14px' } }, 'ลืมรหัสผ่าน? ให้เจ้าของระบบกด "รีเซ็ตรหัส" ในหน้าทีมงาน'));
+  setTimeout(() => user.focus(), 30);
+}
+/** First start on the server: the owner makes their own account with the setup code from the hosting dashboard. */
+function showSetup() {
+  document.title = 'ตั้งค่าครั้งแรก · IN IDEA NETWORK';
+  const code = input({ name: 'setup', autocomplete: 'off', spellcheck: 'false', required: true });
+  const user = input({ name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true, value: 'owner' });
+  const [p1, p1Box] = pwInput({ autocomplete: 'new-password' }), [p2, p2Box] = pwInput({ autocomplete: 'new-password' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const go = btn('สร้างบัญชีเจ้าของ', { type: 'submit', kind: 'primary', size: 'block' });
+  authFrame(h('h1', { style: { fontSize: '20px', margin: '8px 0 4px' } }, 'ตั้งค่าครั้งแรก'),
+    h('p', { class: 'muted', style: { marginBottom: '14px' } }, 'สร้างบัญชีเจ้าของระบบ — รหัสตั้งค่าอยู่ที่ Render → บริการนี้ → Environment → INI_SETUP_CODE'),
+    h('form', { class: 'form', onsubmit: async e => {
+      e.preventDefault(); err.textContent = '';
+      if (p1.value !== p2.value) { err.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; return; }
+      await busy(go, async () => {
+        try { setMe(await api('POST', '/api/setup', { code: code.value, username: user.value, password: p1.value })); }
+        catch (x) { err.textContent = x.message; return; }
+        toast('สร้างบัญชีเจ้าของแล้ว'); start();
+      });
+    } }, field('รหัสตั้งค่า (INI_SETUP_CODE)', code), field('ชื่อผู้ใช้', user, { hint: 'a-z 0-9 . _ - อย่างน้อย 3 ตัว' }),
+      field('รหัสผ่าน', p1Box, { hint: 'อย่างน้อย 10 ตัวอักษร ไม่มีชื่อผู้ใช้ และไม่ใช่รหัสที่เดาง่าย' }), field('พิมพ์รหัสผ่านอีกครั้ง', p2Box), err, go));
+  setTimeout(() => code.focus(), 30);
+}
+function showPassword(forced) {
+  const [cur, curBox] = pwInput({ autocomplete: 'current-password' });
+  const [n1, n1Box] = pwInput({ autocomplete: 'new-password' });
+  const [n2, n2Box] = pwInput({ autocomplete: 'new-password' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const go = btn('บันทึกรหัสใหม่', { type: 'submit', size: 'block' });
+  const form = h('form', { class: 'form', onsubmit: async e => {
+    e.preventDefault(); err.textContent = '';
+    if (n1.value !== n2.value) { err.textContent = 'รหัสใหม่ทั้งสองช่องไม่ตรงกัน'; return; }
+    await busy(go, async () => {
+      try { setMe(await api('POST', '/api/auth/password', { current: cur.value, next: n1.value })); }
+      catch (x) { err.textContent = x.message; return; }
+      toast('เปลี่ยนรหัสผ่านแล้ว'); if (forced) start(); else s && s.close();
+    });
+  } }, field(forced ? 'รหัสใช้ครั้งเดียวที่ได้รับ' : 'รหัสผ่านปัจจุบัน', curBox), field('รหัสใหม่', n1Box, { hint: 'อย่างน้อย 10 ตัวอักษร ไม่มีชื่อผู้ใช้ และไม่ใช่รหัสที่เดาง่าย' }), field('พิมพ์รหัสใหม่อีกครั้ง', n2Box), err, go);
+  let s = null;
+  if (forced) { authFrame(h('h1', { style: { fontSize: '20px', margin: '8px 0 4px' } }, 'ตั้งรหัสผ่านของคุณ'), h('p', { class: 'muted', style: { marginBottom: '14px' } }, 'ครั้งแรกที่เข้าใช้ ต้องเปลี่ยนจากรหัสใช้ครั้งเดียวเป็นรหัสของคุณเอง'), form); setTimeout(() => cur.focus(), 30); }
+  else s = sheet('เปลี่ยนรหัสผ่าน', form);
+}
+async function logout() { try { await api('POST', '/api/auth/logout', {}); } catch { /* signed out anyway */ } tokenSet(''); state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }
+const savedTheme = () => { try { return localStorage.getItem('ini-theme') || 'system'; } catch { return 'system'; } };
+function theme(next) {
+  const order = ['system', 'light', 'dark'], cur = savedTheme();
+  const t = next || order[(order.indexOf(cur) + 1) % 3];
+  try { t === 'system' ? localStorage.removeItem('ini-theme') : localStorage.setItem('ini-theme', t); } catch { /* private mode */ }
+  if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;
+  return t;
+}
+const THEME_LABEL = { system: 'ธีม: ตามเครื่อง', light: 'ธีม: สว่าง', dark: 'ธีม: มืด' };
+
+/* ---------- the shell ---------- */
+const ROUTES = [
+  [/^#?\/?$/, dashboard.view, 'dash:view', 'dash'],
+  [/^#\/leads$/, crmV.leads, 'leads:view', 'leads'],
+  [/^#\/projects$/, crmV.projects, 'crm:view', 'projects'],
+  [/^#\/projects\/([\w-]+)$/, crmV.project, 'crm:view', 'projects'],
+  [/^#\/customers$/, crmV.customers, 'crm:view', 'customers'],
+  [/^#\/reqs$/, reqs.list, ['req:create', 'req:approve', 'req:issue'], 'reqs'],
+  [/^#\/reqs\/new$/, reqs.create, 'req:create', 'reqs'],
+  [/^#\/reqs\/([\w-]+)$/, reqs.detail, ['req:create', 'req:approve', 'req:issue'], 'reqs'],
+  [/^#\/stock$/, stockV.list, 'stock:view', 'stock'],
+  [/^#\/stock\/([\w-]+)$/, stockV.detail, 'stock:view', 'stock'],
+  [/^#\/receive$/, stockV.receive, 'stock:receive', 'receive'],
+  [/^#\/quotes$/, quotesV.list, 'quotes:view', 'quotes'],
+  [/^#\/quotes\/([\w-]+)$/, quotesV.editor, 'quotes:view', 'quotes'],
+  [/^#\/portfolio$/, setV.portfolio, 'portfolio:edit', 'portfolio'],
+  [/^#\/team$/, setV.team, 'team:view', 'team'],
+  [/^#\/settings$/, setV.settings, 'settings:edit', 'settings'],
+  [/^#\/audit$/, setV.audit, 'audit:view', 'audit'],
+  [/^#\/export$/, setV.exportView, 'export:sheet', 'export']
+];
+let current = '', lastHash = '';
+function menuSheet() {
+  const s = sheet('เมนู', h('div', { class: 'stack' },
+    h('nav', { class: 'nav-list', 'aria-label': 'เมนูทั้งหมด' }, allowed().map(n => n.sec ? h('div', { class: 'nav-sec' }, n.sec)
+      : h('a', { href: n.href, onclick: () => s.close(), 'aria-current': current === n.key ? 'page' : null }, icon(n.ic), n.label))),
+    meBlock(() => s.close())));
+}
+function meBlock(after = () => {}) {
+  const tb = btn('', { kind: 'ghost', size: 'sm', ic: 'moon', title: THEME_LABEL[savedTheme()], onclick: () => { const t = THEME_LABEL[theme()]; tb.title = t; tb.setAttribute('aria-label', t); toast(t); } });
+  return h('div', { class: 'me' }, h('div', { class: 'avatar', 'aria-hidden': 'true' }, (state.me.name || state.me.username).slice(0, 1)),
+    h('div', { class: 'grow', style: { minWidth: 0 } }, h('b', null, state.me.name || state.me.username), h('small', null, ROLE[state.me.role] + ' · ' + state.me.username),
+      h('div', { class: 'row', style: { marginTop: '6px', gap: '2px' } }, tb,
+        btn('', { kind: 'ghost', size: 'sm', ic: 'key-round', title: 'เปลี่ยนรหัสผ่าน', onclick: () => { after(); showPassword(false); } }),
+        btn('ออกจากระบบ', { kind: 'ghost', size: 'sm', ic: 'log-out', onclick: () => { after(); logout(); } }))));
+}
+function shell(navKey, c) {
+  const items = allowed();
+  const bottomKeys = (BOTTOM[state.me.role] || BOTTOM.tech).filter(k => items.some(n => n.key === k));
+  const dot = n => n.count && c[n.count] ? h('span', { class: 'dot' }, c[n.count] > 99 ? '99+' : c[n.count]) : null;
+  const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
+  root.replaceChildren(h('div', { class: 'app' },
+    h('aside', { class: 'side', 'aria-label': 'เมนูหลัก' },
+      h('a', { class: 'brand', href: '#/' }, h('img', { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=', alt: '' }), h('span', null, 'IN IDEA ', h('b', null, 'NETWORK'))),
+      h('nav', { class: 'nav-list' }, items.map(n => n.sec ? h('div', { class: 'nav-sec' }, n.sec) : h('a', { href: n.href, 'aria-current': navKey === n.key ? 'page' : null }, icon(n.ic), n.label, dot(n)))),
+      meBlock()),
+    h('div', { style: { minWidth: 0 } },
+      h('header', { class: 'topbar' }, h('img', { class: 'brandmini', src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=', alt: '' }), h('div', { class: 'title grow' }, ''),
+        h('span', { class: 'muted', style: { fontSize: '13px' } }, ROLE[state.me.role])),
+      main),
+    h('nav', { class: 'bottom', 'aria-label': 'เมนูด่วน' },
+      bottomKeys.map(k => { const n = items.find(x => x.key === k); return h('a', { href: n.href, 'aria-current': navKey === k ? 'page' : null }, icon(n.ic), n.short || n.label, dot(n)); }),
+      h('button', { type: 'button', onclick: menuSheet }, icon('ellipsis'), 'เมนู'))));
+  return main;
+}
+async function route() {
+  if (!state.me) return;
+  const hash = location.hash || '#/';
+  // leaving a quotation with unsaved lines
+  if (lastHash && hash !== lastHash && quotesV.isDirty()) {
+    history.replaceState(null, '', lastHash);
+    if (!(await confirmBox('ออกจากใบเสนอราคา?', 'ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?', { ok: 'ออกโดยไม่บันทึก', kind: 'danger' }))) return;
+    history.replaceState(null, '', hash);
+  }
+  quotesV.clearGuard();
+  lastHash = hash;
+  const hit = ROUTES.find(([re]) => re.test(hash));
+  if (!hit) { location.hash = '#/'; return; }
+  const [re, view, perm, navKey] = hit;
+  if (!ctx.can(perm)) { toast('ไม่มีสิทธิ์ใช้งานส่วนนี้', 'warn'); location.hash = '#/'; return; }
+  current = navKey;
+  const c = await counts();
+  const main = shell(navKey, c);
+  main.append(h('div', { class: 'loading' }, 'กำลังโหลด…'));
+  const params = hash.match(re).slice(1);
+  try {
+    const out = await view(ctx, ...params);
+    if (current === navKey && out) { main.replaceChildren(out); main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  } catch (e) {
+    if (e.status === 401 || (e.status === 403 && /รหัสผ่าน/.test(e.message))) return;
+    main.replaceChildren(h('div', { class: 'empty' }, icon('circle-alert'), h('b', null, 'เปิดหน้านี้ไม่สำเร็จ'), h('p', null, e.message), btn('ลองใหม่', { kind: 'outline', onclick: route })));
+  }
+}
+function start() { window.removeEventListener('hashchange', route); window.addEventListener('hashchange', route); route(); }
+
+theme(savedTheme());
+if ('serviceWorker' in navigator && !(window.google && window.google.script) && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+  navigator.serviceWorker.register('/sw.js', { scope: '/admin' }).catch(() => { /* the app works without it */ });
+(async () => {
+  try { const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; } setMe(d); if (state.me.must_change) showPassword(true); else start(); }
+  catch (e) { if (e.status !== 401 && e.status !== 403) showLogin(e.message); }
+})();
+
+return { ApiError, api, ctx, showLogin, showPassword };
+})();
+</script>
+</body>
+</html>

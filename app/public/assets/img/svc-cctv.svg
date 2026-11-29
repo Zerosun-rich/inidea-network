@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="กล้องวงจรปิด">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9DEE6"/></linearGradient>
+    <radialGradient id="dome" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#5B6472"/><stop offset=".5" stop-color="#1C222C"/><stop offset="1" stop-color="#0B0E13"/></radialGradient>
+    <radialGradient id="lens" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3B82F6"/><stop offset=".45" stop-color="#14213D"/><stop offset="1" stop-color="#05070B"/></radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E6EAF0"/><stop offset="1" stop-color="#C8CFD9"/></linearGradient>
+    <radialGradient id="sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0B1220" stop-opacity=".22"/><stop offset="1" stop-color="#0B1220" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="230" cy="372" rx="170" ry="24" fill="url(#sh)"/>
+  <!-- dome camera -->
+  <ellipse cx="230" cy="306" rx="150" ry="40" fill="url(#w)" stroke="#C9D0D9" stroke-width="2"/>
+  <path d="M80 300 Q80 334 230 344 Q380 334 380 300" fill="#CDD3DC"/>
+  <path d="M112 296 A118 118 0 0 1 348 296 Z" fill="url(#dome)"/>
+  <path d="M132 270 A100 90 0 0 1 220 196" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="246" cy="250" r="34" fill="url(#lens)"/><circle cx="236" cy="240" r="8" fill="#FFFFFF" fill-opacity=".55"/>
+  <g fill="#7F1D1D" fill-opacity=".9"><circle cx="190" cy="262" r="5"/><circle cx="302" cy="262" r="5"/><circle cx="246" cy="204" r="5"/></g>
+  <!-- bullet camera on a wall bracket -->
+  <rect x="520" y="70" width="70" height="120" rx="14" fill="url(#w)" stroke="#C9D0D9" stroke-width="2"/>
+  <path d="M540 160 L500 196" stroke="#C9D0D9" stroke-width="18" stroke-linecap="round"/>
+  <g transform="rotate(-12 420 220)">
+    <rect x="330" y="176" width="210" height="92" rx="40" fill="url(#body)" stroke="#C3CAD4" stroke-width="2"/>
+    <path d="M318 168 L470 168 Q482 168 482 180 L482 186 L318 186 Z" fill="#F4F6F9" stroke="#C3CAD4" stroke-width="2"/>
+    <ellipse cx="338" cy="222" rx="22" ry="40" fill="#11161E"/>
+    <ellipse cx="334" cy="222" rx="13" ry="26" fill="url(#lens)"/>
+    <circle cx="330" cy="212" r="4" fill="#FFFFFF" fill-opacity=".6"/>
+  </g>
+  <g fill="#22C55E"><circle cx="555" cy="92" r="4"/></g>
+</svg>
