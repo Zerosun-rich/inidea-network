@@ -5,6 +5,7 @@ import { text, fail, nowIso, oneOf, email, phone, num, round2 } from '../util.js
 import { audit } from './audit.js';
 import { listProducts, listRequisitions } from './stock.js';
 import { load as loadTeam, teamRequisitions } from './team.js';
+import { installCounts } from './installs.js';
 
 /* ---------- settings ---------- */
 export const PUBLIC_KEYS = ['company_name', 'company_phone', 'company_email', 'company_line', 'service_area'];
@@ -111,6 +112,7 @@ export function dashboard(db, actor) {
       .map(l => ({ ...l, services: JSON.parse(l.services) }));
   }
   if (can('cost:view')) out.cards.stock_value = round2(products.reduce((a, p) => a + p.stock_value, 0));
+  if (can('stock:view')) Object.assign(out.cards, installCounts(db)); // warranty ending within 30 days · devices out for a claim
   out.cards.projects_active = db.prepare("SELECT COUNT(*) AS n FROM projects WHERE status IN ('รอติดตั้ง','กำลังติดตั้ง')").get().n;
   if (actor.isHead) { // a หัวหน้า: requisitions from their ลูกทีม waiting for them
     const D = loadTeam(db), ids = new Set(teamRequisitions(D, actor).filter(r => r.status === 'รออนุมัติ').map(r => r.id));

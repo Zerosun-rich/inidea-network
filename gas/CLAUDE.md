@@ -16,6 +16,8 @@ two HTML files by hand; change `../app/public` or a patch in `build.mjs`.
 - **Team structure** (หัวหน้า / ลูกน้อง) lives in ทีมงาน G:H "ระดับ (ระบบ)", "หัวหน้า (ระบบ)"; a "(ระบบ)" header that is still empty is
   written with the first write to that tab (`writeExtraHead_`), so a new column needs no setup run. `Team.gs` = the people pages
   (ภาพรวมผู้บริหาร / ทีมของฉัน / งานของฉัน), the same code shape and numbers as `../app/src/domain/team.js` — change both together.
+- **อุปกรณ์ติดตั้ง** (`Installs.gs`) writes the company tab of that name (strict dropdowns on project/product/tech/status —
+  the values always come from the sheet's own ids and `INS_STATUS`). Same rules as `../app/src/domain/installs.js`.
 - **Template limits** (300 products/quotes, 1,500 lines) are opened by `openSheetLimits_` (setup + menu). Strict validation
   errors from the sheet are turned into a clear message in `api()`.
 - **Writes** run inside `withLock_` (script lock, re-entrant); ids come from the sheet (`nextId_`); forms sent twice are

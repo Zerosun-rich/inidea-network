@@ -48,7 +48,7 @@ function lookups_(a) {
     customers: c('crm:view') ? listCustomers_().map(x => ({ id: x.id, name: x.name })) : [],
     suppliers: c('stock:receive') || c('products:edit') ? listSuppliers_().map(v => ({ id: v.id, name: v.name })) : [],
     products: c('stock:view') ? listProducts_().map(p => ({ id: p.id, name: p.name, unit: p.unit, category: p.category, balance: p.balance, available: p.available, by_location: p.by_location, status: p.status, price_ref: p.price_ref, cost_ref: p.cost_ref })) : [],
-    lists: { project: INI.PROJECT, quote: INI.QUOTE, req: INI.REQ, lead: INI.LEAD, kind: INI.KIND, move: INI.MOVE },
+    lists: { project: INI.PROJECT, quote: INI.QUOTE, req: INI.REQ, lead: INI.LEAD, kind: INI.KIND, move: INI.MOVE, install: INS_STATUS },
     quote_defaults: c('quotes:edit') ? { vat_rate: Number(s.vat_rate), payment_terms: s.payment_terms, valid_days: Number(s.quote_valid_days) } : null, company_name: s.company_name
   }, a.perms);
 }
@@ -96,6 +96,11 @@ const ROUTES_ = [
   route_('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); return rejectRequisition_(x.a, x.p.id, x.b.reason); }),
   route_('POST', '/api/admin/requisitions/:id/issue', 'req:issue', x => issueRequisition_(x.a, x.p.id, x.b)),
   route_('POST', '/api/admin/requisitions/:id/cancel', 'req:create', x => cancelRequisition_(x.a, x.p.id, x.b.reason)),
+  // installed equipment (S/N, warranty): everyone who sees stock looks up; technicians and the stock keeper record
+  route_('GET', '/api/admin/installs', 'stock:view', x => listInstalls_({ q: x.q.q, project: x.q.project, product: x.q.product, status: x.q.status, warranty: x.q.warranty })),
+  route_('GET', '/api/admin/installs/:id', 'stock:view', x => getInstall_(x.p.id)),
+  route_('POST', '/api/admin/installs', ['req:create', 'products:edit'], x => addInstalls_(x.a, x.b)),
+  route_('PUT', '/api/admin/installs/:id', ['req:create', 'products:edit'], x => updateInstall_(x.a, x.p.id, x.b)),
   route_('GET', '/api/admin/quotes', 'quotes:view', x => listQuotes_({ status: x.q.status, q: x.q.q, project: x.q.project })),
   route_('GET', '/api/admin/quotes/:id', 'quotes:view', x => iniStrip_(getQuote_(x.p.id, x.a.perms), x.a.perms)),
   route_('POST', '/api/admin/quotes', 'quotes:edit', x => createQuote_(x.a, x.b)),
@@ -113,7 +118,7 @@ const ROUTES_ = [
   route_('GET', '/api/admin/projects', 'crm:view', x => listProjects_({ q: x.q.q, status: x.q.status, customer: x.q.customer })),
   route_('GET', '/api/admin/projects/:id', 'crm:view', x => {
     const p = getProject_(x.p.id), c = find_('customers', 'id', p.customer_id);
-    return iniStrip_(Object.assign(p, { customer: c ? listCustomers_().find(y => y.id === c.id) : null, quotes: listQuotes_({ project: p.id }), requisitions: listRequisitions_({ project: p.id }), movements: listMovements_({ project: p.id, limit: 200 }) }), x.a.perms);
+    return iniStrip_(Object.assign(p, { customer: c ? listCustomers_().find(y => y.id === c.id) : null, quotes: listQuotes_({ project: p.id }), requisitions: listRequisitions_({ project: p.id }), movements: listMovements_({ project: p.id, limit: 200 }), installs: listInstalls_({ project: p.id }) }), x.a.perms);
   }),
   route_('POST', '/api/admin/projects', 'crm:edit', x => ({ id: saveProject_(x.a, x.b) })),
   route_('PUT', '/api/admin/projects/:id', 'crm:edit', x => ({ id: saveProject_(x.a, x.b, x.p.id) })),

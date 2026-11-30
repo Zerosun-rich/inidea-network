@@ -7,6 +7,7 @@ import * as quotesV from './views/quotes.js';
 import * as crmV from './views/crm.js';
 import * as setV from './views/settings.js';
 import * as people from './views/people.js';
+import * as installsV from './views/installs.js';
 
 const root = $('#app');
 const state = { me: null, perms: new Set(), csrf: '', look: null, lookAt: 0, counts: {}, countsAt: 0 };
@@ -54,6 +55,7 @@ const NAV = [
   { key: 'reqs', href: '#/reqs', label: 'ใบเบิก', ic: 'clipboard-list', perm: ['req:create', 'req:approve', 'req:issue'], count: 'reqs' },
   { key: 'stock', href: '#/stock', label: 'สินค้า & สต็อก', short: 'สต็อก', ic: 'boxes', perm: 'stock:view' },
   { key: 'receive', href: '#/receive', label: 'รับของเข้า', short: 'รับเข้า', ic: 'package-plus', perm: 'stock:receive' },
+  { key: 'installs', href: '#/installs', label: 'อุปกรณ์ติดตั้ง', short: 'S/N', ic: 'shield-check', perm: 'stock:view' },
   { sec: 'ร้านและทีม' },
   { key: 'portfolio', href: '#/portfolio', label: 'ผลงานหน้าเว็บ', ic: 'image', perm: 'portfolio:edit' },
   { key: 'team', href: '#/team', label: 'ทีมงาน & บัญชี', ic: 'users', perm: 'team:view' },
@@ -105,7 +107,7 @@ export function showLogin(message = '') {
       });
     } }, field('ชื่อผู้ใช้', user), field('รหัสผ่าน', passBox), err, go),
     h('p', { class: 'muted', style: { fontSize: '13px', marginTop: '14px' } }, 'ลืมรหัสผ่าน? ให้เจ้าของระบบกด "รีเซ็ตรหัส" ในหน้าทีมงาน'));
-  setTimeout(() => user.focus(), 30);
+  setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) user.focus(); }, 30);
 }
 /** First start on the server: the owner makes their own account with the setup code from the hosting dashboard. */
 function showSetup() {
@@ -176,6 +178,7 @@ const ROUTES = [
   [/^#\/stock$/, stockV.list, 'stock:view', 'stock'],
   [/^#\/stock\/([\w-]+)$/, stockV.detail, 'stock:view', 'stock'],
   [/^#\/receive$/, stockV.receive, 'stock:receive', 'receive'],
+  [/^#\/installs(?:\/(soon|claim|all))?$/, installsV.list, 'stock:view', 'installs'],
   [/^#\/quotes$/, quotesV.list, 'quotes:view', 'quotes'],
   [/^#\/quotes\/([\w-]+)$/, quotesV.editor, 'quotes:view', 'quotes'],
   [/^#\/portfolio$/, setV.portfolio, 'portfolio:edit', 'portfolio'],

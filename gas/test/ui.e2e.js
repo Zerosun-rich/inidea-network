@@ -229,6 +229,42 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
       await p.screenshot({ path: path.join(SHOTS, 'mywork-phone.png'), fullPage: true });
       await ctx.close();
     }
+    /* อุปกรณ์ติดตั้ง: the technician records cameras by S/N on the phone; sales looks one up from the S/N */
+    {
+      const { p, ctx } = await signIn('tech');
+      await go(p, '#/installs');
+      ok('อุปกรณ์ติดตั้ง page is empty at first', (await p.textContent('.main')).includes('ยังไม่มีอุปกรณ์ที่บันทึก'));
+      await p.click('.page-h button:has-text("บันทึก S/N")');
+      await p.selectOption('.sheet select >> nth=0', 'P-0001');
+      await p.fill('.sheet .picker input', 'Dome');
+      await p.click('.sheet .pick >> nth=0');
+      await p.fill('.sheet textarea', 'DM4-0001\nDM4-0002');
+      ok('two S/N lines counted', (await p.textContent('.sheet')).includes('2 เครื่อง'));
+      await p.fill('.sheet input[placeholder^="เช่น"]', 'ประตูหน้า');
+      await p.selectOption('.sheet select >> nth=2', '24');
+      await p.fill('.sheet input[type=date] >> nth=0', g.call('bkkDate_')); // the fake sheet's clock, not the browser's
+      await p.screenshot({ path: path.join(SHOTS, 'installs-add-phone.png'), fullPage: true });
+      await p.click('.sheet button:has-text("บันทึกอุปกรณ์")');
+      await p.waitForSelector('.toast:has-text("2 เครื่อง")');
+      await p.waitForFunction(() => document.querySelectorAll('.main tbody tr').length === 2);
+      const rows = g.call('listInstalls_', { project: 'P-0001' });
+      ok('two rows in the company tab อุปกรณ์ติดตั้ง, 2-year warranty', rows.length === 2 && rows[0].warranty === 'ในประกัน' && rows[0].tech_name.includes('ช่างต้น') && rows[0].warranty_end.slice(0, 4) === '2028', JSON.stringify(rows[0]));
+      await ctx.close();
+    }
+    {
+      const { p, ctx } = await signIn('sales', desk);
+      await go(p, '#/installs');
+      await p.fill('.toolbar input[type=search]', 'dm4-0002');
+      await p.waitForFunction(() => document.querySelectorAll('.main tbody tr').length === 1);
+      await p.click('.main tbody tr');
+      const t = await p.textContent('.sheet');
+      ok('sales finds the camera by S/N: customer, spot, warranty (read only)', t.includes('ประตูหน้า') && t.includes('ในประกัน') && !(await p.locator('.sheet select').count()));
+      await p.waitForTimeout(300); await p.screenshot({ path: path.join(SHOTS, 'installs-lookup-desk.png') });
+      await p.keyboard.press('Escape');
+      await go(p, '#/projects/P-0001');
+      ok('project page lists the installed devices', (await p.textContent('.main')).includes('DM4-0001'));
+      await ctx.close();
+    }
     /* owner: the company sheet page, sign out */
     {
       const { p, ctx } = await signIn('owner');

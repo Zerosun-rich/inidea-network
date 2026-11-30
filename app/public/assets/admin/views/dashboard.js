@@ -16,6 +16,7 @@ export async function view(ctx) {
   if (issuer || can('req:create')) k.push(kpi({ label: issuer ? 'อนุมัติแล้ว รอจ่ายของ' : 'อนุมัติแล้ว รอรับของ', value: c.req_to_issue, ic: 'package-minus', href: '#/reqs', tone: c.req_to_issue ? 'info' : '' }));
   if (can('quotes:view')) k.push(kpi({ label: 'ใบเสนอราคารอลูกค้าตอบ', value: c.quotes_waiting, sub: c.quotes_waiting ? 'รวม ' + baht(c.quotes_waiting_value) : 'ไม่มีที่ค้าง', ic: 'receipt', href: '#/quotes', tone: c.quotes_waiting ? 'info' : '' }));
   if (can('leads:view')) k.push(kpi({ label: 'คำขอสำรวจใหม่', value: c.leads_new, ic: 'inbox', href: '#/leads', tone: c.leads_new ? 'info' : '' }));
+  if (c.warranty_soon || c.claims) k.push(kpi({ label: 'ประกันใกล้หมด (30 วัน)', value: c.warranty_soon || 0, sub: c.claims ? 'ส่งเคลมอยู่ ' + c.claims + ' เครื่อง' : 'อุปกรณ์ที่ติดตั้งให้ลูกค้า', ic: 'shield-check', href: c.warranty_soon ? '#/installs/soon' : '#/installs/claim', tone: 'warn' }));
   k.push(kpi({ label: 'งานกำลังติดตั้ง', value: c.projects_active, sub: 'รอติดตั้ง + กำลังติดตั้ง', ic: 'folder-kanban', href: can('crm:view') ? '#/projects' : null }));
   if (can('cost:view')) k.push(kpi({ label: 'มูลค่าสต็อก (ทุน)', value: baht(c.stock_value), ic: 'warehouse', href: '#/stock' }));
 

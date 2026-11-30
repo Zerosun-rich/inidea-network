@@ -6,7 +6,7 @@ import { login, logout, sessionFor, csrfOk, sameOrigin, me, cookieName, Limiter,
 import { timingSafeEqual } from 'node:crypto';
 import { strip } from './perms.js';
 import { UserError, fail, text } from './util.js';
-import { getSettings, PROJECT_STATUS, QUOTE_STATUS, REQ_STATUS, LEAD_STATUS, LINE_KIND, MOVE_TYPE } from './db.js';
+import { getSettings, PROJECT_STATUS, QUOTE_STATUS, REQ_STATUS, LEAD_STATUS, LINE_KIND, MOVE_TYPE, INSTALL_STATUS } from './db.js';
 import { SERVICES_CONTENT, STEPS } from './content.js';
 import * as stock from './domain/stock.js';
 import * as quotes from './domain/quotes.js';
@@ -15,6 +15,7 @@ import * as leads from './domain/leads.js';
 import * as users from './domain/users.js';
 import * as site from './domain/site.js';
 import * as team from './domain/team.js';
+import * as installs from './domain/installs.js';
 import { audit, auditList } from './domain/audit.js';
 import { quoteHtml } from './print.js';
 import { TABS, toCsv } from './sheets/schema.js';
@@ -110,7 +111,7 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
         suppliers: can(actor, 'stock:receive') || can(actor, 'products:edit') ? crm.listSuppliers(db).map(v => ({ id: v.id, name: v.name })) : [],
         products: can(actor, 'stock:view') ? stock.listProducts(db).map(p => ({ id: p.id, name: p.name, unit: p.unit, category: p.category, balance: p.balance, available: p.available,
           by_location: p.by_location, status: p.status, price_ref: p.price_ref, cost_ref: p.cost_ref })) : [],
-        lists: { project: PROJECT_STATUS, quote: QUOTE_STATUS, req: REQ_STATUS, lead: LEAD_STATUS, kind: LINE_KIND, move: MOVE_TYPE },
+        lists: { project: PROJECT_STATUS, quote: QUOTE_STATUS, req: REQ_STATUS, lead: LEAD_STATUS, kind: LINE_KIND, move: MOVE_TYPE, install: INSTALL_STATUS },
         quote_defaults: can(actor, 'quotes:edit') ? { vat_rate: Number(s.vat_rate), payment_terms: s.payment_terms, valid_days: Number(s.quote_valid_days) } : null,
         company_name: s.company_name
       }, actor.perms);
@@ -142,6 +143,12 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
     route('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], ({ actor, params, body }) => { mayApprove(actor, params.id); return stock.rejectRequisition(db, actor, params.id, body.reason); }),
     route('POST', '/api/admin/requisitions/:id/issue', 'req:issue', ({ actor, params, body }) => stock.issueRequisition(db, actor, params.id, body)),
     route('POST', '/api/admin/requisitions/:id/cancel', 'req:create', ({ actor, params, body }) => stock.cancelRequisition(db, actor, params.id, body.reason)),
+    // installed equipment (S/N, warranty): everyone who sees stock can look up; technicians and the stock keeper record
+    route('GET', '/api/admin/installs', 'stock:view', ({ query }) => installs.listInstalls(db, { q: query.get('q') || '', project: query.get('project') || '', product: query.get('product') || '',
+      status: query.get('status') || '', warranty: query.get('warranty') || '' })),
+    route('GET', '/api/admin/installs/:id', 'stock:view', ({ params }) => installs.getInstall(db, params.id)),
+    route('POST', '/api/admin/installs', ['req:create', 'products:edit'], ({ actor, body }) => installs.addInstalls(db, actor, body), { limit: 32 * 1024 }),
+    route('PUT', '/api/admin/installs/:id', ['req:create', 'products:edit'], ({ actor, params, body }) => installs.updateInstall(db, actor, params.id, body)),
     // quotations
     route('GET', '/api/admin/quotes', 'quotes:view', ({ query }) => quotes.listQuotes(db, { status: query.get('status') || '', q: query.get('q') || '', project: query.get('project') || '' })),
     route('GET', '/api/admin/quotes/:id', 'quotes:view', ({ actor, params }) => strip(quotes.getQuote(db, params.id, actor.perms), actor.perms)),
@@ -166,7 +173,8 @@ export function createApp({ db, publicDir, secure = false, trustProxy = false, l
     route('GET', '/api/admin/projects/:id', 'crm:view', ({ actor, params }) => {
       const p = crm.getProject(db, params.id);
       return strip({ ...p, customer: db.prepare('SELECT * FROM customers WHERE id=?').get(p.customer_id), quotes: quotes.listQuotes(db, { project: p.id }),
-        requisitions: stock.listRequisitions(db, { project: p.id }), movements: stock.listMovements(db, { project: p.id, limit: 200 }) }, actor.perms);
+        requisitions: stock.listRequisitions(db, { project: p.id }), movements: stock.listMovements(db, { project: p.id, limit: 200 }),
+        installs: installs.listInstalls(db, { project: p.id }) }, actor.perms);
     }),
     route('POST', '/api/admin/projects', 'crm:edit', ({ actor, body }) => ({ id: crm.saveProject(db, actor, { ...body, id: '' }) })),
     route('PUT', '/api/admin/projects/:id', 'crm:edit', ({ actor, params, body }) => ({ id: crm.saveProject(db, actor, { ...body, id: params.id }) })),
