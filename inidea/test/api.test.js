@@ -147,3 +147,18 @@ test('CSV export has the sheet headers and is logged', async () => {
   assert.match(r.text.split('\r\n')[0], /^﻿?เลขที่ใบเสนอราคา,วันที่,ลูกค้า,โครงการ,สถานะ,รวมก่อนภาษี,อัตรา VAT,ยอดสุทธิ/);
   assert.ok(db.prepare("SELECT 1 FROM audit WHERE action='ส่งออก CSV'").get());
 });
+test('first owner on a new server: setup code required, works once, then closed', async () => {
+  const db2 = openDb();
+  const s2 = http.createServer(createApp({ db: db2, publicDir: fileURLToPath(new URL('../public', import.meta.url)), log: { log() {}, error() {} }, setupCode: 'test-setup-code' }));
+  await new Promise(r => s2.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${s2.address().port}`;
+  const post = body => fetch(url + '/api/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  assert.equal((await (await fetch(url + '/api/auth/me')).json()).setup, true);
+  assert.equal((await post({ code: 'wrong', username: 'sun', password: 'Lagoon-Router-2026' })).status, 403);
+  const ok = await post({ code: 'test-setup-code', name: 'คุณซัน', username: 'sun', password: 'Lagoon-Router-2026' });
+  assert.equal(ok.status, 200);
+  const me = await ok.json();
+  assert.deepEqual([me.user.role, me.user.employee_id, me.user.must_change], ['owner', 'E-0001', false]);
+  assert.equal((await post({ code: 'test-setup-code', username: 'other', password: 'Lagoon-Router-2026' })).status, 404, 'closed once an account exists');
+  s2.close();
+});

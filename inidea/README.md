@@ -57,9 +57,14 @@ CSRF + ต้องมาจากเว็บเดียวกัน · ผิ
 ตอนนี้: หลังบ้าน → **ส่งออกเข้าชีต** ได้ CSV ทุกแท็บ คอลัมน์ตรงกับแถวแรกของชีต (ไม่ส่งออก `_บัญชีผู้ใช้` และ `_ตั้งค่า`)
 ขั้นต่อไป: ส่งอัตโนมัติฝั่งเซิร์ฟเวอร์ (service account หรือ Apps Script ในชีต แบบเดียวกับ `../app/src/sheets/`) โดยใช้ `src/sheets.js` ชุดเดียวกัน
 
-## ขึ้นใช้งานจริง
-ตั้งค่า `HOST=0.0.0.0`, `HTTPS=1`, `TRUST_PROXY=1`, `DB_PATH` บนดิสก์ถาวร, `INI_SETUP_CODE` (สร้างบัญชีเจ้าของครั้งแรกที่ `/admin`) แล้ว `npm start`
-`render.yaml` ของ repo **ยังชี้ไปที่ระบบเดิม `app/`** — เมื่อพร้อมย้าย เปลี่ยน `rootDir: app` เป็น `rootDir: inidea` (ฐานข้อมูลใหม่เริ่มว่าง ข้อมูลระบบเดิมไม่ถูกย้ายอัตโนมัติ)
+## ขึ้นใช้งานจริงบน Render (2 ลิงก์)
+`../render.yaml` ชี้มาที่โฟลเดอร์นี้แล้ว (`rootDir: inidea`) ใช้บริการ `inidea-network` เดิม จึงได้ลิงก์เดิม:
+- **หน้าเว็บลูกค้า**: `https://inidea-network.onrender.com/`
+- **หลังบ้านทีมงาน**: `https://inidea-network.onrender.com/admin`
+
+ระบบใหม่ใช้ไฟล์ฐานข้อมูลใหม่ `/var/data/inidea-v2.sqlite` (เริ่มว่าง) ไฟล์ของระบบเดิม `/var/data/inidea.sqlite` ยังอยู่ในดิสก์ ไม่ถูกแตะ
+ครั้งแรก: Render → บริการ inidea-network → **Environment** → คัดลอก `INI_SETUP_CODE` → เปิด `/admin` → ใส่รหัส สร้างบัญชีเจ้าของ
+กลับไปใช้ระบบเดิม: แก้ `render.yaml` เป็น `rootDir: app` และ `DB_PATH: /var/data/inidea.sqlite`
 
 ## โครงสร้าง
 ```

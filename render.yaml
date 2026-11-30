@@ -1,13 +1,15 @@
-# Render Blueprint — IN IDEA NETWORK (หน้าเว็บลูกค้า + หลังบ้าน)
+# Render Blueprint — IN IDEA NETWORK ระบบใหม่ (inidea/): หน้าเว็บลูกค้า / + หลังบ้าน /admin
 # One web service in Singapore (close to Thailand) with a 1 GB disk for the database. Render keeps daily snapshots of the disk.
 # INI_SETUP_CODE is made by Render: the owner copies it from Environment to create the first account at /admin.
+# The new system uses its own database file (inidea-v2.sqlite); the old system's file (inidea.sqlite) stays on the disk untouched.
+# To go back to the old system: rootDir: app and DB_PATH: /var/data/inidea.sqlite.
 services:
   - type: web
     name: inidea-network
     runtime: node
     region: singapore
     plan: starter
-    rootDir: app
+    rootDir: inidea
     buildCommand: npm install --omit=dev --no-audit --no-fund
     startCommand: node --disable-warning=ExperimentalWarning src/server.js
     healthCheckPath: /healthz
@@ -22,7 +24,7 @@ services:
       - key: HOST
         value: 0.0.0.0
       - key: DB_PATH
-        value: /var/data/inidea.sqlite
+        value: /var/data/inidea-v2.sqlite
       - key: HTTPS
         value: "1"
       - key: TRUST_PROXY
