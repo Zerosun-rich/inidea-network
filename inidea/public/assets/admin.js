@@ -277,7 +277,7 @@ async function projectDrawer(id) {
     h('div.actions', badge(p.status), p.lead_id ? h('span.badge', 'จาก ' + p.lead_id) : null),
     h('dl.kv', { style: { marginTop: '12px' } }, h('dt', 'ที่อยู่'), h('dd', p.address || '-', p.map_link ? [' · ', h('a', { href: p.map_link, target: '_blank', rel: 'noopener noreferrer' }, 'แผนที่')] : null),
       h('dt', 'ผู้ประสานงาน'), h('dd', `${p.coordinator || '-'} ${p.site_phone ? '· ' + p.site_phone : ''}`), h('dt', 'ผู้ดูแล'), h('dd', p.owner_name || '-'),
-      h('dt', 'ช่วงงาน'), h('dd', `${thDate(p.start_date)} – ${thDate(p.due_date)}`), p.doc_link ? [h('dt', 'เอกสาร'), h('dd', h('a', { href: p.doc_link, target: '_blank', rel: 'noopener noreferrer' }, 'เปิดลิงก์'))] : null),
+      h('dt', 'ช่วงงาน'), h('dd', p.start_date || p.due_date ? `${thDate(p.start_date)} – ${thDate(p.due_date)}` : 'ยังไม่กำหนด'), p.doc_link ? [h('dt', 'เอกสาร'), h('dd', h('a', { href: p.doc_link, target: '_blank', rel: 'noopener noreferrer' }, 'เปิดลิงก์'))] : null),
     p.quotes ? sec('ใบเสนอราคา', p.quotes.length ? h('div.list', p.quotes.map(q => h('button.list-i', { type: 'button', onclick: () => go('#/quotes/' + q.id) }, h('div.grow', h('b', q.id), h('small', thDate(q.date))), h('span.num', baht(q.net)), badge(q.status)))) : empty('ยังไม่มี'),
       can('quotes:edit') ? h('a.btn.sm', { href: `#/quotes/new/${p.customer_id}/${p.id}` }, icon('plus'), 'สร้าง') : null) : null,
     sec('ใบเบิก', p.requisitions.length ? h('div.list', p.requisitions.map(r => h('button.list-i', { type: 'button', onclick: () => reqDrawer(r.id) }, h('div.grow', h('b', r.id), h('small', atText(r.created_at))), badge(r.status)))) : empty('ยังไม่มี'),

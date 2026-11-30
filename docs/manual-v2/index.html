@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="th">
+<title>คู่มือ IN IDEA NETWORK</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference the whole team keeps open, scanned more than read
+   IDEA the job ticket that travels through the company: survey → project → quote → requisition → hand-over → delivery
+   PICTURE the route of one job drawn as stations, each marked with the role that acts there; every section below is one station
+   COLOUR the system's own: white, ink #0a0f1a, IN IDEA blue #0a5cff, one amber for "waiting on someone"; night #0b0f17
+   TYPE Anuphan headings + Inter / Noto Sans Thai text (the same faces as the system)
+   LAYOUT laptop: sticky contents rail left, text 680px with screenshots beside or below; phone: contents fold into one disclosure at the top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f17);--soft:light-dark(#f4f6f9,#121826);--ink:light-dark(#0a0f1a,#e8ecf3);--ink2:light-dark(#3b4556,#b6c0d0);--mute:light-dark(#6b7586,#8b96a8);--line:light-dark(#e3e7ee,#243047);--blue:light-dark(#0a5cff,#5b93ff);--blue-soft:light-dark(#e8f0ff,#16233f);--amber:light-dark(#9a5b00,#f2b450);--amber-soft:light-dark(#fff4dc,#2a2110);--ok:light-dark(#0f7b4c,#46c78b);--bad:light-dark(#c62828,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Inter','Noto Sans Thai',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Anuphan','Inter','Noto Sans Thai',sans-serif;letter-spacing:-.015em;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:clamp(23px,2.6vw,29px);margin:0 0 10px;scroll-margin-top:20px}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+img{max-width:100%;display:block}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.top{padding-block:clamp(28px,4vw,52px) 20px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--ink2);max-width:46em;margin:12px 0 22px}
+.route{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:8px 0 6px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:21px;height:4px;background:var(--blue);border-radius:2px}
+.stn{position:relative;display:grid;justify-items:center;text-align:center;gap:4px;text-decoration:none;color:var(--ink);padding:0 4px}
+.stn i{width:46px;height:46px;border-radius:50%;background:var(--bg);border:4px solid var(--blue);display:grid;place-items:center;font-style:normal;font-family:'Anuphan',sans-serif;font-weight:700;color:var(--blue);font-size:17px;z-index:1}
+.stn.wait i{border-color:var(--amber);color:var(--amber)}
+.stn b{font-family:'Anuphan',sans-serif;font-size:16px;line-height:1.3}
+.stn span{font-size:13px;color:var(--mute);line-height:1.4}
+.stn:hover b{color:var(--blue)}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center;font-size:14px;color:var(--mute)}
+.roles a{border:1px solid var(--line);border-radius:999px;padding:5px 13px;text-decoration:none;color:var(--ink);font-weight:500;background:var(--bg)}
+.roles a:hover{border-color:var(--blue);color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-block:32px 80px}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px;max-height:calc(100vh - 40px);overflow:auto}
+.toc b{display:block;font-size:13px;color:var(--mute);margin-bottom:6px;font-weight:600}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.toc a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;line-height:1.4}
+.toc a:hover{background:var(--soft);color:var(--ink)}
+.toc-m{display:none}
+main section{padding-bottom:40px;margin-bottom:40px;border-bottom:1px solid var(--line)}
+main section:last-child{border-bottom:0}
+.who{display:inline-flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.who span{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--blue-soft);color:var(--blue)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.duo.phone{grid-template-columns:minmax(0,1fr) 260px}
+figure{margin:14px 0 18px}
+figure img{border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:6px}
+ol.steps{margin:6px 0 14px;padding-left:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+ol.steps>li{counter-increment:s;position:relative;padding-left:40px;margin:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600}
+ul{margin:4px 0 14px;padding-left:20px}
+li{margin:3px 0}
+.rule{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;margin:14px 0;background:var(--soft)}
+.rule b:first-child{display:block;font-family:'Anuphan',sans-serif;font-size:16px;margin-bottom:2px}
+.rule.wait{border-left-color:var(--amber);background:var(--amber-soft)}
+.rule p:last-child,.rule ul:last-child{margin-bottom:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0 14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.y{color:var(--ok);font-weight:600}.n{color:var(--bad);font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px}
+.foot{font-size:13.5px;color:var(--mute)}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}.toc{display:none}.toc-m{display:block;margin-bottom:24px}.toc-m ol{columns:2;gap:20px;padding-left:20px;font-size:14.5px}}
+@media(max-width:760px){.duo,.duo.phone{grid-template-columns:minmax(0,1fr)}.duo.phone figure{max-width:300px}.route{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.route::before{display:none}.toc-m ol{columns:1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}}
+</style>
+
+<header class="top"><div class="top-in">
+  <h1>คู่มือ IN IDEA NETWORK</h1>
+  <p class="lede">วิธีใช้ระบบใหม่ทั้งหน้าเว็บลูกค้าและหลังบ้าน งานหนึ่งงานเดินผ่าน 6 จุดด้านล่าง แต่ละหัวข้อในคู่มือคือหนึ่งจุด กดที่จุดเพื่อไปยังขั้นตอนนั้น</p>
+  <nav class="route" aria-label="เส้นทางของงานหนึ่งงาน">
+    <a class="stn" href="#leads"><i>1</i><b>คำขอสำรวจ</b><span>ลูกค้ากดจากเว็บ · ฝ่ายขายโทรกลับ</span></a>
+    <a class="stn" href="#projects"><i>2</i><b>โครงการ</b><span>หนึ่งหน้างาน = หนึ่งเลขงาน</span></a>
+    <a class="stn wait" href="#quotes"><i>3</i><b>ใบเสนอราคา</b><span>ฝ่ายขาย · รอลูกค้าตอบ</span></a>
+    <a class="stn wait" href="#reqs"><i>4</i><b>ใบเบิก</b><span>ช่างขอ · หัวหน้าอนุมัติ</span></a>
+    <a class="stn" href="#issue"><i>5</i><b>จ่ายของ</b><span>คลังจ่าย · ตัดสต็อก</span></a>
+    <a class="stn" href="#installs"><i>6</i><b>ติดตั้ง ส่งมอบ</b><span>ช่างบันทึก S/N</span></a>
+  </nav>
+  <div class="roles">อ่านเฉพาะส่วนของคุณ: <a href="#r-tech">ช่าง</a><a href="#r-sales">ฝ่ายขาย</a><a href="#r-stock">คลังสินค้า</a><a href="#r-manager">ผู้จัดการ</a><a href="#r-owner">เจ้าของ</a></div>
+</div></header>
+
+<div class="wrap">
+<nav class="toc" aria-label="สารบัญ"><b>สารบัญ</b><ol>
+  <li><a href="#start">เข้าระบบครั้งแรก</a></li><li><a href="#roles">บทบาทและสิทธิ์</a></li><li><a href="#dash">หน้าแรก</a></li><li><a href="#leads">คำขอสำรวจ</a></li>
+  <li><a href="#projects">ลูกค้าและโครงการ</a></li><li><a href="#quotes">ใบเสนอราคา</a></li><li><a href="#reqs">ใบเบิก: ขอและอนุมัติ</a></li><li><a href="#issue">จ่ายของและตัดสต็อก</a></li>
+  <li><a href="#stock">สินค้าและรับเข้า</a></li><li><a href="#installs">อุปกรณ์ติดตั้ง</a></li><li><a href="#site">หน้าเว็บลูกค้าและผลงาน</a></li><li><a href="#admin">ข้อมูลหลัก ผู้ใช้ ตั้งค่า</a></li>
+  <li><a href="#sheet">ส่งออกเข้าชีต</a></li><li><a href="#faq">แก้ปัญหาที่พบบ่อย</a></li><li><a href="#server">สำหรับผู้ดูแลระบบ</a></li>
+</ol></nav>
+
+<main>
+<details class="toc-m"><summary>สารบัญ</summary><ol>
+  <li><a href="#start">เข้าระบบครั้งแรก</a></li><li><a href="#roles">บทบาทและสิทธิ์</a></li><li><a href="#dash">หน้าแรก</a></li><li><a href="#leads">คำขอสำรวจ</a></li>
+  <li><a href="#projects">ลูกค้าและโครงการ</a></li><li><a href="#quotes">ใบเสนอราคา</a></li><li><a href="#reqs">ใบเบิก: ขอและอนุมัติ</a></li><li><a href="#issue">จ่ายของและตัดสต็อก</a></li>
+  <li><a href="#stock">สินค้าและรับเข้า</a></li><li><a href="#installs">อุปกรณ์ติดตั้ง</a></li><li><a href="#site">หน้าเว็บลูกค้าและผลงาน</a></li><li><a href="#admin">ข้อมูลหลัก ผู้ใช้ ตั้งค่า</a></li>
+  <li><a href="#sheet">ส่งออกเข้าชีต</a></li><li><a href="#faq">แก้ปัญหาที่พบบ่อย</a></li><li><a href="#server">สำหรับผู้ดูแลระบบ</a></li>
+</ol></details>
+
+<section id="start">
+  <h2>เข้าระบบครั้งแรก: ตั้งรหัสของตัวเองก่อนใช้งาน</h2>
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li>เปิด <code>/admin</code> ของเว็บบริษัท ใส่ชื่อผู้ใช้และรหัสชั่วคราวที่เจ้าของหรือผู้จัดการให้</li>
+        <li>ระบบบังคับตั้งรหัสใหม่ทันที อย่างน้อย 10 ตัว ห้ามมีชื่อผู้ใช้หรือคำที่เดาง่าย เช่น password, 12345678</li>
+        <li>บนมือถือ กดเมนูของเบราว์เซอร์ → <b>เพิ่มไปยังหน้าจอหลัก</b> จะได้ไอคอน "IN IDEA ทีม" เปิดเต็มจอเหมือนแอป</li>
+      </ol>
+      <div class="rule wait"><b>ผิดรหัส 5 ครั้ง บัญชีล็อก 15 นาที</b><p>รอ 15 นาทีแล้วลองใหม่ หรือให้เจ้าของกด "ตั้งรหัสใหม่" ในหน้าผู้ใช้และสิทธิ์ ระบบออกจากระบบเองเมื่อไม่ใช้ 8 ชั่วโมง</p></div>
+    </div>
+    <figure><img src="shots/login.jpg" alt="หน้าเข้าสู่ระบบหลังบ้าน" loading="lazy" width="1280" height="800"><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
+  </div>
+  <h3 id="r-owner">เจ้าของ: ตั้งระบบครั้งแรก ทำตามลำดับนี้</h3>
+  <ol class="steps">
+    <li><b>ตั้งค่า</b>: ชื่อนิติบุคคล ที่อยู่ เลขผู้เสียภาษี เบอร์ อีเมล LINE (ใช้เป็นหัวใบเสนอราคาและช่องทางติดต่อบนหน้าเว็บ) อัตรา VAT วันยืนราคา เงื่อนไขชำระ</li>
+    <li><b>ข้อมูลหลัก → ทีมงาน</b>: เพิ่มทุกคน (ได้รหัส E-0001 …) แล้ว <b>จุดเก็บ</b> (คลังหลัก รถช่างแต่ละคัน ได้ W-01 …) และ <b>ผู้จำหน่าย</b></li>
+    <li><b>ผู้ใช้และสิทธิ์</b>: สร้างบัญชีให้แต่ละคน ผูกกับชื่อในทีมงาน เลือกบทบาท แล้วแจ้งรหัสชั่วคราวที่ระบบแสดง (แสดงครั้งเดียว)</li>
+    <li><b>สินค้า & สต็อก → เพิ่มสินค้า</b> หนึ่งรหัสต่อหนึ่งรุ่นต่อหนึ่งหน่วยนับ แล้ว <b>รับสินค้าเข้า</b> แบบ "ยอดตั้งต้น" ให้แต่ละจุดเก็บ</li>
+  </ol>
+</section>
+
+<section id="roles">
+  <h2>บทบาทและสิทธิ์: แต่ละคนเห็นเท่าที่ต้องใช้</h2>
+  <p>ระบบตัดราคาและต้นทุนออกตั้งแต่ฝั่งเซิร์ฟเวอร์ ไม่ใช่แค่ซ่อนบนหน้าจอ ลูกค้าบนหน้าเว็บไม่เห็นสต็อก ราคา หรือต้นทุนเลย</p>
+  <div class="scroll"><table>
+    <thead><tr><th>บทบาท</th><th>ทำได้</th><th>ราคาขาย</th><th>ต้นทุน</th></tr></thead>
+    <tbody>
+      <tr><td>เจ้าของ</td><td>ทุกอย่าง รวมถึงสร้างบัญชีผู้ใช้</td><td class="y">เห็น</td><td class="y">เห็น</td></tr>
+      <tr><td>ผู้จัดการ</td><td>ทุกอย่าง ยกเว้นจัดการบัญชีผู้ใช้ · อนุมัติใบเบิก</td><td class="y">เห็น</td><td class="y">เห็น</td></tr>
+      <tr><td>ฝ่ายขาย</td><td>คำขอสำรวจ ลูกค้า โครงการ ใบเสนอราคา ผลงานหน้าเว็บ ดูสต็อก</td><td class="y">เห็น</td><td class="n">ไม่เห็น</td></tr>
+      <tr><td>คลังสินค้า</td><td>สินค้า รับเข้า จ่ายของตามใบเบิก ขอเบิก อุปกรณ์ติดตั้ง</td><td class="n">ไม่เห็น</td><td class="y">เห็น</td></tr>
+      <tr><td>ช่าง</td><td>ขอเบิก (เห็นเฉพาะใบเบิกตัวเอง) ดูสต็อก บันทึก S/N</td><td class="n">ไม่เห็น</td><td class="n">ไม่เห็น</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="dash">
+  <h2>หน้าแรก: สิ่งที่ต้องทำตอนนี้</h2>
+  <p>หน้าแรกตอบ 3 คำถามทันที: <b>อะไรใกล้หมด</b> (คงเหลือรวมทุกจุดเก็บ ≤ จุดสั่งซื้อ), <b>ใบเบิกไหนรออนุมัติ</b> และ <b>ใบเสนอราคาไหนรอลูกค้าตอบ</b> พร้อมจำนวนวันที่ส่งไป การ์ดที่ขอบเหลืองคือมีงานรอคุณ กดการ์ดหรือรายการเพื่อเปิดดู ปุ่มด้านบนเปิดงานที่ใช้บ่อย: ขอเบิกของ, รับสินค้าเข้า, ใบเสนอราคาใหม่</p>
+  <figure><img src="shots/dash-owner.jpg" alt="หน้าแรกของเจ้าของ" loading="lazy" width="1280" height="1100"><figcaption>หน้าแรกของเจ้าของ (ข้อมูลตัวอย่าง) แต่ละบทบาทเห็นเฉพาะการ์ดที่เกี่ยวกับงานของตัวเอง</figcaption></figure>
+  <div class="duo phone">
+    <div><h3>บนมือถือ</h3><p>แถบเมนูล่างมี 4 เมนูที่ใช้บ่อยของบทบาทนั้น เมนูอื่นอยู่ใต้ปุ่ม <b>เมนู</b> จุดสีแดงบนไอคอนคือจำนวนงานที่รออยู่ ตัวเลขสีเหลืองในเมนูข้างก็เหมือนกัน</p></div>
+    <figure><img src="shots/phone-tech-dash.jpg" alt="หน้าแรกของช่างบนมือถือ" loading="lazy" width="412" height="839"><figcaption>หน้าแรกของช่าง</figcaption></figure>
+  </div>
+</section>
+
+<section id="leads">
+  <h2>คำขอสำรวจ: ลูกค้าที่กด "ขอสำรวจหน้างาน" บนเว็บ</h2>
+  <div class="who"><span id="r-sales">ฝ่ายขาย</span><span>ผู้จัดการ</span></div>
+  <div class="duo">
+    <ol class="steps">
+      <li>เปิด <b>คำขอสำรวจ</b> แท็บ "ใหม่" คือที่ยังไม่มีใครติดต่อ (เลขที่ SR-ปีเดือน-0001)</li>
+      <li>โทรกลับ แล้วเปลี่ยนสถานะเป็น <b>ติดต่อแล้ว</b> หรือ <b>นัดสำรวจ</b> เลือกผู้รับผิดชอบ เขียนบันทึก แล้วกด "บันทึก"</li>
+      <li>เมื่อจะทำงานนี้ กด <b>สร้างลูกค้าและโครงการ</b> ระบบสร้างลูกค้า (C-…) และโครงการสถานะ "สำรวจ" (P-…) ให้ในคลิกเดียว แล้วเปิดโครงการให้ทันที</li>
+      <li>ถ้าไม่ทำ เลือกสถานะ <b>ปิด</b> พร้อมบันทึกเหตุผล</li>
+    </ol>
+    <figure><img src="shots/lead.jpg" alt="รายละเอียดคำขอสำรวจ" loading="lazy" width="1280" height="800"><figcaption>รายละเอียดคำขอ และปุ่มสร้างลูกค้าและโครงการ</figcaption></figure>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>ลูกค้าและโครงการ: หนึ่งหน้างาน = หนึ่งเลขงาน</h2>
+  <p><b>ลูกค้า</b> คือคนหรือบริษัทที่ออกเอกสารให้ ใช้รหัสเดิมเมื่อมีงานใหม่ <b>โครงการ</b> คือหน้างานหนึ่งแห่ง เลขงาน (P-0001) ใช้ผูกใบเสนอราคา ใบเบิก และอุปกรณ์ติดตั้งเข้าด้วยกัน เปิดโครงการแล้วจะเห็นทุกอย่างของงานนั้นในหน้าเดียว รวมถึง <b>วัสดุที่ใช้ไป</b> (เบิก − คืน)</p>
+  <figure><img src="shots/project.jpg" alt="หน้าโครงการ" loading="lazy" width="1280" height="800"><figcaption>โครงการ: ใบเสนอราคา ใบเบิก วัสดุที่ใช้ และ S/N อยู่ที่เดียว มีปุ่ม "สร้าง" และ "ขอเบิกของ" สำหรับงานนี้</figcaption></figure>
+  <div class="rule"><b>สถานะโครงการเปลี่ยนเองตามงาน</b><p>สำรวจ → <b>เสนอราคา</b> (เมื่อทำใบเสนอราคาแรก) → <b>รอติดตั้ง</b> (เมื่อลูกค้าอนุมัติ) → <b>กำลังติดตั้ง</b> (เมื่อจ่ายของครั้งแรก) → ส่งมอบ (กดเองในแก้ไขโครงการ) · โครงการที่ส่งมอบหรือยกเลิกแล้วขอเบิกเพิ่มไม่ได้</p></div>
+</section>
+
+<section id="quotes">
+  <h2>ใบเสนอราคา: ร่าง ตรวจตัวอย่าง ส่ง แล้วบันทึกคำตอบลูกค้า</h2>
+  <div class="who"><span>ฝ่ายขาย</span><span>ผู้จัดการ</span></div>
+  <ol class="steps">
+    <li><b>ใบเสนอราคา → ใบเสนอราคาใหม่</b> (หรือปุ่ม "สร้าง" ในโครงการ) เลือกลูกค้าและโครงการ</li>
+    <li><b>+ อุปกรณ์</b>: เลือกสินค้า ระบบเติมชื่อ หน่วย และราคาขายอ้างอิงให้ แก้ราคาได้ <b>+ ค่าแรง / บริการ</b>: พิมพ์รายละเอียดเอง ยอดรวมและ VAT คำนวณทันทีที่พิมพ์</li>
+    <li>กด <b>บันทึกร่าง</b> ได้เลข QT-ปีเดือน-0001</li>
+    <li>กด <b>ดูตัวอย่าง / PDF</b> ตรวจหน้า A4 (มีป้าย "ร่าง") แล้วกด "พิมพ์ / บันทึก PDF" เลือกปลายทาง <b>บันทึกเป็น PDF</b> ส่งไฟล์ให้ลูกค้า</li>
+    <li>กด <b>ส่งให้ลูกค้าแล้ว</b> → เมื่อลูกค้าตอบ กด <b>ลูกค้าอนุมัติ</b> หรือ <b>ยกเลิก</b></li>
+  </ol>
+  <div class="duo">
+    <figure><img src="shots/quote-edit.jpg" alt="หน้าแก้ไขใบเสนอราคา" loading="lazy" width="1280" height="1000"><figcaption>ร่างใบเสนอราคา: กล้อง 4 ตัว และค่าแรง</figcaption></figure>
+    <figure><img src="shots/quote-print.jpg" alt="ตัวอย่างใบเสนอราคา A4" loading="lazy" width="1280" height="800"><figcaption>ตัวอย่างก่อนออก PDF พร้อมจำนวนเงินตัวอักษรไทย</figcaption></figure>
+  </div>
+  <div class="rule"><b>กติกาที่ระบบคุมให้</b><ul>
+    <li>จำนวนเงิน = ROUND(จำนวน × ราคา, 2) · ยอดสุทธิ = ROUND(รวม × (1 + VAT), 2) สูตรเดียวกับชีต</li>
+    <li>แก้รายการได้เฉพาะตอนเป็น <b>ร่าง</b> ถ้าส่งแล้วต้องแก้ กด <b>กลับเป็นร่าง</b> หรือ <b>คัดลอกเป็นฉบับใหม่</b> (เช่น ฉบับปรับราคา)</li>
+    <li>เมื่อกด "ส่งแล้ว" ชื่อลูกค้าและโครงการบนเอกสารถูกล็อกตามวันที่ส่ง แก้ข้อมูลลูกค้าภายหลังไม่ทำให้เอกสารเก่าเปลี่ยน</li>
+    <li>ส่งไม่ได้ถ้ายังไม่มีรายการ หรือวันยืนราคาเลยมาแล้ว</li>
+  </ul></div>
+</section>
+
+<section id="reqs">
+  <h2>ใบเบิก: ช่างขอจากหน้างาน หัวหน้าหรือผู้จัดการอนุมัติ</h2>
+  <div class="who"><span id="r-tech">ช่าง</span><span id="r-manager">ผู้จัดการ</span></div>
+  <div class="duo phone">
+    <div>
+      <h3>ช่าง: ขอเบิกบนมือถือ</h3>
+      <ol class="steps">
+        <li>แถบล่าง <b>ใบเบิก</b> → <b>ขอเบิกของ</b> (หรือปุ่ม "ขอเบิกของ" ในโครงการ)</li>
+        <li>เลือก <b>โครงการ (เลขงาน)</b> และ <b>เบิกจาก</b> คลังหรือรถช่าง ใส่วันที่ต้องใช้ถ้ามี</li>
+        <li>เลือกสินค้าและจำนวน ระบบแสดงยอดที่มีในจุดเก็บนั้นใต้ช่อง ถ้าเป็นสีแดงคือของไม่พอ เพิ่มบรรทัดได้</li>
+        <li>กด <b>ส่งใบเบิก</b> ได้เลข RQ-ปีเดือน-0001 สถานะ "รออนุมัติ" ยกเลิกเองได้ก่อนจ่ายของ</li>
+      </ol>
+    </div>
+    <figure><img src="shots/phone-req-new.jpg" alt="ฟอร์มขอเบิกบนมือถือ" loading="lazy" width="412" height="839"><figcaption>ขอสาย LAN 150 เมตร สำหรับ P-0001</figcaption></figure>
+  </div>
+  <h3>ผู้จัดการ: อนุมัติ</h3>
+  <div class="duo">
+    <p>เปิดจากการ์ด "ใบเบิกไหนรออนุมัติ" บนหน้าแรก หรือเมนูใบเบิก ตรวจรายการเทียบกับยอดที่มีในจุดเก็บ แล้วกด <b>อนุมัติ</b> หรือ <b>ไม่อนุมัติ</b> (ต้องใส่เหตุผล) การอนุมัติยังไม่ตัดสต็อก แต่ของจะถูกนับเป็น "รอจ่าย" ทำให้ยอด <b>ใช้ได้</b> ลดลงทันที</p>
+    <figure><img src="shots/req-approve.jpg" alt="อนุมัติใบเบิก" loading="lazy" width="1280" height="800"><figcaption>ใบเบิกรออนุมัติ เห็นยอดที่มีในจุดเก็บทุกบรรทัด</figcaption></figure>
+  </div>
+  <div class="rule wait"><b>ผู้ขออนุมัติใบเบิกของตัวเองไม่ได้</b><p>ถึงจะเป็นผู้จัดการก็ตาม ต้องให้อีกคนอนุมัติ ช่างไม่มีปุ่มอนุมัติเลย</p></div>
+</section>
+
+<section id="issue">
+  <h2>จ่ายของ: สต็อกถูกตัดตอนนี้เท่านั้น</h2>
+  <div class="who"><span id="r-stock">คลังสินค้า</span></div>
+  <div class="duo">
+    <ol class="steps">
+      <li>เปิดใบเบิกจากการ์ด "อนุมัติแล้ว รอจ่ายของ" บนหน้าแรก</li>
+      <li>หยิบของจริง ถ้าให้ไม่ครบ แก้ช่อง <b>จ่าย</b> เป็นจำนวนที่ให้จริง</li>
+      <li>กด <b>จ่ายของ (ตัดสต็อก)</b> ระบบลงรายการ "เบิกออก" ด้วยเลขใบเบิกเป็นเลขที่เอกสาร ผูกกับโครงการและผู้ขอ</li>
+    </ol>
+    <figure><img src="shots/req-issue.jpg" alt="จ่ายของตามใบเบิก" loading="lazy" width="1280" height="800"><figcaption>ช่องจ่ายเติมให้ตามที่ขอ แก้ได้ถ้าจ่ายไม่ครบ</figcaption></figure>
+  </div>
+  <div class="rule"><b>ระบบไม่ให้สต็อกติดลบ</b><p>จ่ายเกินของที่มีในจุดเก็บที่เลือกไม่ได้ ถ้ากดจ่ายพร้อมกันหลายเครื่อง สต็อกถูกตัดครั้งเดียว ของที่เหลือจากหน้างาน ให้รับคืนด้วย "รับสินค้าเข้า → คืนของจากหน้างาน"</p></div>
+</section>
+
+<section id="stock">
+  <h2>สินค้าและรับเข้า: คงเหลือ = รับเข้า − เบิกออก</h2>
+  <p>หน้า <b>สินค้า & สต็อก</b> แสดงคงเหลือรวมทุกจุดเก็บ <b>ใช้ได้</b> (คงเหลือ − ที่อนุมัติแล้วรอจ่าย) จุดสั่งซื้อ และสถานะ ปกติ / ถึงจุดสั่งซื้อ / ติดลบ กดสินค้าเพื่อดูยอดแยกแต่ละจุดเก็บและความเคลื่อนไหวล่าสุด แท็บ "รับ / เบิก ล่าสุด" คือสมุดรายวันของคลัง</p>
+  <figure><img src="shots/stock.jpg" alt="หน้าสินค้าและสต็อก" loading="lazy" width="1280" height="800"><figcaption>สินค้า: ค้นหาและกรองตามหมวดหรือสถานะ</figcaption></figure>
+  <div class="duo">
+    <div>
+      <h3>รับสินค้าเข้า มี 3 แบบ</h3>
+      <ul>
+        <li><b>ซื้อเข้า</b>: เลือกผู้จำหน่าย ใส่ต้นทุนจริงต่อหน่วย แนบลิงก์ใบส่งของได้</li>
+        <li><b>ยอดตั้งต้น</b>: ลงได้ <b>ครั้งเดียว</b> ต่อสินค้าต่อจุดเก็บ ตอนเริ่มใช้ระบบ</li>
+        <li><b>คืนของจากหน้างาน</b>: ต้องเลือกโครงการ วัสดุที่ใช้ของโครงการนั้นจะลดลง</li>
+      </ul>
+      <p>สายที่ซื้อเป็นม้วนแต่เบิกเป็นเมตร ให้แปลงเป็นเมตรก่อนลงรับ เช่น 1 ม้วน = 305 เมตร จำนวนรับเข้าเป็นทศนิยมได้ 3 ตำแหน่ง ลงวันที่ล่วงหน้าไม่ได้</p>
+      <h3>เพิ่มสินค้า</h3>
+      <p>รหัสสร้างจากหมวด เช่น LAN-0001, CCTV-0001 หนึ่งรหัสต่อหนึ่งรุ่นต่อหนึ่งหน่วยนับ จำนวนคงเหลือแก้ในหน้าสินค้าไม่ได้ ต้องผ่านรับเข้าหรือใบเบิกเท่านั้น สินค้าที่ไม่ใช้แล้วเอาเครื่องหมาย "ใช้งาน" ออกแทนการลบ</p>
+    </div>
+    <figure><img src="shots/receipt.jpg" alt="รับสินค้าเข้า" loading="lazy" width="1280" height="800"><figcaption>รับสินค้าเข้าแบบซื้อเข้า พร้อมต้นทุนต่อหน่วย</figcaption></figure>
+  </div>
+</section>
+
+<section id="installs">
+  <h2>อุปกรณ์ติดตั้ง: S/N ทุกเครื่องเพื่อย้อนตรวจประกัน</h2>
+  <div class="duo">
+    <div><p>หลังติดตั้ง ช่างบันทึกเครื่องละหนึ่งรายการ: โครงการ สินค้า <b>เลขประจำเครื่อง (S/N)</b> จุดติดตั้ง วันที่ วันสิ้นสุดประกัน และ <b>เลขใบเบิก</b> ที่เบิกของมา แนบลิงก์รูปหรือผลทดสอบได้ สถานะ: ติดตั้งแล้ว / ส่งมอบแล้ว / ส่งเคลม / ถอดคืน</p>
+      <p>ค้นจาก S/N ได้ในหน้าอุปกรณ์ติดตั้ง ระบบไม่ให้ S/N เดียวกันของสินค้าเดียวกันถูกบันทึกซ้ำ (ยกเว้นเครื่องที่ถอดคืนแล้ว) และใบเบิกที่อ้างต้องเป็นของโครงการเดียวกัน</p>
+      <p>เมื่องานเสร็จ เปลี่ยนสถานะโครงการเป็น <b>ส่งมอบ</b> ในแก้ไขโครงการ</p></div>
+    <figure><img src="shots/install.jpg" alt="บันทึกอุปกรณ์ติดตั้ง" loading="lazy" width="1280" height="800"><figcaption>บันทึกอุปกรณ์ติดตั้ง</figcaption></figure>
+  </div>
+</section>
+
+<section id="site">
+  <h2>หน้าเว็บลูกค้าและผลงาน: บริการ 4 หมวด ปุ่มเดียว</h2>
+  <div class="duo phone">
+    <div>
+      <p>หน้าเว็บมี 4 บริการ: <b>เดินสาย LAN / ไฟเบอร์ · กล้องวงจรปิด CCTV · Wi‑Fi / เราเตอร์ · Smart Systems</b> ผลงานจริง ขั้นตอนการทำงาน และปุ่มหลักปุ่มเดียว <b>ขอสำรวจหน้างาน</b> ที่ส่งเข้าเมนูคำขอสำรวจ ลูกค้าได้เลขที่คำขอทันที</p>
+      <p>เบอร์ LINE อีเมล และพื้นที่ให้บริการบนเว็บมาจากหน้า <b>ตั้งค่า</b></p>
+      <h3>เพิ่มผลงานหน้าเว็บ</h3>
+      <p><b>ผลงานหน้าเว็บ → เพิ่มผลงาน</b> เลือกรูปจากมือถือ ระบบย่อเหลือไม่เกิน 1600 px และลบข้อมูลตำแหน่ง (GPS) ในรูปให้ก่อนส่ง เลือกบริการ ใส่ชื่อผลงานและสถานที่ ซ่อนหรือแสดงได้ทุกเมื่อ ใช้เฉพาะรูปที่ลูกค้าอนุญาตให้เผยแพร่</p>
+    </div>
+    <figure><img src="shots/phone-site.jpg" alt="หน้าเว็บลูกค้าบนมือถือ" loading="lazy" width="412" height="839"><figcaption>หน้าเว็บลูกค้าบนมือถือ</figcaption></figure>
+  </div>
+  <figure><img src="shots/site-form.jpg" alt="ฟอร์มขอสำรวจหน้างาน" loading="lazy" width="1280" height="800"><figcaption>ฟอร์มขอสำรวจหน้างาน มีช่องดักบอทและจำกัดการส่งถี่</figcaption></figure>
+</section>
+
+<section id="admin">
+  <h2>ข้อมูลหลัก ผู้ใช้ และตั้งค่า: เจ้าของและผู้จัดการ</h2>
+  <div class="duo">
+    <div>
+      <h3>ข้อมูลหลัก</h3>
+      <p>4 แท็บตรงกับชีต: <b>ทีมงาน</b> (E-…) · <b>ผู้จำหน่าย</b> (V-…) · <b>จุดเก็บ</b> (W-01 คลังหรือรถช่าง) · <b>หมวดระบบ</b> (LAN, FIBER, CCTV, NET, SMART เพิ่มได้) กดแถวเพื่อแก้ไข พนักงานที่เปลี่ยนเป็น "พ้นสภาพ" เข้าระบบไม่ได้ทันที</p>
+      <h3>ผู้ใช้และสิทธิ์ (เฉพาะเจ้าของ)</h3>
+      <p>หนึ่งคนหนึ่งบัญชี เปลี่ยนบทบาทจากรายการได้ทันที <b>ตั้งรหัสใหม่</b> ได้รหัสชั่วคราวที่แสดงครั้งเดียว <b>ปิด</b> บัญชีแล้วผู้นั้นถูกออกจากระบบทุกเครื่อง ต้องมีบัญชีเจ้าของที่ใช้งานอย่างน้อยหนึ่งบัญชีเสมอ</p>
+      <h3>บันทึกการใช้งาน</h3>
+      <p>ทุกการเปลี่ยนแปลงถูกบันทึก: ใคร ทำอะไร กับเอกสารไหน เมื่อไร รวมถึงการเข้าระบบไม่สำเร็จและการส่งออก CSV</p>
+    </div>
+    <figure><img src="shots/users.jpg" alt="ผู้ใช้และสิทธิ์" loading="lazy" width="1280" height="800"><figcaption>ผู้ใช้และสิทธิ์</figcaption></figure>
+  </div>
+</section>
+
+<section id="sheet">
+  <h2>ส่งออกเข้าชีต: CSV คอลัมน์ตรงกับชีตบริษัท</h2>
+  <div class="duo">
+    <ol class="steps">
+      <li>หลังบ้าน → <b>ส่งออกเข้าชีต</b> กด CSV ของแท็บที่ต้องการ เช่น สินค้า รับเบิก ทะเบียนราคา</li>
+      <li>เปิดชีต "IN IDEA NETWORK | สต็อก เบิกจ่าย และใบเสนอราคา" ไปที่แท็บชื่อเดียวกัน</li>
+      <li><b>ไฟล์ → นำเข้า → อัปโหลด</b> เลือกไฟล์ แล้วเลือก <b>แทนที่ชีตปัจจุบัน</b></li>
+    </ol>
+    <figure><img src="shots/export.jpg" alt="ส่งออกเข้าชีต" loading="lazy" width="1280" height="800"><figcaption>ทุกแท็บ จำนวนคอลัมน์และแถว</figcaption></figure>
+  </div>
+  <p>ไม่ส่งออก <code>_บัญชีผู้ใช้</code> (รหัสผ่าน) และ <code>_ตั้งค่า</code> ข้อความที่ขึ้นต้นด้วย = + − @ จะใส่ ' นำหน้าให้ ชีตจึงไม่รันเป็นสูตร ตอนนี้ยังไม่ส่งอัตโนมัติ ต้องกดส่งออกเอง</p>
+</section>
+
+<section id="faq">
+  <h2>แก้ปัญหาที่พบบ่อย</h2>
+  <details><summary>ลืมรหัสผ่าน หรือบัญชีถูกล็อก</summary><p>ให้เจ้าของเปิด ผู้ใช้และสิทธิ์ → <b>ตั้งรหัสใหม่</b> จะได้รหัสชั่วคราวและปลดล็อกทันที ถ้าถูกล็อกจากรหัสผิด 5 ครั้ง รอ 15 นาทีก็ได้</p></details>
+  <details><summary>ไม่เห็นปุ่มอนุมัติในใบเบิก</summary><p>ใบเบิกที่คุณขอเอง อนุมัติเองไม่ได้ และบทบาทช่าง ฝ่ายขาย คลังไม่มีสิทธิ์อนุมัติ ให้ผู้จัดการหรือเจ้าของอนุมัติ</p></details>
+  <details><summary>กดจ่ายของแล้วขึ้นว่า "ไม่พอจ่าย"</summary><p>จุดเก็บที่ใบเบิกเลือกมีของไม่พอ แก้ช่อง "จ่าย" เป็นจำนวนที่มีจริง หรือรับของเข้าจุดเก็บนั้นก่อน ถ้าของอยู่อีกจุดเก็บ ให้ช่างยกเลิกแล้วขอใหม่จากจุดเก็บที่มีของ</p></details>
+  <details><summary>ต้องแก้ใบเสนอราคาที่ส่งไปแล้ว</summary><p>กด <b>กลับเป็นร่าง</b> แก้แล้วส่งใหม่ หรือ <b>คัดลอกเป็นฉบับใหม่</b> ถ้าต้องการเก็บฉบับเดิมไว้ ใบที่อนุมัติหรือยกเลิกแล้วแก้ไม่ได้ ใช้คัดลอกเท่านั้น</p></details>
+  <details><summary>ลงยอดตั้งต้นไม่ได้ ขึ้นว่า "ลงไปแล้ว"</summary><p>สินค้านั้นที่จุดเก็บนั้นมีความเคลื่อนไหวแล้ว ใช้ "ซื้อเข้า" สำหรับของที่เพิ่ม ถ้ายอดผิด ให้ผู้จัดการดูแท็บ "รับ / เบิก ล่าสุด" และบันทึกการใช้งานเพื่อหาว่าลงผิดที่ไหน</p></details>
+  <details><summary>ช่างเลือกโครงการไม่เจอตอนขอเบิก</summary><p>รายการแสดงเฉพาะโครงการที่ยังไม่ส่งมอบหรือยกเลิก ถ้ายังไม่มีโครงการ ให้ฝ่ายขายหรือผู้จัดการสร้างก่อน</p></details>
+  <details><summary>รูปผลงานไม่ขึ้นบนหน้าเว็บ</summary><p>ตรวจว่าผลงานนั้นเป็น "แสดงบนเว็บ" รูปที่ซ่อนอยู่ ลูกค้าเปิดไม่ได้ แม้มีลิงก์ตรง</p></details>
+</section>
+
+<section id="server">
+  <h2>สำหรับผู้ดูแลระบบ: ติดตั้ง สำรองข้อมูล ย้ายจากระบบเดิม</h2>
+  <ul>
+    <li>โค้ดอยู่ในโฟลเดอร์ <code>inidea/</code> ของ repo ใช้ Node.js 22.13 ขึ้นไป ไม่ต้องติดตั้ง package เริ่มด้วย <code>npm start</code></li>
+    <li>ตั้งค่าเซิร์ฟเวอร์: <code>HOST=0.0.0.0</code> <code>HTTPS=1</code> <code>TRUST_PROXY=1</code> <code>DB_PATH</code> บนดิสก์ถาวร และ <code>INI_SETUP_CODE</code> แล้วเปิด <code>/admin</code> ใส่รหัสนี้เพื่อสร้างบัญชีเจ้าของคนแรก</li>
+    <li>ฐานข้อมูลเป็นไฟล์เดียว (<code>inidea.sqlite</code>) สำรองโดยคัดลอกไฟล์นี้ทุกวัน ห้ามนำขึ้น GitHub</li>
+    <li>ตอนนี้เว็บบน Render ยังเป็น<b>ระบบเดิม</b> (<code>app/</code>) เมื่อพร้อมย้าย เปลี่ยน <code>rootDir: app</code> เป็น <code>rootDir: inidea</code> ใน <code>render.yaml</code> ระบบใหม่เริ่มจากฐานข้อมูลว่าง ข้อมูลระบบเดิมไม่ถูกย้ายมาเอง</li>
+    <li>ทดสอบก่อนอัปเดตทุกครั้ง: <code>npm test</code> และ <code>npm run test:ui</code> ลองในเครื่องด้วย <code>npm run dev</code> (มีข้อมูลตัวอย่างและบัญชีทุกบทบาท)</li>
+  </ul>
+  <p class="foot">ภาพในคู่มือใช้ข้อมูลตัวอย่าง (ชื่อที่มีคำว่า "ตัวอย่าง") ไม่ใช่ข้อมูลลูกค้าจริง · คู่มือนี้สำหรับระบบใหม่ ระบบเดิมใช้ <code>docs/manual-sheet/</code></p>
+</section>
+</main>
+</div>

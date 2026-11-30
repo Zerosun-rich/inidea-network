@@ -10,6 +10,8 @@
 
 Node.js ≥ 22.13 · ไม่ใช้ npm package · SQLite ที่มากับ Node · ฟอนต์ในเครื่อง: Inter (อังกฤษ) + Noto Sans Thai (ไทย) + Anuphan (หัวข้อ)
 
+คู่มือผู้ใช้: `../docs/manual-v2/index.html` (ภาพหน้าจอสร้างใหม่ได้ด้วย `node test/manual-shots.e2e.js`)
+
 ## เริ่มใช้ในเครื่อง
 ```bash
 cd inidea

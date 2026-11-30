@@ -137,8 +137,8 @@ dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:14
 .place-pick button[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri-2);color:var(--pri);font-weight:600}
 
 /* sign-in */
-.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.auth-art{background:#0a0f1a url(/assets/img/hero.svg) center 85%/90% auto no-repeat;color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between}
+.auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.auth-art{background:linear-gradient(to top,#0a0f1a 22%,rgba(10,15,26,0) 45%),url(/assets/img/hero.svg) center 50%/min(85%,560px) auto no-repeat,#0a0f1a;color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between}
 .auth-art h1{font-size:clamp(28px,3.4vw,40px);max-width:12em}
 .auth-art .brand{color:#fff;padding:0}
 .auth-art .brand small{color:#b9c2d0}
@@ -158,7 +158,7 @@ dialog.drawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:14
   .topbar b{font-family:var(--display)}
   .main{padding:16px 14px 60px}
   .auth{grid-template-columns:minmax(0,1fr)}
-  .auth-art{min-height:220px;padding:24px}
+  .auth-art{min-height:300px;padding:24px;background-size:auto,min(70%,360px) auto,auto;background-position:0 0,center 55%,0 0}
   .grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .kv{grid-template-columns:100px minmax(0,1fr)}
 }
