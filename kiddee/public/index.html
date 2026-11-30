@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIDDEE Samui Journey · เที่ยวสมุยด้วยรถ EV</title>
+<meta name="description" content="จองทริปเที่ยวเกาะสมุยด้วยรถ EV พร้อมคนขับท้องถิ่น เลือกสถานที่ แพ็กเกจ วันเวลา และคนขับได้เอง">
+<meta name="theme-color" content="#0b3b46">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="/assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#book" data-i18n="skip">ข้ามไปที่การจอง</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/"><img src="/assets/img/mark.svg" alt="" width="34" height="34"><span><b>KIDDEE</b> Samui Journey</span></a>
+    <nav class="nav" aria-label="เมนู">
+      <a href="#packages" data-i18n="nav_packages">แพ็กเกจ</a>
+      <a href="#how" data-i18n="nav_how">ขั้นตอน</a>
+      <a href="#lookup" data-i18n="nav_lookup">ตรวจสอบการจอง</a>
+    </nav>
+    <div class="top-act">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="th" aria-pressed="true">ไทย</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-pri btn-sm hide-sm" href="#book" data-i18n="cta">จองทริป</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="hero-art" src="/assets/img/hero.svg" alt="" width="1600" height="900">
+    <div class="wrap hero-in">
+      <h1 data-i18n="hero_title">เที่ยวสมุยด้วยรถ EV<br>พร้อมคนขับท้องถิ่น</h1>
+      <p class="hero-sub" data-i18n="hero_sub">เลือกสถานที่ที่อยากไป เลือกเวลา แล้วเราพาไปถึงทุกจุดอย่างเงียบ สะอาด และตรงเวลา</p>
+      <a class="btn btn-sun btn-lg" href="#book" data-i18n="hero_cta">เริ่มจองทริป</a>
+      <ul class="facts">
+        <li><b data-i18n="fact1_b">EV ทุกคัน</b><span data-i18n="fact1">ไม่มีควัน ไม่มีเสียงดัง</span></li>
+        <li><b id="fact-seats">3 ที่นั่ง</b><span data-i18n="fact2">ต่อคัน นั่งสบาย</span></li>
+        <li><b data-i18n="fact3_b">ราคาเดียว</b><span data-i18n="fact3">ต่อคัน ไม่คิดตามหัว</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band band-sand" id="packages" aria-labelledby="pk-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="pk-title" data-i18n="pk_title">แพ็กเกจ ราคาต่อคัน</h2><p data-i18n="pk_sub">ยิ่งนานยิ่งไปได้หลายที่ ราคานี้รวมรถ คนขับ และไฟชาร์จแล้ว</p></div>
+      <div class="pk-grid" id="pk-grid"></div>
+      <p class="fine" data-i18n="pk_note">ราคาตัวอย่างสำหรับทดสอบระบบ (DEV)</p>
+    </div>
+  </section>
+
+  <section class="band" id="book" aria-labelledby="bk-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="bk-title" data-i18n="bk_title">จองทริปของคุณ</h2><p data-i18n="bk_sub">6 ขั้นตอน ใช้เวลาประมาณ 2 นาที ราคาและคิวรถตรวจสอบจริงทุกครั้งก่อนยืนยัน</p></div>
+      <div class="book">
+        <ol class="steps" id="steps" aria-label="ขั้นตอนการจอง"></ol>
+        <div class="book-main">
+          <div class="panel" id="step-panel" aria-live="polite"></div>
+        </div>
+        <aside class="summary" id="summary" aria-label="สรุปการจอง"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-sea" id="how" aria-labelledby="how-title">
+    <div class="wrap how">
+      <h2 id="how-title" data-i18n="how_title">จองแล้วเกิดอะไรต่อ</h2>
+      <ol class="how-list">
+        <li><b data-i18n="how1_b">ได้เลขที่การจองทันที</b><span data-i18n="how1">ระบบกันคิวรถและคนขับไว้ให้ 30 นาที</span></li>
+        <li><b data-i18n="how2_b">ชำระและแจ้งเลขอ้างอิง</b><span data-i18n="how2">โอนหรือ PromptPay แล้วใส่เลขอ้างอิงในหน้าการจอง</span></li>
+        <li><b data-i18n="how3_b">ทีมงานยืนยัน</b><span data-i18n="how3">เมื่อตรวจการชำระแล้ว สถานะจะเปลี่ยนเป็น "ยืนยันแล้ว"</span></li>
+        <li><b data-i18n="how4_b">คนขับไปรับตามเวลา</b><span data-i18n="how4">ที่จุดรับที่คุณระบุ พร้อมพาไปทุกสถานที่ที่เลือก</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="lookup" aria-labelledby="lk-title">
+    <div class="wrap lookup">
+      <div><h2 id="lk-title" data-i18n="lk_title">ตรวจสอบการจอง</h2><p data-i18n="lk_sub">ใช้เลขที่การจองและเบอร์โทรที่ใช้จอง เพื่อดูสถานะ แจ้งชำระเงิน หรือยกเลิก</p></div>
+      <form class="card lk-form" id="lk-form" novalidate>
+        <label class="fld"><span data-i18n="lk_id">เลขที่การจอง</span><input id="lk-id" name="booking_id" autocomplete="off" autocapitalize="characters" placeholder="KD261201-ABCD" maxlength="20" required></label>
+        <label class="fld"><span data-i18n="f_phone">เบอร์โทร</span><input id="lk-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required></label>
+        <p class="err" id="lk-err" role="alert"></p>
+        <button class="btn btn-pri" type="submit" data-i18n="lk_btn">ดูการจอง</button>
+      </form>
+      <div id="lk-result"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><a class="logo" href="/"><img src="/assets/img/mark.svg" alt="" width="30" height="30"><span><b>KIDDEE</b> Samui Journey</span></a>
+      <p class="fine" data-i18n="foot_tz">เวลาทั้งหมดเป็นเวลาประเทศไทย (Asia/Bangkok, UTC+7)</p></div>
+    <div id="contact" class="contact"></div>
+    <p class="fine" data-i18n="foot_dev">ระบบทดสอบ (DEV): ข้อมูลตัวอย่างจากชีต KIDDEE · ยังไม่มีการรับชำระเงินจริง</p>
+  </div>
+</footer>
+<div class="mbar" id="mbar" hidden></div>
+</body>
+</html>

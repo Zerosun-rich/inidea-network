@@ -1,0 +1,15 @@
+{
+  "name": "kiddee-samui-journey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KIDDEE Samui Journey — หน้าเว็บจองทริปรถ EV เกาะสมุย (ไทย/อังกฤษ) + หลังบ้านทีมงาน · ไม่ใช้ npm packages",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "SEED_DEV=1 node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "test:ui": "node --disable-warning=ExperimentalWarning test/ui.e2e.js",
+    "user": "node --disable-warning=ExperimentalWarning scripts/create-user.js"
+  }
+}

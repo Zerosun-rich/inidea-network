@@ -1,0 +1,10 @@
+{
+  "name": "KIDDEE Samui Journey",
+  "short_name": "KIDDEE",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b3b46",
+  "lang": "th",
+  "icons": [{ "src": "/assets/img/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3b46"/><stop offset=".55" stop-color="#1d7f86"/><stop offset="1" stop-color="#f3c98b"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa3a0"/><stop offset="1" stop-color="#0b5d63"/></linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3c0"/><stop offset="1" stop-color="#e9cc98"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".6" stop-color="#ffc768" stop-opacity=".9"/><stop offset="1" stop-color="#ffc768" stop-opacity="0"/></radialGradient>
+    <g id="palm"><path d="M0 0c6-60 4-120-8-190" stroke="#0a2a30" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M-8-190c-40-10-80 5-110 30 35-12 70-14 110-26zM-8-190c40-14 85-6 115 20-38-8-75-10-115-20zM-8-190c-20-30-60-45-95-40 35 8 65 20 95 40zM-8-190c22-32 62-42 96-34-34 6-66 16-96 34zM-8-190c-5-35 5-60 25-80-12 28-18 52-25 80z" fill="#0a2a30"/></g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1180" cy="430" r="190" fill="url(#sun)"/>
+  <circle cx="1180" cy="430" r="62" fill="#ffe2a0"/>
+  <!-- far islands -->
+  <path d="M760 520c60-40 120-70 190-62 50 6 80 34 130 40 50 6 90-18 140-14 40 4 60 20 90 36z" fill="#2c8c8d" opacity=".55"/>
+  <path d="M1250 525c40-26 90-40 140-30 40 8 70 22 110 22 40 0 70-10 100-8v16z" fill="#2c8c8d" opacity=".45"/>
+  <!-- Big Buddha on its hill, small and far -->
+  <g fill="#1d6d70" opacity=".8"><path d="M330 525c40-60 110-100 190-96 70 4 110 40 150 96z"/>
+    <path d="M498 440c-3-12 3-22 12-22s15 10 12 22c10 4 16 14 16 26 0 8-4 14-12 16h-32c-8-2-12-8-12-16 0-12 6-22 16-26z"/><path d="M506 412l4-14 4 14z"/></g>
+  <!-- sea -->
+  <rect y="520" width="1600" height="380" fill="url(#sea)"/>
+  <g stroke="#bff3ec" stroke-width="3" stroke-linecap="round" opacity=".35">
+    <path d="M900 560h120M1080 575h70M1220 590h140M960 610h60M1120 630h110M1300 650h90"/></g>
+  <path d="M1000 540h360" stroke="#ffe2a0" stroke-width="6" opacity=".5" stroke-linecap="round"/>
+  <path d="M1040 556h280" stroke="#ffe2a0" stroke-width="4" opacity=".35" stroke-linecap="round"/>
+  <!-- beach and coastal road -->
+  <path d="M0 690c180-40 380-50 600-30 220 20 380 70 600 70 170 0 300-30 400-50v220H0z" fill="url(#sand)"/>
+  <path d="M0 760c220-40 420-46 640-20 230 28 420 70 640 66 130-2 230-16 320-30v124H0z" fill="#2b3a3f"/>
+  <path d="M0 800c220-40 420-46 640-20 230 28 420 70 640 66 130-2 230-16 320-30" stroke="#f6e3c0" stroke-width="5" stroke-dasharray="34 26" fill="none" opacity=".8" transform="translate(0 6)"/>
+  <!-- palms -->
+  <use href="#palm" transform="translate(1300 716) scale(.85) rotate(4)"/>
+  <use href="#palm" transform="translate(1480 726) scale(1.15) rotate(-6)"/>
+  <!-- the EV -->
+  <g transform="translate(900 728) rotate(3)">
+    <ellipse cx="80" cy="66" rx="96" ry="10" fill="#0a1d21" opacity=".45"/>
+    <path d="M0 44c0-14 8-22 22-24l30-4 26-26c6-6 14-8 22-8h52c10 0 18 6 22 14l12 24c14 2 22 10 22 24v14c0 6-4 10-10 10H10C4 68 0 64 0 58z" fill="#f7f4ec"/>
+    <path d="M60 18l24-22c4-4 10-6 16-6h30v28z" fill="#9fe3dc"/><path d="M138-10h12c6 0 10 4 12 8l10 20h-34z" fill="#9fe3dc"/>
+    <path d="M0 46h208" stroke="#14b8a6" stroke-width="6"/>
+    <path d="M110 30l-8 16h10l-4 12 12-18h-10l4-10z" fill="#f59e0b"/>
+    <circle cx="44" cy="66" r="17" fill="#13252a"/><circle cx="44" cy="66" r="7" fill="#c9d4d6"/>
+    <circle cx="164" cy="66" r="17" fill="#13252a"/><circle cx="164" cy="66" r="7" fill="#c9d4d6"/>
+    <rect x="198" y="34" width="12" height="6" rx="3" fill="#ffe2a0"/>
+  </g>
+</svg>

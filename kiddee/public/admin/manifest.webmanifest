@@ -1,0 +1,11 @@
+{
+  "name": "KIDDEE หลังบ้าน",
+  "short_name": "KIDDEE ทีม",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#18181b",
+  "lang": "th",
+  "icons": [{ "src": "/assets/img/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
