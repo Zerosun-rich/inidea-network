@@ -1358,7 +1358,7 @@ function projectSheet(ctx, p, look) {
   const f = {
     customer_id: select([['', '— เลือกลูกค้า —'], ...look.customers.map(c => [c.id, c.id + ' · ' + c.name])], v.customer_id || ''), name: input({ value: v.name || '', maxlength: 160 }),
     system: select([['', '— ไม่ระบุ —'], ...look.categories.map(c => [c.code, c.code + ' · ' + c.name])], v.system || ''), status: select(look.lists.project, v.status || 'สำรวจ'),
-    address: textarea({ rows: 2, value: v.address || '', maxlength: 400 }), map_link: input({ type: 'url', value: v.map_link || '', placeholder: 'https://maps.google.com/…' }),
+    address: textarea({ rows: 2, value: v.address || '', maxlength: 400 }), map_link: input({ type: 'url', value: v.map_link || '', placeholder: 'วางลิงก์ Google Maps' }),
     coordinator: input({ value: v.coordinator || '', maxlength: 80 }), site_phone: input({ type: 'tel', value: v.site_phone || '', maxlength: 20 }),
     owner_id: select([['', '— ไม่ระบุ —'], ...look.employees.map(e => [e.id, e.name])], v.owner_id || ''), start_date: input({ type: 'date', value: v.start_date || '' }), due_date: input({ type: 'date', value: v.due_date || '' })
   };
@@ -1908,7 +1908,7 @@ function pwInput(attrs) {
 }
 function showLogin(message = '') {
   document.title = 'เข้าสู่ระบบ · IN IDEA NETWORK';
-  const user = input({ name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+  const user = input({ name: 'username', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', required: true });
   const [pass, passBox] = pwInput({ name: 'password' });
   const err = h('p', { class: 'err', role: 'alert' }, message);
   const go = btn('เข้าสู่ระบบ', { type: 'submit', kind: 'primary', size: 'block' });
@@ -1920,7 +1920,7 @@ function showLogin(message = '') {
         catch (x) { err.textContent = x.message; pass.select(); return; }
         if (state.me.must_change) showPassword(true); else start();
       });
-    } }, field('ชื่อผู้ใช้', user), field('รหัสผ่าน', passBox), err, go),
+    } }, field('อีเมลพนักงาน หรือชื่อผู้ใช้เดิม', user), field('รหัสผ่าน', passBox), err, go),
     h('p', { class: 'muted', style: { fontSize: '13px', marginTop: '14px' } }, 'ลืมรหัสผ่าน? ให้เจ้าของระบบกด "รีเซ็ตรหัส" ในหน้าทีมงาน'));
   setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) user.focus(); }, 30);
 }
@@ -2070,7 +2070,7 @@ theme(savedTheme());
 if ('serviceWorker' in navigator && !(window.google && window.google.script) && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   navigator.serviceWorker.register('/sw.js', { scope: '/admin' }).catch(() => { /* the app works without it */ });
 (async () => {
-  try { const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; } setMe(d); if (state.me.must_change) showPassword(true); else start(); }
+  try { if (!tokenGet()) { showLogin(); return; } const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; } setMe(d); if (state.me.must_change) showPassword(true); else start(); }
   catch (e) { if (e.status !== 401 && e.status !== 403) showLogin(e.message); }
 })();
 

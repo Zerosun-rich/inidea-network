@@ -62,12 +62,21 @@ const meOut_ = (a, token) => ({ user: { username: a.username, name: a.employeeNa
     level: a.level || '', is_head: !!a.isHead, lead_name: a.leadName || '' },
   perms: Array.from(a.perms), csrf: 'gas', token: token || undefined });
 
+function accountForLogin_(name) {
+  if (!name.includes('@')) return find_('users', 'username', name);
+  if (name.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name)) return null;
+  const matches = rows_('employees').filter(e => String(e.email || '').trim().toLowerCase() === name);
+  if (matches.length !== 1 || !matches[0].id) return null;
+  const accounts = rows_('users').filter(u => u.employee_id === matches[0].id);
+  return accounts.length === 1 ? accounts[0] : null;
+}
+
 function login_(username, password) {
-  const name = String(username || '').trim().toLowerCase().slice(0, 40), pw = String(password || '').slice(0, 200);
+  const name = String(username || '').trim().toLowerCase(), pw = String(password || '').slice(0, 200);
   const cache = CacheService.getScriptCache(), burst = Number(cache.get('login-fail') || 0);
   if (burst > 300) fail_('มีการเข้าสู่ระบบผิดจำนวนมาก กรุณารอ 10 นาที', 429); // all accounts together; each account also locks after 5
   return withLock_(() => {
-    const u = find_('users', 'username', name);
+    const u = accountForLogin_(name);
     const ok = verifyPassword_(pw, u ? u.pass : 'pbkdf2$' + PW_ITER + '$AAAAAAAAAAAAAAAAAAAAAA$x'); // same work whether or not the user exists
     if (u && Number(u.locked_until) > Date.now()) fail_('ลองเข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาที', 429);
     if (!u || !ok || !isTrue_(u.active)) {
@@ -78,7 +87,7 @@ function login_(username, password) {
         update_('users', u);
         audit_({ username: u.username }, f >= LOCK_AFTER ? 'ล็อกบัญชีชั่วคราว (รหัสผิด 5 ครั้ง)' : 'เข้าสู่ระบบไม่สำเร็จ', 'user', u.id);
       }
-      fail_('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 401);
+      fail_('ข้อมูลเข้าสู่ระบบหรือรหัสผ่านไม่ถูกต้อง', 401);
     }
     u.failed = 0; u.locked_until = 0; u.last_login = nowIso_();
     update_('users', u);

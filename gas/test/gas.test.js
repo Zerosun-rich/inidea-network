@@ -391,3 +391,13 @@ test('อุปกรณ์ติดตั้ง: S/N batch into the company tab
   // without S/N: a count of rows
   assert.equal(ok(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, count: 2 })).ids[1], 'INS-00005');
 });
+
+test('linked employee email signs into the existing account with the existing password', () => {
+  const { api, ok, owner, user } = boot();
+  const employee = ok(api(owner, 'POST', '/api/admin/employees', { name: 'Email Test', email: 'staff@example.com' }));
+  user('techmail', 'tech', employee.id);
+  const signIn = (username, password) => api('', 'POST', '/api/auth/login', { username, password });
+  assert.equal(ok(signIn(' STAFF@EXAMPLE.COM ', pwOf('techmail'))).user.username, 'techmail');
+  assert.equal(signIn('staff@example.com', 'wrong password').status, 401);
+  assert.equal(signIn('missing@example.com', pwOf('techmail')).status, 401);
+});
