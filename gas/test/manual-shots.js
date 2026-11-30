@@ -93,6 +93,11 @@ const server = http.createServer((req, res) => {
         ['#/settings', 'settings'], ['#/audit', 'audit'], ['#/export', 'sheet']]) { await go(p, hash); await shot(p, name); }
       await go(p, '#/stock'); await p.click('button:has-text("เพิ่มสินค้า")'); await p.waitForSelector('.sheet'); await p.waitForTimeout(400); await shot(p, 'product-new'); await p.keyboard.press('Escape');
       await go(p, '#/team'); await p.click('button:has-text("เพิ่มบัญชี")').catch(() => {}); await p.waitForTimeout(500); if (await p.locator('.sheet').count()) await shot(p, 'user-new');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      await p.click('td:has-text("E-0006")'); await p.waitForSelector('.sheet select'); await p.waitForTimeout(500); await shot(p, 'emp-level'); await p.keyboard.press('Escape');
+      // ภาพรวมผู้บริหาร: the top, then the team table
+      await go(p, '#/exec'); await p.locator('.cc-col').last().hover(); await p.waitForTimeout(200); await shot(p, 'exec');
+      await p.evaluate(() => [...document.querySelectorAll('.card-h h2')].find(e => e.textContent === 'ทีมงาน').scrollIntoView({ block: 'start' })); await p.mouse.move(5, 5); await p.waitForTimeout(300); await shot(p, 'exec-team');
       await s.ctx.close();
     }
     let reqId;
@@ -105,6 +110,12 @@ const server = http.createServer((req, res) => {
       await p.click('button[type=submit]'); await p.waitForFunction(() => /^#\/reqs\/RQ-/.test(location.hash)); await p.waitForSelector('.page-h .badge'); await p.waitForTimeout(400);
       reqId = (await p.evaluate(() => location.hash)).split('/').pop(); await shot(p, 'req-sent'); await p.waitForTimeout(3800); // let the toast go
       await p.click('.bottom button:has-text("เมนู")'); await p.waitForSelector('.sheet'); await p.waitForTimeout(400); await shot(p, 'menu-phone');
+      await p.keyboard.press('Escape'); await go(p, '#/myteam'); await shot(p, 'myteam'); // ช่างต้น is the sample หัวหน้าช่าง
+      await s.ctx.close();
+    }
+    { // a ลูกน้อง: งานของฉัน
+      const s = await signIn('tech2', PHONE); await login(s, 'tech2'); const p = s.p;
+      await go(p, '#/mywork'); await shot(p, 'mywork');
       await s.ctx.close();
     }
     { // manager approves
