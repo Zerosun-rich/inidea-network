@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-label="Access Point Wi‑Fi">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E8EE"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1E5EC"/><stop offset="1" stop-color="#BFC6D1"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2F7BFF" stop-opacity=".55"/><stop offset="1" stop-color="#2F7BFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0B1220" stop-opacity=".2"/><stop offset="1" stop-color="#0B1220" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g fill="none" stroke="#2F7BFF" stroke-linecap="round">
+    <path d="M190 150 A170 120 0 0 1 450 150" stroke-width="10" stroke-opacity=".18"/>
+    <path d="M230 166 A120 84 0 0 1 410 166" stroke-width="10" stroke-opacity=".32"/>
+    <path d="M268 182 A72 50 0 0 1 372 182" stroke-width="10" stroke-opacity=".55"/>
+  </g>
+  <ellipse cx="320" cy="380" rx="210" ry="26" fill="url(#sh)"/>
+  <ellipse cx="320" cy="300" rx="200" ry="70" fill="url(#side)"/>
+  <rect x="120" y="270" width="400" height="30" fill="url(#side)"/>
+  <ellipse cx="320" cy="270" rx="200" ry="70" fill="url(#top)" stroke="#D3D9E1" stroke-width="2"/>
+  <ellipse cx="320" cy="270" rx="150" ry="50" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity=".9"/>
+  <ellipse cx="320" cy="270" rx="64" ry="22" fill="url(#glow)"/>
+  <ellipse cx="320" cy="270" rx="34" ry="11.5" fill="none" stroke="#2F7BFF" stroke-width="5"/>
+  <circle cx="320" cy="214" r="9" fill="#2F7BFF"/>
+</svg>

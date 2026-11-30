@@ -1,0 +1,15 @@
+{
+  "name": "inidea-network-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "IN IDEA NETWORK (ระบบใหม่) — หน้าเว็บลูกค้า + หลังบ้าน สต็อก ใบเบิก ใบเสนอราคา · ไม่ใช้ npm packages",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "SEED_DEV=1 node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "test:ui": "node --disable-warning=ExperimentalWarning test/ui.e2e.js",
+    "user": "node --disable-warning=ExperimentalWarning scripts/create-user.js"
+  }
+}
