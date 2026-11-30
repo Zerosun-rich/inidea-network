@@ -9,9 +9,11 @@ const SID = process.env.INI_SCRIPT_ID || (fs.existsSync(path.join(__dirname, '.s
 if (!/^[A-Za-z0-9_-]{20,}$/.test(SID)) { console.error('ใส่ ID ของโปรเจกต์ Apps Script ในไฟล์ gas/.script-id ก่อน'); process.exit(2); }
 const API = 'https://script.googleapis.com/v1/projects/' + SID;
 const SRC = path.join(__dirname, 'src'), LIVE = path.join(__dirname, '.live'), LEDGER = path.join(__dirname, '.pushed.json');
-const rc = path.join(os.homedir(), '.clasprc.json'), cfg = JSON.parse(fs.readFileSync(rc, 'utf8'));
+// sign-in: clasp's ~/.clasprc.json; without it (a cloud session whose proxy signs requests to script.googleapis.com) a placeholder token
+const rc = path.join(os.homedir(), '.clasprc.json'), cfg = fs.existsSync(rc) ? JSON.parse(fs.readFileSync(rc, 'utf8')) : null;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 async function token() {
+  if (!cfg) return 'proxy-signs-this';
   if (cfg.token.expiry_date > Date.now() + 60000) return cfg.token.access_token;
   const r = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', body: new URLSearchParams({ client_id: cfg.oauth2ClientSettings.clientId, client_secret: cfg.oauth2ClientSettings.clientSecret, refresh_token: cfg.token.refresh_token, grant_type: 'refresh_token' }) })).json();
   if (!r.access_token) throw new Error('sign-in refresh failed: ' + (r.error || 'unknown'));
