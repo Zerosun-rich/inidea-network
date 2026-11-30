@@ -313,13 +313,14 @@ async function quoteEditor(id, presetCustomer, presetProject) {
   const fillProjects = () => { mount(proj, [['', '— ไม่ระบุโครงการ —'], ...projects.filter(p => p.customer_id === cust.value).map(p => [p.id, `${p.id} · ${p.name}`])].map(([k, t]) => h('option', { value: k, selected: k === (proj.value || q.project_id) }, t))); };
   fillProjects();
   const date = input({ type: 'date', value: q.date, disabled: !editable }), valid = input({ type: 'date', value: q.valid_until, disabled: !editable });
-  const vat = select({ disabled: !editable, onchange: () => sum() }, [[0.07, 'VAT 7%'], [0, 'ไม่มี VAT']], q.vat_rate);
+  const vatOpts = [...new Set([Number(META.vat_rate), Number(q.vat_rate), 0])].map(v => [v, v ? `VAT ${Math.round(v * 1000) / 10}%` : 'ไม่มี VAT']);
+  const vat = select({ disabled: !editable, onchange: () => sum() }, vatOpts, q.vat_rate);
   const terms = h('textarea.in', { disabled: !editable, maxlength: 300, placeholder: 'ค่าเริ่มต้นจากหน้าตั้งค่า' }, q.payment_terms ?? '');
   const note = h('textarea.in', { disabled: !editable, maxlength: 1000 }, q.note || '');
   const totalsBox = h('dl.totals');
   const sum = () => {
     const sub = r2(st.lines.reduce((s, l) => s + r2((Number(l.qty) || 0) * (Number(l.unit_price) || 0)), 0)), net = r2(sub * (1 + Number(vat.value)));
-    mount(totalsBox, h('dt', 'รวมก่อนภาษี'), h('dd', money(sub)), h('dt', `VAT ${Math.round(Number(vat.value) * 100)}%`), h('dd', money(net - sub)), h('dt.net', 'ยอดสุทธิ'), h('dd.net', money(net)));
+    mount(totalsBox, h('dt', 'รวมก่อนภาษี'), h('dd', money(sub)), h('dt', `VAT ${Math.round(Number(vat.value) * 1000) / 10}%`), h('dd', money(net - sub)), h('dt.net', 'ยอดสุทธิ'), h('dd.net', money(net)));
   };
   const linesBody = h('tbody');
   const drawLines = () => {
@@ -485,7 +486,7 @@ function productDialog(p) {
     submit: b => post('/products', b), saved: r => { toast('บันทึกแล้ว ' + r.id); route(); } });
 }
 async function receiptDialog() {
-  const [products, projects] = await Promise.all([get('/products'), get('/projects?open=1')]);
+  const [products, projects] = await Promise.all([get('/products'), get('/projects')]);
   const st = { lines: [{ product_id: '', qty: '', unit_cost: '' }], token: newKey() };
   const err = h('p.err', { role: 'alert' });
   const src = select({ onchange: () => { supWrap.hidden = src.value !== 'purchase'; projWrap.hidden = src.value !== 'return'; } }, [['purchase', 'ซื้อเข้า'], ['opening', 'ยอดตั้งต้น (ครั้งเดียวต่อสินค้าต่อจุดเก็บ)'], ['return', 'คืนของจากหน้างาน']], 'purchase');

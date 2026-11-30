@@ -82,14 +82,14 @@ const DEFAULT_SETTINGS = {
 
 /* ---------- roles → permissions (same as the Node version) ---------- */
 const ALL_PERMS = ['dash:view', 'leads:view', 'leads:edit', 'crm:view', 'crm:edit', 'projects:pick', 'stock:view', 'cost:view', 'price:view', 'stock:receive', 'products:edit',
-  'req:create', 'req:approve', 'req:issue', 'req:all', 'quotes:view', 'quotes:edit', 'portfolio:edit', 'team:view', 'users:manage', 'settings:edit', 'audit:view', 'export:sheet', 'exec:view'];
+  'req:create', 'req:approve', 'req:issue', 'req:all', 'quotes:view', 'quotes:edit', 'portfolio:edit', 'installs:edit', 'team:view', 'users:manage', 'settings:edit', 'audit:view', 'export:sheet', 'exec:view'];
 // 'team:lead' is not a role right: an account gets it while its employee is a หัวหน้า (Auth.gs actorFor_)
 const ROLE_PERMS = {
   owner: ALL_PERMS,
   admin: ALL_PERMS.filter(p => p !== 'users:manage'),
   sales: ['dash:view', 'leads:view', 'leads:edit', 'crm:view', 'crm:edit', 'projects:pick', 'stock:view', 'price:view', 'quotes:view', 'quotes:edit', 'team:view'],
-  stock: ['dash:view', 'projects:pick', 'stock:view', 'cost:view', 'stock:receive', 'products:edit', 'req:create', 'req:issue', 'req:all', 'team:view'],
-  tech: ['dash:view', 'projects:pick', 'stock:view', 'req:create']
+  stock: ['dash:view', 'projects:pick', 'stock:view', 'cost:view', 'stock:receive', 'products:edit', 'req:create', 'req:issue', 'req:all', 'installs:edit', 'team:view'],
+  tech: ['dash:view', 'projects:pick', 'stock:view', 'req:create', 'installs:edit']
 };
 const COST_FIELDS = ['cost_ref', 'unit_cost', 'stock_value', 'cost_total', 'margin', 'last_cost'];
 /** Remove cost / selling price from any nested data the user may not see. */

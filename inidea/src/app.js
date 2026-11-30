@@ -212,7 +212,7 @@ function dashboard(db, actor) {
     out.quotes_waiting = quotes.listQuotes(db, { status: 'ส่งแล้ว' }).map(x => ({ ...x, days: Math.max(0, Math.round((Date.parse(today) - Date.parse(String(x.sent_at).slice(0, 10))) / 864e5)) }));
     out.kpi.quotes_waiting = out.quotes_waiting.length;
     out.kpi.quotes_waiting_value = out.quotes_waiting.reduce((s, x) => s + x.net, 0);
-    out.kpi.won_month = db.prepare("SELECT COALESCE(SUM(net),0) AS n FROM quotes WHERE status='อนุมัติ' AND substr(decided_at,1,7)=?").get(m0).n;
+    out.kpi.won_month = db.prepare("SELECT net, decided_at FROM quotes WHERE status='อนุมัติ'").all().filter(x => x.decided_at && bkkDate(Date.parse(x.decided_at)).slice(0, 7) === m0).reduce((s, x) => s + x.net, 0);
     out.kpi.drafts = db.prepare("SELECT COUNT(*) AS n FROM quotes WHERE status='ร่าง'").get().n;
   }
   if (can('leads:view')) { out.leads = crm.listLeads(db, { status: 'ใหม่' }).slice(0, 10); out.kpi.leads_new = db.prepare("SELECT COUNT(*) AS n FROM leads WHERE status='ใหม่'").get().n; }

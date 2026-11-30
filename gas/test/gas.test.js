@@ -195,9 +195,11 @@ test('the sheet menu only works for an editor with the sheet open; web visitors 
   const src = fs.readdirSync(path.join(__dirname, '..', 'src')).filter(f => f.endsWith('.gs')).map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
   const callable = [...src.matchAll(/^(?:async\s+)?function\s+([\w$]+)/gm)].map(m => m[1]).filter(n => !n.endsWith('_')).sort();
   assert.deepEqual(callable, ['api', 'doGet', 'doPost', 'iniMenuLink', 'iniMenuLinks', 'iniMenuOpenLimits', 'iniMenuResetOwner', 'iniMenuSetup', 'iniMenuUnlink', 'onOpen', 'publicSite', 'publicSurvey']);
-  assert.equal(g.run('doGet', { parameter: { page: 'admin' } }).file, 'Admin');
-  assert.equal(g.run('doGet', { parameter: {} }).file, 'Site');
-  assert.equal(g.run('doGet', { parameter: { page: '../x' } }).file, 'Site');
+  const isAdmin = o => /<div id="root">/.test(o.html), isSite = o => /id="survey-form"/.test(o.html);
+  assert.ok(isAdmin(g.run('doGet', { parameter: { page: 'admin' } })));
+  assert.ok(isSite(g.run('doGet', { parameter: {} })));
+  assert.ok(isSite(g.run('doGet', { parameter: { page: '../x' } })));
+  assert.doesNotMatch(g.run('doGet', { parameter: {} }).html, /%%WEB_URL%%/, 'the web-app link is filled in');
 });
 
 test('text stays text in the company sheet (phones, codes that look like dates, formulas)', () => {
@@ -301,7 +303,7 @@ test('linked to the server version: one-time pairing, signed pushes only, the sh
   assert.equal(g.call('api', 'POST', '/api/auth/login', { username: 'owner', password: 'x' }, '').status, 410);
   assert.match(g.call('publicSurvey', { services: ['cctv'], name: 'x', phone: '0811111111', area: 'x', consent: true, elapsed: 5000 }).error, /ระบบย้ายไปที่/);
   g.asEditor(); g.run('iniMenuUnlink'); g.asVisitor();
-  assert.equal(g.run('doGet', { parameter: {} }).file, 'Site', 'unlinked: the sheet version works again');
+  assert.match(g.run('doGet', { parameter: {} }).html, /id="survey-form"/, 'unlinked: the sheet version works again');
   assert.match(send({ products }).error, /ไม่ได้เชื่อม/);
 });
 
@@ -358,4 +360,38 @@ test('team structure in ทีมงาน G:H, heads approve only their ลู�
   assert.deepEqual(ex.teams[1].names, ['ช่าง ซี (ตัวอย่าง)', 'ขาย ดี (ตัวอย่าง)']); assert.equal(ex.teams[1].sales_month, 4280);
   assert.equal(ex.top_customers[0].value, 4280); assert.equal(ex.overdue[0].id, p);
   assert.equal(ok(api(admin, 'GET', '/api/admin/team?lead=' + eHead)).pending.length, 1, 'the head\'s own request still waits for a manager');
+});
+
+test('new screens (/api/v2): what each role sees, installed devices into อุปกรณ์ติดตั้ง, categories into หมวดระบบ', () => {
+  const { g, api, ok, owner, user } = boot();
+  const emp = name => ok(api(owner, 'POST', '/api/v2/master/employees', { name, duty: 'ทดสอบ', status: 'ใช้งาน' })).id;
+  const tech = user('tech', 'tech', emp('ช่าง (ตัวอย่าง)')), sales = user('sales', 'sales', emp('ขาย (ตัวอย่าง)')), stock = user('stock', 'stock', emp('คลัง (ตัวอย่าง)'));
+  const meta = ok(api(owner, 'GET', '/api/v2/meta'));
+  assert.ok(meta.sheet_url && meta.role_label.admin === 'ผู้จัดการ' && meta.install_status.length === 4);
+  assert.equal(ok(api(tech, 'GET', '/api/v2/meta')).sheet_url, '', 'only roles that may open the sheet get its link');
+  const p = ok(api(owner, 'POST', '/api/v2/products', { category: 'CCTV', name: 'กล้อง (ตัวอย่าง)', unit: 'ตัว', cost_ref: 1000, price_ref: 1800, reorder_point: 1 })).id;
+  const pick = t => ok(api(t, 'GET', '/api/v2/products')).find(x => x.id === p);
+  assert.ok(!('cost_ref' in pick(tech)) && !('price_ref' in pick(tech)));
+  assert.ok('price_ref' in pick(sales) && !('cost_ref' in pick(sales)));
+  assert.ok('cost_ref' in pick(stock) && !('price_ref' in pick(stock)));
+  assert.equal(pick(owner).status, 'ถึงจุดสั่งซื้อ', 'nothing in stock yet, reorder point 1');
+  assert.equal(api(tech, 'GET', '/api/v2/quotes').status, 403);
+  assert.equal(api(tech, 'GET', '/api/v2/users').status, 403);
+  assert.equal(api(sales, 'POST', '/api/v2/master/categories', { code: 'X1', name: 'x' }).status, 403);
+  const c = ok(api(sales, 'POST', '/api/v2/customers', { name: 'ลูกค้า (ตัวอย่าง)', phone: '0811111111' })).id;
+  const proj = ok(api(sales, 'POST', '/api/v2/projects', { customer_id: c, name: 'งานกล้อง (ตัวอย่าง)', status: 'สำรวจ' })).id;
+  const short = ok(api(tech, 'GET', '/api/v2/projects'))[0];
+  assert.ok(short.id === proj && !('customer_id' in short), 'technicians get the short project list');
+  const i = ok(api(tech, 'POST', '/api/v2/installs', { project_id: proj, product_id: p, serial: 'SN-0001', spot: 'หน้าร้าน' })).id;
+  assert.equal(i, 'I-0001');
+  assert.ok(rowsOf(g, 'อุปกรณ์ติดตั้ง').some(r => r.v[0] === 'I-0001' && String(r.v[3]) === 'SN-0001'));
+  assert.equal(api(tech, 'POST', '/api/v2/installs', { project_id: proj, product_id: p, serial: 'SN-0001' }).status, 400, 'same S/N twice');
+  assert.equal(ok(api(owner, 'GET', '/api/v2/projects/' + proj)).installs.length, 1);
+  assert.equal(ok(api(owner, 'POST', '/api/v2/master/categories', { code: 'solar', name: 'โซลาร์ (ตัวอย่าง)' })).id, 'SOLAR');
+  assert.ok(rowsOf(g, 'หมวดระบบ').some(r => r.v[0] === 'SOLAR'));
+  const q = ok(api(sales, 'POST', '/api/v2/quotes', { customer_id: c, project_id: proj, lines: [{ product_id: p, qty: 2, unit_price: 1800 }] })).id;
+  const full = ok(api(sales, 'GET', '/api/v2/quotes/' + q));
+  assert.deepEqual([full.subtotal, full.vat_amount, full.net, full.baht_text], [3600, 252, 3852, 'สามพันแปดร้อยห้าสิบสองบาทถ้วน']);
+  assert.deepEqual(full.moves, ['ส่งแล้ว', 'ยกเลิก']);
+  assert.ok(!('cost_total' in full), 'sales never gets the cost of a quotation');
 });

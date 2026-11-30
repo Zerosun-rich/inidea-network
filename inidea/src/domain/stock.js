@@ -5,7 +5,8 @@ import { tx, nextId, once, audit } from '../db.js';
 import { text, num, round2, round3, bkkDate, nowIso, fail, ymd, link, token } from '../util.js';
 
 const EPS = 1e-9;
-export const stockStatus = (balance, reorder) => balance < -EPS ? 'ติดลบ' : reorder > 0 && balance <= reorder + EPS ? 'ถึงจุดสั่งซื้อ' : 'ปกติ';
+// same as the sheet: IF(G<0,"ติดลบ",IF(G<=D,"ถึงจุดสั่งซื้อ","ปกติ")) — out of stock with reorder point 0 counts too
+export const stockStatus = (balance, reorder) => balance < -EPS ? 'ติดลบ' : balance <= reorder + EPS ? 'ถึงจุดสั่งซื้อ' : 'ปกติ';
 
 /** product_id → { received, issued, balance, byLoc } */
 export function stockMap(db) {

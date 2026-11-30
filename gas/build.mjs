@@ -1,120 +1,120 @@
 #!/usr/bin/env node
 /**
- * Build src/Site.html and src/Admin.html for Apps Script from the Node version's front end (../app/public).
- * The pages are the same code, bundled into one file each (Apps Script serves HTML files, not folders):
- *  - ES modules → one classic script (each module in its own function scope, imports become lookups)
- *  - fetch('/api/…') → google.script.run.api(method, path, body, token); the sign-in token lives in localStorage
+ * Build src/Site.html and src/Admin.html for Apps Script from the new system's front end (../inidea/public).
+ * Same screens as the Node version, bundled into one file each (Apps Script serves HTML files, not folders):
+ *  - ES modules → one classic script; api() → google.script.run (publicSite / publicSurvey / api with a signed token in localStorage)
+ *  - team routes /api/admin/… → /api/v2/… (src/V2.gs); permission names of the sheet version are given the new screens' names
  *  - CSS inlined, pictures as data: URIs, fonts from Google Fonts (same families as the self-hosted ones)
- *  - things a page inside Apps Script's frame cannot do are swapped: print route → srcdoc preview + PDF in Drive,
- *    CSV export → link to the company sheet, window.confirm → the app's own dialog
- * Every patch must match exactly once, so a change in ../app/public fails the build instead of shipping silently.
+ *  - what a page inside Apps Script's frame cannot do is swapped: quotation print page → preview in a dialog + PDF in Drive,
+ *    CSV export → link to the company sheet (it IS the database here), service worker → none
+ * Every patch must match exactly once, so a change in ../inidea/public fails the build instead of shipping silently.
  * Usage: node build.mjs
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
-const PUB = path.resolve(HERE, '../app/public');
-const OUT = path.resolve(HERE, 'src');
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PUB = path.resolve(HERE, '../inidea/public'), OUT = path.resolve(HERE, 'src');
 const read = f => fs.readFileSync(path.join(PUB, f), 'utf8').replace(/^﻿/, '');
-const FONTS = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap';
+const IMG = name => 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(PUB, 'assets/img', name)).toString('base64');
+// the 4 services as the Node server sends them (inidea/src/domain/site.js) — read from the source, not copied by hand
+const siteSrc = fs.readFileSync(path.resolve(HERE, '../inidea/src/domain/site.js'), 'utf8');
+const SERVICE_INFO = JSON.stringify(Function('return ' + /export const SERVICE_INFO = (\[[\s\S]*?\n\]);/.exec(siteSrc)[1])());
 
 /* ---------- patches: [file, find, replace] — each find must occur exactly once ---------- */
 const PATCHES = [
-  /* admin shell: server calls through google.script.run, token kept on the device */
-  ['assets/admin/app.js', "import { h, $, icon, btn, field, input, toast, sheet, busy, ROLE } from './ui.js';",
-    "import { h, $, icon, btn, field, input, toast, sheet, busy, confirmBox, ROLE } from './ui.js';"],
-  ['assets/admin/app.js', { from: '/* ---------- API: JSON, CSRF header on changes, sign-in again on 401 ---------- */', to: 'const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.csrf = d.csrf; };' },
-    `/* ---------- API: google.script.run → api(method, path, body, token); sign in again on 401 ---------- */
-export class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
-const TOKEN_KEY = 'ini-token';
-function tokenGet() { try { return localStorage.getItem(TOKEN_KEY) || state.token || ''; } catch { return state.token || ''; } }
-function tokenSet(t) { state.token = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } }
-export async function api(method, path, body) {
+  /* dom.js: one server call for everything */
+  ['assets/dom.js', { from: '/** JSON API. Team requests send the session\'s CSRF token; errors come back in Thai and English. */', to: '\nexport const baht' },
+    `/** Server calls through google.script.run: the public site uses publicSite / publicSurvey, the team uses api(method, path, body, token). */
+const TOKEN_KEY = 'ini2-token';
+let memToken = '';
+const tokenGet = () => { try { return localStorage.getItem(TOKEN_KEY) || memToken; } catch { return memToken; } };
+const tokenSet = t => { memToken = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } };
+export const setCsrf = () => {};
+const err = (msg, status, extra) => Object.assign(new Error(msg), { status }, extra || {});
+export async function api(path, { method = 'GET', body } = {}) {
   let r;
-  try { r = await gasCall('api', method, path, body === undefined ? null : body, tokenGet()); }
-  catch { throw new ApiError('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 0); }
-  const status = (r && r.status) || 500, data = r ? r.data : null;
-  if (status === 401 && !path.startsWith('/api/auth/login')) { tokenSet(''); const was = !!state.me; state.me = null; showLogin(was ? 'หมดเวลาใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง' : ''); throw new ApiError('กรุณาเข้าสู่ระบบ', 401); }
-  if (status === 403 && data && data.must_change) { showPassword(true); throw new ApiError(data.error, 403); }
-  if (status !== 200) throw new ApiError((data && data.error) || 'เกิดข้อผิดพลาด (' + status + ')', status);
+  if (path === '/api/public/site') {
+    try { r = await gasCall('publicSite'); } catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+    const c = r.company || {};
+    return { company: { name: c.company_name, phone: c.company_phone, email: c.company_email, line: c.company_line, service_area: c.service_area, address: '' },
+      services: SERVICE_INFO, portfolio: r.portfolio || [] };
+  }
+  if (path === '/api/public/survey') {
+    try { r = await gasCall('publicSurvey', body); } catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+    if (!r || r.error || !r.id) throw err((r && r.error) || 'ส่งไม่สำเร็จ กรุณาลองใหม่', 400);
+    return r;
+  }
+  try { r = await gasCall('api', method, path.replace(/^\\/api\\/admin\\//, '/api/v2/'), body === undefined ? null : body, tokenGet()); }
+  catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+  const status = (r && r.status) || 500, data = (r && r.data) || {};
+  if (data.token) tokenSet(data.token);
+  if (path === '/api/auth/logout' || status === 401) tokenSet('');
+  if (status !== 200) throw err(data.error || 'เกิดข้อผิดพลาด (' + status + ')', status, { mustChange: data.must_change });
   return data;
-}
-const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.csrf = d.csrf; if (d.token) tokenSet(d.token); };`],
-  ['assets/admin/app.js', "state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }",
-    "tokenSet(''); state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }"],
-  ['assets/admin/app.js', "const d = await api('GET', '/api/auth/me'); if (!d.user) { if (d.setup) showSetup(); else showLogin(); return; }",
-    "const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; }"],
-  ['assets/admin/app.js', `    if (!window.confirm('ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?')) { history.replaceState(null, '', lastHash); return; }`,
-    `    history.replaceState(null, '', lastHash);
-    if (!(await confirmBox('ออกจากใบเสนอราคา?', 'ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?', { ok: 'ออกโดยไม่บันทึก', kind: 'danger' }))) return;
-    history.replaceState(null, '', hash);`],
-
-  /* quotation: preview from the server as srcdoc, PDF saved in Drive */
-  ['assets/admin/views/quotes.js', 'if (draft && dirty) { await busy(null, save); } preview(id); } }));',
-    'if (draft && dirty) { await busy(null, save); } preview(ctx, id, q); } }));'],
-  ['assets/admin/views/quotes.js', { from: 'function preview(id) {', to: "}).el.querySelector('.sheet-f a').setAttribute('target', '_blank');\n}" },
-    `function preview(ctx, id, q) {
-  const frame = h('iframe', { class: 'preview', title: 'ตัวอย่างใบเสนอราคา ' + id });
-  const links = h('div', { class: 'row' });
-  const showLink = (url, fresh, shared) => links.replaceChildren(btn(fresh ? 'เปิด PDF' : 'เปิด PDF ล่าสุด', { kind: fresh ? 'primary' : 'outline', size: 'sm', ic: 'external-link', href: url }),
-    h('small', { class: 'muted' }, shared === false ? 'ไฟล์เปิดได้เฉพาะเจ้าของ Drive (บัญชีนี้แชร์ไฟล์แบบมีลิงก์ไม่ได้)' : 'ใครมีลิงก์เปิดดูได้ — ส่งให้ลูกค้ารายนี้เท่านั้น'));
-  if (q.pdf_link) showLink(q.pdf_link, false);
-  const mk = ctx.can('quotes:edit') ? btn('สร้าง PDF', { ic: 'file-text', onclick: () => busy(mk, async () => {
-    const r = await ctx.api('POST', '/api/admin/quotes/' + encodeURIComponent(id) + '/pdf', {});
-    q.pdf_link = r.url; showLink(r.url, true, r.shared); toast('สร้าง PDF แล้ว');
-  }) }) : null;
-  // the browser's own print → "Save as PDF" gives the sharpest A4 (fonts and layout exactly as on screen)
-  const pr = btn('พิมพ์ / บันทึก PDF', { kind: 'outline', ic: 'printer', onclick: () => {
-    if (!frame.srcdoc) { toast('รอตัวอย่างโหลดเสร็จก่อน', 'warn'); return; }
-    if (window.INIApp && window.INIApp.printHtml) { window.INIApp.printHtml(frame.srcdoc, id); return; } // the Android app prints A4 itself
-    const w = window.open('', '_blank');
-    if (w) { w.document.open(); w.document.write(frame.srcdoc.replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\\/script></body>')); w.document.close(); return; }
-    try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — ใช้ "สร้าง PDF"', 'warn'); }
-  } });
-  sheet('ตัวอย่าง ' + id, h('div', { class: 'stack' }, h('p', { class: 'muted' }, 'ตรวจความถูกต้องก่อนส่ง — "สร้าง PDF" บันทึกไฟล์ในโฟลเดอร์ IN IDEA NETWORK/ใบเสนอราคา ของ Google Drive และเก็บลิงก์ไว้ในทะเบียนราคา'), links, frame),
-    { wide: true, actions: [pr, mk].filter(Boolean) });
-  ctx.api('GET', '/api/admin/quotes/' + encodeURIComponent(id) + '/print').then(r => { frame.srcdoc = r.html; }).catch(e => toast(e.message, 'err'));
-}`],
-
-  /* the data already lives in the company sheet: show it instead of CSV export */
-  ['assets/admin/views/settings.js', { from: '/* ---------- export to the company sheet ---------- */', to: null },
-    `/* ---------- the company sheet (the system writes into it directly) ---------- */
-export async function exportView(ctx) {
-  ctx.title('ชีตบริษัท');
-  const d = await ctx.api('GET', '/api/admin/export');
-  return h('div', null, pageHead('ชีตบริษัท', 'ทุกครั้งที่กดบันทึก ระบบเขียนลงชีต "IN IDEA NETWORK | สต็อก เบิกจ่าย และใบเสนอราคา" ทันที — ไม่ต้องส่งออก',
-    btn('เปิดชีต', { ic: 'external-link', href: d.sheet_url })),
-    h('div', { class: 'grid side-r' },
-      card('แท็บในชีต', table([{ title: 'แท็บ', get: t => t.tab }, { title: 'แถวข้อมูล', cls: 'r', get: t => t.rows }, { title: 'คอลัมน์', cls: 'r', get: t => t.columns }], d.tabs)),
-      card('ข้อควรรู้', h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
-        h('li', null, 'ชีตเปิดได้เฉพาะบัญชี Google ที่เจ้าของแชร์ให้ ทีมงานใช้หลังบ้านนี้แทน'),
-        h('li', null, 'คอลัมน์สูตร (รับเข้า เบิกออก คงเหลือ สถานะ ยอดรวม) ชีตคำนวณเองตามเดิม'),
-        h('li', null, 'คอลัมน์ที่มีคำว่า "(ระบบ)" และแท็บที่ขึ้นต้นด้วย _ (ซ่อนอยู่) ระบบใช้งาน — อย่าแก้หรือลบ'),
-        h('li', { class: 'muted' }, 'ชีตมีต้นทุนและข้อมูลลูกค้า — อย่าแชร์ให้ลูกค้าหรือคนนอกทีม')))));
 }
 `],
 
-  /* customer site: company details and the survey form through google.script.run */
-  ['assets/site.js', "fetch('/api/public/site', { headers: { accept: 'application/json' } }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {",
-    "gasCall('publicSite').then(d => {"],
-  ['assets/site.js', `    const r = await fetch('/api/public/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'ส่งไม่สำเร็จ กรุณาลองใหม่');`,
-    `    let d;
-    try { d = await gasCall('publicSurvey', body); } catch { throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
-    if (!d || d.error || !d.id) throw new Error((d && d.error) || 'ส่งไม่สำเร็จ กรุณาลองใหม่');`],
-  ['assets/site.js', "    el('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 }),",
-    "    shot(p),"],
-  ['assets/site.js', 'function renderGallery(filter = \'\') {',
-    `const shot = p => { const i = el('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 });
+  /* admin: the sheet version's permission names → the names the new screens check */
+  ['assets/admin.js', "    ME = m; setCsrf(m.csrf);",
+    `    const alias = { 'dash:view': 'dash', 'users:manage': 'users:edit', 'export:sheet': 'export', 'settings:edit': 'master:edit', 'team:lead': 'req:approve' }; // a หัวหน้า approves their ลูกทีม's (the server checks which)
+    m.perms = m.perms.concat(m.perms.map(p => alias[p]).filter(Boolean));
+    ME = m; setCsrf(m.csrf);`],
+  ['assets/admin.js', "    if (m.signed_in === false) return m.setup ? setupView() : loginView();", "    if (m.signed_in === false) return loginView();"],
+  ['assets/admin.js', "h('nav.nav', h('a', { href: '/', target: '_blank', rel: 'noopener' }, icon('globe'), h('span', 'หน้าเว็บลูกค้า'))),",
+    "h('nav.nav', h('a', { href: WEB_URL, target: '_blank', rel: 'noopener' }, icon('globe'), h('span', 'หน้าเว็บลูกค้า')), META.sheet_url ? h('a', { href: META.sheet_url, target: '_blank', rel: 'noopener' }, icon('db'), h('span', 'เปิดชีตบริษัท')) : null),"],
+  /* CSV links: the sheet is the database here */
+  ['assets/admin.js', "can('export') ? h('a.btn', { href: '/api/admin/export/_คำขอสำรวจ.csv' }, icon('download'), 'CSV') : null",
+    "META.sheet_url ? h('a.btn', { href: META.sheet_url, target: '_blank', rel: 'noopener' }, icon('db'), 'ดูในชีต') : null"],
+  ['assets/admin.js', "can('export') ? h('a.btn', { href: '/api/admin/export/ทะเบียนราคา.csv' }, icon('download'), 'CSV') : null,",
+    "META.sheet_url ? h('a.btn', { href: META.sheet_url, target: '_blank', rel: 'noopener' }, icon('db'), 'ดูในชีต') : null,"],
+  ['assets/admin.js', "can('export') ? h('a.btn', { href: '/api/admin/export/สินค้า.csv' }, icon('download'), 'CSV') : null,",
+    "META.sheet_url ? h('a.btn', { href: META.sheet_url, target: '_blank', rel: 'noopener' }, icon('db'), 'ดูในชีต') : null,"],
+  ['assets/admin.js', { from: 'VIEWS.export = async () => {', to: '\nVIEWS.settings' },
+    `VIEWS.export = async () => {
+  const tabs = await get('/export');
+  mount(main, pageHead('ชีตบริษัท', 'ระบบเขียนลงชีต "IN IDEA NETWORK | สต็อก เบิกจ่าย และใบเสนอราคา" ทันทีที่กดบันทึก ไม่ต้องส่งออก',
+    META.sheet_url ? h('a.btn.pri', { href: META.sheet_url, target: '_blank', rel: 'noopener' }, icon('db'), 'เปิดชีต') : null),
+    h('section.card', table(['แท็บ', 'คอลัมน์', 'แถวข้อมูล'], tabs.map(t => ({ cells: [h('td', h('b', t.tab)), h('td.num', String(t.columns)), h('td.num', String(t.rows))] })), { cls: '' })),
+    h('p.small.mute', 'ห้ามย้าย ลบ หรือแทรกคอลัมน์ในแท็บเหล่านี้ (เพิ่มคอลัมน์ทางขวาสุดได้) · คอลัมน์สูตรชีตคำนวณเอง · แท็บที่ขึ้นต้นด้วย _ ระบบใช้เอง · ชีตมีต้นทุนและข้อมูลลูกค้า อย่าแชร์ให้คนนอก'));
+};`],
+  ['assets/admin.js', "['export', 'ส่งออกเข้าชีต', 'download', 'export']", "['export', 'ชีตบริษัท', 'db', 'export']"],
+  /* quotation: preview in a dialog, PDF saved in Drive (no separate print page inside Apps Script) */
+  ['assets/admin.js', "id ? h('a.btn', { href: `/admin/quotes/${q.id}/print`, target: '_blank', rel: 'noopener' }, icon('printer'), 'ดูตัวอย่าง / PDF') : null,",
+    "id ? h('button.btn', { onclick: () => quotePreview(q) }, icon('printer'), 'ดูตัวอย่าง / PDF') : null,"],
+  ['assets/admin.js', '/* ---------- ใบเบิก ---------- */',
+    `function quotePreview(q) {
+  const frame = h('iframe', { title: 'ตัวอย่างใบเสนอราคา ' + q.id, style: { width: '100%', height: '70vh', border: '1px solid var(--line)', borderRadius: '8px', background: '#fff' } });
+  const links = h('div.actions');
+  const show = (url, fresh) => mount(links, h('a.btn.sm', { href: url, target: '_blank', rel: 'noopener', class: fresh ? 'pri' : '' }, icon('file'), fresh ? 'เปิด PDF' : 'เปิด PDF ล่าสุด'), h('span.small.mute', 'ใครมีลิงก์เปิดดูได้ ส่งให้ลูกค้ารายนี้เท่านั้น'));
+  if (q.pdf_link) show(q.pdf_link, false);
+  const mk = can('quotes:edit') ? h('button.btn.pri', { onclick: async e => { e.target.disabled = true; try { const r = await post('/quotes/' + q.id + '/pdf', {}); show(r.url, true); toast('สร้าง PDF ใน Drive แล้ว'); } catch (x) { fail(x); } e.target.disabled = false; } }, icon('file'), 'สร้าง PDF ใน Drive') : null;
+  const pr = h('button.btn', { onclick: () => { const w = window.open('', '_blank'); if (!w || !frame.srcdoc) { toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ใช้ "สร้าง PDF ใน Drive"', true); return; }
+    w.document.open(); w.document.write(frame.srcdoc.replace('</body>', '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print()},400)}</scr' + 'ipt></body>')); w.document.close(); } }, icon('printer'), 'พิมพ์ / บันทึก PDF');
+  dialog('ตัวอย่าง ' + q.id, 'ตรวจก่อนส่ง · PDF เก็บในโฟลเดอร์ IN IDEA NETWORK/ใบเสนอราคา ของ Google Drive และลิงก์อยู่ในทะเบียนราคา', h('div', links, frame), [pr, mk].filter(Boolean), true);
+  get('/quotes/' + q.id + '/print').then(r => { frame.srcdoc = r.html; }).catch(fail);
+}
+
+/* ---------- ใบเบิก ---------- */`],
+  /* no service worker inside Apps Script */
+  ['assets/admin.js', "if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});", ''],
+  ['assets/site.js', "if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});", ''],
+  /* site: Drive pictures have a second address if the first is refused */
+  ['assets/site.js', "h('article.work', h('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 }),",
+    "h('article.work', shot(p),"],
+  ['assets/site.js', 'function renderWork() {',
+    `const shot = p => { const i = h('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 });
   i.addEventListener('error', () => { if (p.image2 && i.getAttribute('src') !== p.image2) i.setAttribute('src', p.image2); });
   return i; };
-function renderGallery(filter = '') {`]
+function renderWork() {`]
 ];
 
-/* shared by both pages: server calls, and links that must leave Apps Script's frame */
+/* shared by both pages: the google.script.run bridge, and links that must leave Apps Script's frame */
 const PRELUDE = `'use strict';
+const WEB_URL = '%%WEB_URL%%';
+const SERVICE_INFO = ${SERVICE_INFO};
 function gasCall(fn, ...args) {
   return new Promise((ok, bad) => {
     if (!window.google || !google.script || !google.script.run) { bad(new Error('offline')); return; }
@@ -126,7 +126,7 @@ document.addEventListener('click', e => {
   if (!a) return;
   const href = a.getAttribute('href') || '';
   if (/^(tel|mailto|sms):/i.test(href)) a.setAttribute('target', '_top');
-  else if (/^https?:/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+  else if (/^https?:/i.test(href) && !a.getAttribute('target')) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
 }, true);
 `;
 
@@ -136,96 +136,51 @@ function patch(file, src) {
     if (f !== file) return;
     if (typeof find === 'string') {
       const n = src.split(find).length - 1;
-      if (n !== 1) throw new Error(`patch ${i} (${file}): expected 1 match, found ${n}\n${find.slice(0, 120)}`);
+      if (n !== 1) throw new Error(`patch ${i} (${file}): expected 1 match, found ${n}\n${find.slice(0, 140)}`);
       src = src.replace(find, () => rep);
     } else {
-      const a = src.indexOf(find.from);
-      if (a < 0 || src.indexOf(find.from, a + 1) >= 0) throw new Error(`patch ${i} (${file}): start marker not unique`);
-      let b = src.length;
-      if (find.to) { const t = src.indexOf(find.to, a); if (t < 0 || src.indexOf(find.to, t + 1) >= 0) throw new Error(`patch ${i} (${file}): end marker not unique`); b = t + find.to.length; }
+      const a = src.indexOf(find.from); if (a < 0 || src.indexOf(find.from, a + 1) >= 0) throw new Error(`patch ${i} (${file}): start must match once\n${find.from}`);
+      const b = src.indexOf(find.to, a); if (b < 0) throw new Error(`patch ${i} (${file}): end not found\n${find.to}`);
       src = src.slice(0, a) + rep + src.slice(b);
     }
     used.add(i);
   });
   return src;
 }
-
-/* ---------- ES modules → one script ---------- */
-function bundle(entry) {
-  const done = new Map(), order = [], busy = new Set();
-  const resolve = (from, rel) => path.posix.normalize(path.posix.join(path.posix.dirname(from), rel));
-  (function visit(key) {
-    if (done.has(key)) return;
-    if (busy.has(key)) throw new Error('import cycle at ' + key);
-    busy.add(key);
-    let src = patch(key, read(key));
-    const deps = [], names = [];
-    src = src.replace(/^import\s+\*\s+as\s+([\w$]+)\s+from\s+'([^']+)';?[ \t]*$/gm, (m, ns, rel) => { const k = resolve(key, rel); deps.push(k); return `const ${ns} = __m[${JSON.stringify(k)}];`; });
-    src = src.replace(/^import\s+\{([^}]+)\}\s+from\s+'([^']+)';?[ \t]*$/gm, (m, list, rel) => {
-      const k = resolve(key, rel); deps.push(k);
-      return `const { ${list.split(',').map(s => s.trim()).filter(Boolean).map(s => s.replace(/\s+as\s+/, ': ')).join(', ')} } = __m[${JSON.stringify(k)}];`;
-    });
-    if (/^\s*import[\s{*]/m.test(src)) throw new Error('import left in ' + key);
-    src = src.replace(/^export\s+(async\s+function|function|class|const|let)\s+([\w$]+)/gm, (m, kw, name) => { names.push(name); return kw + ' ' + name; });
-    if (/^export\s/m.test(src)) throw new Error('export left in ' + key);
-    deps.forEach(visit);
-    busy.delete(key);
-    done.set(key, { src, names });
-    order.push(key);
-  })(entry);
-  return 'const __m = {};\n' + order.map(k => `/* ---- ${k} ---- */\n__m[${JSON.stringify(k)}] = (() => {\n${done.get(k).src}\nreturn { ${done.get(k).names.join(', ')} };\n})();`).join('\n');
-}
-
-/* ---------- pictures as data: URIs ---------- */
-function inlineImages(text) {
-  return text.replace(/\/assets\/img\/([\w-]+\.svg)/g, (m, f) => 'data:image/svg+xml;base64,' + Buffer.from(read('assets/img/' + f)).toString('base64'));
-}
-function safeScript(js) { if (/<\/script/i.test(js)) throw new Error('"</script" inside a script'); return js; }
-function safeStyle(css) { if (/<\/style/i.test(css)) throw new Error('"</style" inside a style'); return css; }
-
-/* ---------- Admin.html ---------- */
-const adminJs = inlineImages(PRELUDE + bundle('assets/admin/app.js'));
-const admin = `<!doctype html>
+/** dom.js + page script → one classic script: drop import lines and export keywords (both files share one scope). */
+const js = file => patch(file, read(file)).replace(/^import [^;]+;\n/gm, '').replace(/^export (async function|function|const|let|class)/gm, '$1')
+  .replace(/\/assets\/img\/([a-z0-9-]+\.svg)/g, (_, n) => IMG(n)); // pictures named inside the scripts too
+const css = file => patch(file, read(file)).replace(/url\(\/assets\/img\/([a-z0-9-]+\.svg)\)/g, (_, n) => `url(${IMG(n)})`);
+function page(htmlFile, cssFile, jsFile, extraHead = '') {
+  let html = read(htmlFile);
+  const body = /<body>([\s\S]*)<\/body>/.exec(html)[1].replace(/src="\/assets\/img\/([a-z0-9-]+\.svg)"/g, (_, n) => `src="${IMG(n)}"`)
+    .replace('href="/admin"', 'href="%%WEB_URL%%?page=admin" target="_top"').replace('<a class="logo" href="/">', '<a class="logo" href="%%WEB_URL%%" target="_top">');
+  const title = /<title>([^<]*)<\/title>/.exec(html)[1];
+  const script = PRELUDE + '\n' + js('assets/dom.js') + '\n{ // the page module: its own scope, like a separate ES module\n' + js(jsFile) + '\n}';
+  if (/<\/script/i.test(script.replace(/'<scr' \+ 'ipt>|<\/scr' \+ 'ipt>/g, ''))) throw new Error('a literal </script> inside the bundle would end it early');
+  return `<!doctype html>
 <html lang="th">
 <head>
+<base target="_self">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS}">
-<style>
-${safeStyle(read('assets/admin/admin.css'))}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${FONTS}">
+${extraHead}<style>
+${css(cssFile)}
 </style>
 </head>
-<body>
-<div id="app"><div class="loading">กำลังโหลด…</div></div>
-<noscript><p class="loading">ระบบหลังบ้านต้องเปิด JavaScript</p></noscript>
-<script>
-${safeScript(adminJs)}
+<body>${body}<script>
+(function () {
+${script}
+})();
 </script>
 </body>
 </html>
 `;
-
-/* ---------- Site.html ---------- */
-let site = read('index.html');
-const swap = (find, rep) => { const n = site.split(find).length - 1; if (n !== 1) throw new Error(`index.html: expected 1 "${find.slice(0, 60)}", found ${n}`); site = site.replace(find, () => rep); };
-swap('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">\n', '');
-swap('<link rel="preload" href="/assets/fonts/plex-thai-400.woff2" as="font" type="font/woff2" crossorigin>\n', '');
-swap('<link rel="preload" href="/assets/fonts/anuphan-thai-700.woff2" as="font" type="font/woff2" crossorigin>\n', '');
-swap('<link rel="stylesheet" href="/assets/fonts.css">', `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${FONTS}">`);
-swap('<link rel="stylesheet" href="/assets/site.css">', '<style>\n' + safeStyle(read('assets/site.css')) + '\n</style>');
-swap('<a class="brand" href="/" aria-label="IN IDEA NETWORK หน้าแรก">', '<a class="brand" href="#top" aria-label="IN IDEA NETWORK หน้าแรก">');
-swap('<script type="module" src="/assets/site.js"></script>', '<script>\n' + safeScript(PRELUDE + bundle('assets/site.js')) + '\n</script>');
-site = inlineImages(site);
-
-/* every patch used, nothing left that points at the Node server */
-const unused = PATCHES.map((p, i) => i).filter(i => !used.has(i));
-if (unused.length) throw new Error('patches not applied: ' + unused.join(', '));
-for (const [name, html] of [['Admin.html', admin], ['Site.html', site]]) {
-  const left = html.match(/(?:src|href)["']?\s*[:=]\s*["'`]\/(?:assets|api|admin|media)\/[^"'`]*|url\(\/(?:assets|media)\/[^)]*/g);
-  if (left) throw new Error(name + ' still points at the Node server: ' + [...new Set(left)].slice(0, 5).join(' '));
-  if (/\bfetch\(/.test(html)) throw new Error(name + ' still uses fetch()');
-  fs.writeFileSync(path.join(OUT, name), html);
-  console.log(name, (Buffer.byteLength(html) / 1024).toFixed(1) + ' KB');
 }
+fs.writeFileSync(path.join(OUT, 'Site.html'), page('index.html', 'assets/site.css', 'assets/site.js'));
+fs.writeFileSync(path.join(OUT, 'Admin.html'), page('admin/index.html', 'assets/admin.css', 'assets/admin.js'));
+const missing = PATCHES.map((_, i) => i).filter(i => !used.has(i));
+if (missing.length) throw new Error('patches never applied: ' + missing.join(', '));
+for (const f of ['Site.html', 'Admin.html']) console.log(f, Math.round(fs.statSync(path.join(OUT, f)).size / 1024) + ' KB');

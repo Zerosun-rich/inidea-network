@@ -1,361 +1,259 @@
 <!doctype html>
 <html lang="th">
 <head>
+<base target="_self">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IN IDEA NETWORK · เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems</title>
-<meta name="description" content="ติดตั้งเครือข่าย LAN/ไฟเบอร์ กล้องวงจรปิด Wi‑Fi และ Smart Systems สำรวจหน้างานจริงก่อนเสนอราคา ทดสอบทุกจุดก่อนส่งมอบ">
-<meta name="theme-color" content="#0A0C10">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IN IDEA NETWORK · เดินสาย LAN ไฟเบอร์ กล้องวงจรปิด Wi-Fi และ Smart Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
-/* IN IDEA NETWORK — customer site. Mobile first; clean device art on soft tiles, short text, one primary action. */
-:root {
-  --ink: #0B0D12; --ink-2: #4A5262; --ink-3: #6B7383; --line: #E3E6EC; --soft: #F4F5F7; --soft-2: #ECEEF2; --white: #FFFFFF;
-  --blue: #0B66FF; --blue-hover: #0052D9; --blue-soft: #E8F0FF; --dark: #0A0C10; --dark-2: #12161D; --dark-line: #232935; --ok: #12805C; --err: #C42B1C;
-  --radius: 20px; --radius-sm: 12px; --shadow: 0 1px 2px rgba(11,13,18,.06), 0 12px 32px rgba(11,13,18,.08);
-  --f-text: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; --f-head: 'Anuphan', 'IBM Plex Sans Thai', system-ui, sans-serif;
-  --gutter: 16px; --max: 1180px;
+/* IN IDEA NETWORK — customer site.
+   Look after UniFi: white space, product-style pictures, short lines, one blue for the single action ("ขอสำรวจหน้างาน").
+   Services after OzoneNet: 4 Thai service groups with real work photos. Type: Anuphan headings, Inter + Noto Sans Thai text. */
+:root{
+  --ink:#0a0f1a;--ink-2:#3b4556;--mute:#6b7586;--line:#e3e7ee;--soft:#f4f6f9;--soft-2:#eef1f6;
+  --blue:#0a5cff;--blue-2:#0046d1;--blue-soft:#e8f0ff;--dark:#0a0f1a;--ok:#0f7b4c;--bad:#c62828;
+  --r:16px;--r-sm:10px;--font:'Inter','Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Anuphan','Inter','Noto Sans Thai',system-ui,sans-serif;
+  color-scheme:light;
 }
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
-body { margin: 0; background: var(--white); color: var(--ink); font: 400 16px/1.7 var(--f-text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
-h1, h2, h3 { font-family: var(--f-head); line-height: 1.22; margin: 0; letter-spacing: -.01em; }
-p { margin: 0; }
-button, input, textarea, select { font: inherit; color: inherit; }
-[hidden] { display: none !important; }
-.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
-.ic { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; }
-.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
-.skip:focus { left: 8px; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
-.muted { color: var(--ink-3); }
-.eyebrow { color: var(--blue); font-weight: 600; font-size: 14px; letter-spacing: .02em; margin-bottom: 8px; }
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px)}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:50}
+.skip:focus{left:12px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.fine{font-size:13px;color:var(--mute);margin:10px 0 0}
 
-/* buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent;
-  font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s, transform .15s, box-shadow .15s; white-space: nowrap; }
-.btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 6px 16px rgba(11,102,255,.28); }
-.btn-primary:hover { background: var(--blue-hover); }
-.btn-primary:disabled { opacity: .6; cursor: progress; }
-.btn-sm { min-height: 38px; padding: 6px 16px; font-size: 15px; box-shadow: none; }
-.btn-lg { min-height: 52px; padding: 12px 26px; font-size: 17px; }
-.btn-block { width: 100%; }
-.text-link { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-weight: 600; text-decoration: none; background: none; border: 0; padding: 6px 0; cursor: pointer; min-height: 44px; }
-.text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.text-link.light { color: #8DB7FF; }
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top-in{display:flex;align-items:center;gap:24px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--display);font-size:17px;white-space:nowrap;letter-spacing:.01em}
+.logo b{font-weight:700}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{color:var(--ink-2);text-decoration:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px}
+.nav a:hover{color:var(--ink);background:var(--soft)}
 
-/* header */
-.nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.86); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--line); }
-.nav-in { display: flex; align-items: center; gap: 12px; height: 60px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-head); font-weight: 600; font-size: 17px; letter-spacing: .02em; white-space: nowrap; }
-.brand b { font-weight: 700; color: var(--blue); }
-.brand.light { color: #fff; }
-.brand.light b { color: #8DB7FF; }
-.nav-links { display: none; margin-left: auto; gap: 4px; }
-.nav-links a { text-decoration: none; color: var(--ink-2); font-weight: 500; padding: 8px 14px; border-radius: 999px; }
-.nav-links a:hover { color: var(--ink); background: var(--soft); }
-.nav-cta { margin-left: auto; }
-.nav-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: none; border-radius: 10px; cursor: pointer; margin-right: -8px; }
-.nav-toggle .ic { width: 24px; height: 24px; }
-.nav.open .nav-links { display: flex; position: absolute; left: 0; right: 0; top: 60px; flex-direction: column; background: #fff; padding: 8px var(--gutter) 16px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
-.nav.open .nav-links a { padding: 12px; font-size: 17px; }
-@media (max-width: 420px) { .nav-cta { display: none; } .nav-toggle { margin-left: auto; } }
-@media (min-width: 860px) { .nav-links { display: flex; } .nav-cta { margin-left: 8px; } .nav-toggle { display: none; } }
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:11px 22px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;min-height:44px;white-space:nowrap;transition:background .15s}
+.btn-pri{background:var(--blue);color:#fff}
+.btn-pri:hover{background:var(--blue-2)}
+.btn-ghost-d{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-ghost-d:hover{border-color:var(--ink-2)}
+.btn-sm{padding:7px 16px;min-height:38px;font-size:14px}
+.btn-lg{padding:14px 28px;font-size:17px;min-height:52px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.wide{width:100%}
 
-/* hero */
-.hero { background: radial-gradient(1200px 500px at 70% 10%, #13213D 0%, var(--dark) 60%); color: #fff; overflow: hidden; }
-.hero-in { display: grid; gap: 8px; padding-top: 48px; padding-bottom: 24px; }
-.hero h1 { font-size: clamp(32px, 8.4vw, 58px); font-weight: 700; letter-spacing: -.02em; }
-/* Thai has no spaces: break the headline only between these phrases */
-.hero h1 .nw { white-space: nowrap; }
-.hero h1 .line { display: block; }
-.hero .eyebrow { color: #8DB7FF; }
-.hero .lead { color: #C3CAD6; font-size: clamp(17px, 2.4vw, 20px); margin-top: 16px; max-width: 34em; }
-.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
-.hero-art { width: 100%; max-width: 640px; margin: 8px auto 0; }
-@media (min-width: 960px) { .hero-in { grid-template-columns: 1.15fr 1fr; align-items: center; padding-top: 72px; padding-bottom: 56px; } .hero-art { margin: 0; max-width: none; } }
+.hero{background:linear-gradient(180deg,var(--soft) 0%,#fff 100%);overflow:hidden}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-top:clamp(40px,7vw,96px);padding-bottom:clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(38px,5.4vw,66px)}
+.hero-txt>p{font-size:clamp(17px,1.5vw,19px);color:var(--ink-2);max-width:32em;margin:20px 0 28px}
+.hero-act{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{font-size:14px!important;color:var(--mute)!important;margin:16px 0 0!important}
+.hero-art{width:100%;height:auto}
 
-/* facts */
-.facts { border-bottom: 1px solid var(--line); }
-.facts-in { display: grid; gap: 4px; padding-top: 20px; padding-bottom: 20px; }
-.fact { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; }
-.fact > .ic { width: 28px; height: 28px; color: var(--blue); margin-top: 2px; }
-.fact b { display: block; font-weight: 600; }
-.fact span { color: var(--ink-3); font-size: 15px; }
-@media (min-width: 760px) { .facts-in { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+.band{padding:clamp(56px,8vw,104px) 0}
+.band-soft{background:var(--soft)}
+.band-dark{background:var(--dark);color:#fff}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 40px;margin-bottom:32px}
+.sec-head p{margin:0;color:var(--ink-2);max-width:34em}
 
-/* sections */
-.section { padding: 64px 0; }
-.section.soft { background: var(--soft); }
-.section.dark { background: var(--dark); color: #fff; }
-.sec-head { max-width: 640px; margin-bottom: 28px; }
-.sec-head h2 { font-size: clamp(28px, 5.4vw, 44px); font-weight: 700; letter-spacing: -.02em; }
-.sec-head p:last-child:not(.eyebrow) { color: var(--ink-2); margin-top: 10px; font-size: 17px; }
-.sec-head.light .eyebrow { color: #8DB7FF; }
-@media (min-width: 960px) { .section { padding: 96px 0; } .sec-head { margin-bottom: 40px; } }
+.svc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.svc-tabs button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+.svc-tabs button b{font-family:var(--display);font-size:17px}
+.svc-tabs button span{font-size:13px;color:var(--mute);line-height:1.45}
+.svc-tabs button:hover{border-color:#b9c3d3}
+.svc-tabs button[aria-selected=true]{border-color:var(--blue);background:var(--blue-soft)}
+.svc-tabs button[aria-selected=true] b{color:var(--blue-2)}
+.svc-panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:center;background:var(--soft);border-radius:var(--r);padding:clamp(20px,4vw,48px)}
+.svc-panel img{width:100%;height:auto;max-height:380px;object-fit:contain}
+.svc-panel h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:8px}
+.svc-panel p{color:var(--ink-2);margin:0 0 16px}
+.ticks{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start}
+.ticks li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat}
 
-/* service tiles */
-.tiles { display: grid; gap: 16px; }
-.tile { background: var(--soft); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
-.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.tile-art { aspect-ratio: 16 / 10; display: grid; place-items: center; padding: 20px 24px 0; background: linear-gradient(180deg, #FFFFFF 0%, var(--soft) 100%); }
-.tile-art img { width: 100%; height: 100%; object-fit: contain; }
-.tile-body { padding: 18px 22px 18px; display: flex; flex-direction: column; flex: 1; }
-.tag { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: 14px; font-weight: 500; }
-.tag .ic { color: var(--blue); }
-.tile h3 { font-size: 24px; margin-top: 4px; }
-.tile-lead { color: var(--ink-2); margin-top: 6px; }
-.ticks { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 6px; }
-.ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
-.ticks .ic { color: var(--ok); margin-top: 4px; }
-.tile .pick { margin-top: auto; align-self: flex-start; }
-@media (min-width: 760px) { .tiles { grid-template-columns: 1fr 1fr; gap: 20px; } .tile h3 { font-size: 26px; } }
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.work{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.work img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft-2)}
+.work div{padding:14px 16px}
+.work b{display:block;font-weight:600}
+.work small{color:var(--mute)}
+.work-empty{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.work-empty figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;text-align:center}
+.work-empty img{height:120px;width:100%;object-fit:contain}
+.work-empty figcaption{font-weight:600;margin-top:8px}
+.work-empty p{grid-column:1/-1;margin:0;color:var(--mute);font-size:14px}
 
-/* portfolio */
-.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
-.chips::-webkit-scrollbar { display: none; }
-.chips button { flex: none; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-weight: 500; cursor: pointer; }
-.chips button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.gallery { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.shot { position: relative; margin: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--soft-2); aspect-ratio: 4 / 3; }
-.shot img { width: 100%; height: 100%; object-fit: cover; }
-.shot figcaption { position: absolute; inset: auto 0 0 0; padding: 28px 14px 12px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0,0,0,.72)); font-size: 14px; }
-.shot figcaption b { display: block; font-size: 16px; }
-.empty-work { display: flex; gap: 12px; align-items: center; color: var(--ink-2); background: #fff; border: 1px dashed #CBD1DB; border-radius: var(--radius-sm); padding: 18px; }
-.empty-work .ic { width: 28px; height: 28px; color: var(--ink-3); }
-@media (min-width: 600px) { .gallery { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 960px) { .gallery { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;gap:6px;align-content:start;border-top:2px solid var(--ink);padding-top:16px;color:var(--ink-2);font-size:15px}
+.steps li::before{content:"0" counter(s);font-family:var(--display);font-weight:700;font-size:15px;color:var(--blue)}
+.steps b{color:var(--ink);font-size:18px;font-family:var(--display)}
 
-/* steps */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.steps li { background: var(--dark-2); border: 1px solid var(--dark-line); border-radius: var(--radius-sm); padding: 20px; display: grid; gap: 6px; }
-.steps .num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-family: var(--f-head); font-weight: 700; margin-bottom: 6px; }
-.steps b { font-size: 18px; font-family: var(--f-head); }
-.steps li > span:last-child { color: #AEB6C3; font-size: 15px; }
-@media (min-width: 860px) { .steps { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+.survey{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px 56px;align-items:start}
+.survey-txt p{color:#b9c2d0;font-size:17px}
+.survey-txt .ticks li{color:#d6dce6}
+.card{background:#fff;color:var(--ink);border-radius:var(--r);padding:clamp(18px,3vw,28px)}
+.svc-pick{border:0;padding:0;margin:0 0 16px}
+.svc-pick legend{font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:8px;padding:0}
+#svc-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;font-weight:500;font-size:15px}
+.pick input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.pick:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
+.row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.fld{display:grid;gap:5px;margin-bottom:14px}
+.fld>span{font-size:14px;font-weight:600;color:var(--ink-2)}
+.fld em{font-style:normal;font-weight:400;color:var(--mute)}
+.fld input,.fld textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;background:#fff;font-size:16px;min-height:48px}
+.fld textarea{min-height:88px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,92,255,.15)}
+.fld [aria-invalid=true]{border-color:var(--bad)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-2);margin:4px 0 14px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue);flex:none}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.err{color:var(--bad);font-size:14px;font-weight:500;margin:0 0 12px}
+.err:empty{display:none}
+.done{text-align:center;padding:24px 8px}
+.done .big{width:64px;height:64px;border-radius:50%;background:#e3f5ec;color:var(--ok);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;font-weight:700}
+.done h3{font-size:24px;margin-bottom:6px}
+.done p{color:var(--ink-2);margin:4px 0}
+.done .ref{font-family:var(--display);font-weight:700;font-size:20px;color:var(--ink)}
 
-/* survey form */
-.survey-in { display: grid; gap: 28px; }
-.survey-intro h2 { font-size: clamp(28px, 5.4vw, 40px); }
-.survey-intro > p:not(.eyebrow) { color: var(--ink-2); margin-top: 12px; font-size: 17px; }
-.contact-list { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
-.contact-list a, .contact-list span { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: var(--ink); font-weight: 500; min-height: 40px; }
-.contact-list .ic { color: var(--blue); width: 20px; height: 20px; }
-.contact-list.light a, .contact-list.light span { color: #E3E8F0; }
-.contact-list.light .ic { color: #8DB7FF; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.form-card { padding: 20px; }
-form { display: grid; gap: 14px; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
-legend small, .field small { color: var(--ink-3); font-weight: 400; font-size: 13px; margin-left: 4px; }
-.svc-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.svc-pick legend { grid-column: 1 / -1; }
-.svc-pick label { position: relative; }
-.svc-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.svc-pick span { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-weight: 500; font-size: 15px; transition: border-color .15s, background .15s; }
-.svc-pick span .ic { color: var(--ink-3); }
-.svc-pick input:checked + span { border-color: var(--blue); background: var(--blue-soft); color: #0A3D99; }
-.svc-pick input:checked + span .ic { color: var(--blue); }
-.svc-pick input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
-.grid2 { display: grid; gap: 14px; }
-@media (min-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-.field { display: grid; gap: 6px; }
-.field > span { font-weight: 500; font-size: 15px; }
-.field input, .field textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; transition: border-color .15s, box-shadow .15s; }
-.field textarea { resize: vertical; min-height: 96px; }
-.field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11,102,255,.14); }
-.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--err); }
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.consent { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink-2); cursor: pointer; }
-.consent input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--blue); flex: none; }
-.form-msg { color: var(--err); font-weight: 500; min-height: 1px; }
-.form-msg:empty { display: none; }
-.done { text-align: center; padding: 28px 8px; display: grid; gap: 8px; justify-items: center; }
-.done-ic .ic { width: 56px; height: 56px; color: var(--ok); }
-.done h3 { font-size: 26px; }
-.done b { font-family: var(--f-head); font-size: 20px; letter-spacing: .02em; }
-@media (min-width: 960px) { .survey-in { grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; } .form-card { padding: 28px; } .survey-intro { position: sticky; top: 96px; } }
+.foot{background:#fff;border-top:1px solid var(--line);padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px))}
+.foot-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px}
+.contact{display:grid;gap:4px;text-align:right;font-size:15px}
+.contact a{color:var(--ink);text-decoration:none;font-weight:500}
+.copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+.copy a{color:var(--mute)}
 
-/* footer */
-.footer { background: var(--dark); color: #fff; padding: 48px 0 calc(24px + env(safe-area-inset-bottom)); }
-.footer-in { display: grid; gap: 24px; }
-.footer .muted { color: #8F98A8; margin-top: 10px; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.foot-links a { color: #C3CAD6; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
-.foot-links a:hover { color: #fff; }
-.foot-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--dark-line); color: #8F98A8; font-size: 14px; }
-@media (min-width: 860px) { .footer-in { grid-template-columns: 1.2fr 1fr 1fr; } }
-
-/* sticky action on phones */
-.mobile-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line); transition: transform .25s; }
-.mobile-cta.hide { transform: translateY(110%); }
-body { padding-bottom: 76px; }
-@media (min-width: 860px) { .mobile-cta { display: none; } body { padding-bottom: 0; } }
-
-/* 404 */
-.notfound main { min-height: 100vh; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px; }
-.notfound h1 { font-size: 40px; }
+@media (max-width:960px){
+  .hero-in,.svc-panel,.survey{grid-template-columns:minmax(0,1fr)}
+  .hero-art{max-width:640px;margin:0 auto}
+  .svc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work-empty{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .nav{display:none}
+  .top .btn{margin-left:auto}
+  .row-2{grid-template-columns:minmax(0,1fr)}
+  .work-grid{grid-template-columns:minmax(0,1fr)}
+  .foot-in{grid-template-columns:minmax(0,1fr)}
+  .contact{text-align:left}
+  .logo span{font-size:15px}
+}
+@media (max-width:400px){#svc-pick,.steps,.svc-tabs{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 </style>
 </head>
 <body>
-<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
-<header class="nav" id="top">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="IN IDEA NETWORK หน้าแรก"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="32" height="32"><span>IN IDEA <b>NETWORK</b></span></a>
-    <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
+<a class="skip" href="#survey">ข้ามไปที่ฟอร์มขอสำรวจ</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="%%WEB_URL%%" target="_top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="32" height="32"><span><b>IN IDEA</b> NETWORK</span></a>
+    <nav class="nav" aria-label="เมนู">
       <a href="#services">บริการ</a><a href="#work">ผลงาน</a><a href="#steps">ขั้นตอน</a><a href="#contact">ติดต่อ</a>
     </nav>
-    <a class="btn btn-primary btn-sm nav-cta" href="#survey">ขอสำรวจหน้างาน</a>
-    <button class="nav-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="เปิดเมนู"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /></svg></button>
+    <a class="btn btn-pri btn-sm" href="#survey">ขอสำรวจหน้างาน</a>
   </div>
 </header>
 
-<main id="main">
-  <section class="hero" aria-labelledby="heroTitle">
+<main>
+  <section class="hero">
     <div class="wrap hero-in">
-      <div class="hero-text">
-        <p class="eyebrow">เครือข่าย · กล้องวงจรปิด · Wi‑Fi · Smart Systems</p>
-        <h1 id="heroTitle"><span class="nw">เครือข่ายที่</span><span class="nw">ใช้งานได้จริง</span> <span class="nw line">ตั้งแต่สายเส้นแรก</span></h1>
-        <p class="lead">สำรวจหน้างานจริงก่อนเสนอราคา ติดตั้งเป็นระเบียบ และทดสอบทุกจุดก่อนส่งมอบ</p>
-        <div class="cta-row">
-          <a class="btn btn-primary btn-lg" href="#survey">ขอสำรวจหน้างาน</a>
-          <a class="text-link light" href="#services">ดูบริการทั้งหมด <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
-        </div>
+      <div class="hero-txt">
+        <h1>เครือข่ายที่ใช้ได้จริง<br>ตั้งแต่สายเส้นแรก</h1>
+        <p>เดินสาย LAN และไฟเบอร์ ติดกล้อง ขยาย Wi-Fi และระบบอัจฉริยะ โดยทีมเดียวที่สำรวจ ออกแบบ ติดตั้ง และทดสอบให้จนใช้งานได้</p>
+        <div class="hero-act"><a class="btn btn-pri btn-lg" href="#survey">ขอสำรวจหน้างาน</a><a class="btn btn-ghost-d btn-lg" href="#services">ดูบริการ</a></div>
+        <p class="hero-note">สำรวจและเสนอราคาก่อนเริ่มงาน ไม่มีค่าใช้จ่าย</p>
       </div>
-      <img class="hero-art" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDYyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTd2l0Y2gsIEFjY2VzcyBQb2ludCDguYHguKXguLDguIHguKXguYnguK3guIfguJfguLXguYjguYDguIrguLfguYjguK3guKHguYDguJvguYfguJnguYDguITguKPguLfguK3guILguYjguLLguKLguYDguJTguLXguKLguKciPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzRjVGOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I5QzFDRCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN3ZiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5RURGMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QwRDZERiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RERTJFOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0NCRDJEQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlBQTRCMiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvbWUiIGN4PSIwLjM4IiBjeT0iMC4zIiByPSIwLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVCNjQ3MiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiMxQzIyMkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzA5MEQiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJnbG93IiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZsb29yIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuMTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzb2Z0IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2Ii8+PC9maWx0ZXI+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI1MDAiIGN5PSI1MjAiIHJ4PSI0NDAiIHJ5PSI3MCIgZmlsbD0idXJsKCNmbG9vcikiLz4KICA8IS0tIGxpbmtzIC0tPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLW9wYWNpdHk9Ii4yNSIgZmlsdGVyPSJ1cmwoI3NvZnQpIi8+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjI1IiBmaWx0ZXI9InVybCgjc29mdCkiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjNUI5QkZGIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgPHBhdGggZD0iTTUwMCAzMzAgTDUwMCAyNTAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMTAiLz4KICA8L2c+CiAgPCEtLSBhY2Nlc3MgcG9pbnQgLS0+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjE1MCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwcykiLz4KICA8cmVjdCB4PSIxODAiIHk9IjEyOCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIyMiIgZmlsbD0idXJsKCNhcHMpIi8+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjEyOCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwdCkiLz4KICA8ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMTI4IiByeD0iNDQiIHJ5PSIxNCIgZmlsbD0idXJsKCNnbG93KSIvPgogIDxlbGxpcHNlIGN4PSIzMzAiIGN5PSIxMjgiIHJ4PSIyNCIgcnk9IjcuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8IS0tIGNhbWVyYSAtLT4KICA8ZWxsaXBzZSBjeD0iODIwIiBjeT0iMTkwIiByeD0iMTA0IiByeT0iMjgiIGZpbGw9InVybCgjYXB0KSIvPgogIDxwYXRoIGQ9Ik03MzYgMTg2IEE4NCA4NCAwIDAgMSA5MDQgMTg2IFoiIGZpbGw9InVybCgjZG9tZSkiLz4KICA8Y2lyY2xlIGN4PSI4MzIiIGN5PSIxNTAiIHI9IjIyIiBmaWxsPSIjMEYxQTMwIi8+PGNpcmNsZSBjeD0iODMyIiBjeT0iMTUwIiByPSIxMiIgZmlsbD0iIzJGN0JGRiIgZmlsbC1vcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSI4MjYiIGN5PSIxNDQiIHI9IjQiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjYiLz4KICA8IS0tIDI0LXBvcnQgc3dpdGNoIC0tPgogIDxyZWN0IHg9IjE2MCIgeT0iMzMwIiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjEyMCIgcng9IjE2IiBmaWxsPSJ1cmwoI3N3KSIvPgogIDxyZWN0IHg9IjE4NiIgeT0iMzQ2IiB3aWR0aD0iNjI4IiBoZWlnaHQ9Ijg4IiByeD0iMTAiIGZpbGw9InVybCgjc3dmKSIvPgogIDxnIGZpbGw9IiMxQTFGMjgiPgogICAgPHJlY3QgeD0iMjA2IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyNTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjI5NCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzM4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIzODIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjQyNiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgICA8cmVjdCB4PSI0OTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjUzNCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNTc4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2MjIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjY2NiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNzEwIiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz4KICAgIDxyZWN0IHg9IjIwNiIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMjUwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyOTQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjMzOCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzgyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI0MjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPgogICAgPHJlY3QgeD0iNDkwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI1MzQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjU3OCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNjIyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2NjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjcxMCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMzQjgyRjYiPjxjaXJjbGUgY3g9IjIxMiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjM4OCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNDk2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI1ODQiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjYyOCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNzE2IiBjeT0iMzUyIiByPSIyLjQiLz48L2c+CiAgPGcgZmlsbD0iIzIyQzU1RSI+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjQ1MiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNTQwIiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI2NzIiIGN5PSIzNTIiIHI9IjIuNCIvPjwvZz4KICA8cmVjdCB4PSI3NjQiIHk9IjM2NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzBFMTMxQiIvPjxjaXJjbGUgY3g9Ijc4MSIgY3k9IjM3OCIgcj0iNSIgZmlsbD0iIzIyQzU1RSIvPjxyZWN0IHg9Ijc3MiIgeT0iMzk0IiB3aWR0aD0iMTgiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMzQTQ0NTYiLz4KPC9zdmc+Cg==" alt="Switch, Access Point และกล้อง เชื่อมกันเป็นเครือข่ายเดียว" width="1000" height="620">
+      <img class="hero-art" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDYyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTd2l0Y2gsIEFjY2VzcyBQb2ludCDguYHguKXguLDguIHguKXguYnguK3guIfguJfguLXguYjguYDguIrguLfguYjguK3guKHguYDguJvguYfguJnguYDguITguKPguLfguK3guILguYjguLLguKLguYDguJTguLXguKLguKciPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YzRjVGOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I5QzFDRCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN3ZiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5RURGMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QwRDZERiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RERTJFOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFwcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0NCRDJEQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzlBQTRCMiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImRvbWUiIGN4PSIwLjM4IiBjeT0iMC4zIiByPSIwLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVCNjQ3MiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiMxQzIyMkMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzA5MEQiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJnbG93IiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImZsb29yIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIuMTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzb2Z0IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2Ii8+PC9maWx0ZXI+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSI1MDAiIGN5PSI1MjAiIHJ4PSI0NDAiIHJ5PSI3MCIgZmlsbD0idXJsKCNmbG9vcikiLz4KICA8IS0tIGxpbmtzIC0tPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLW9wYWNpdHk9Ii4yNSIgZmlsdGVyPSJ1cmwoI3NvZnQpIi8+CiAgICA8cGF0aCBkPSJNMjcwIDMzMCBDMjUwIDI1MCAyNTAgMjAwIDMwMCAxNjAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjI1IiBmaWx0ZXI9InVybCgjc29mdCkiLz4KICAgIDxwYXRoIGQ9Ik03MzAgMzMwIEM3NjAgMjcwIDc4MCAyMzAgODAwIDIwMCIgc3Ryb2tlPSIjNUI5QkZGIiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgPHBhdGggZD0iTTUwMCAzMzAgTDUwMCAyNTAiIHN0cm9rZT0iIzVCOUJGRiIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMTAiLz4KICA8L2c+CiAgPCEtLSBhY2Nlc3MgcG9pbnQgLS0+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjE1MCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwcykiLz4KICA8cmVjdCB4PSIxODAiIHk9IjEyOCIgd2lkdGg9IjMwMCIgaGVpZ2h0PSIyMiIgZmlsbD0idXJsKCNhcHMpIi8+CiAgPGVsbGlwc2UgY3g9IjMzMCIgY3k9IjEyOCIgcng9IjE1MCIgcnk9IjQ0IiBmaWxsPSJ1cmwoI2FwdCkiLz4KICA8ZWxsaXBzZSBjeD0iMzMwIiBjeT0iMTI4IiByeD0iNDQiIHJ5PSIxNCIgZmlsbD0idXJsKCNnbG93KSIvPgogIDxlbGxpcHNlIGN4PSIzMzAiIGN5PSIxMjgiIHJ4PSIyNCIgcnk9IjcuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjQiLz4KICA8IS0tIGNhbWVyYSAtLT4KICA8ZWxsaXBzZSBjeD0iODIwIiBjeT0iMTkwIiByeD0iMTA0IiByeT0iMjgiIGZpbGw9InVybCgjYXB0KSIvPgogIDxwYXRoIGQ9Ik03MzYgMTg2IEE4NCA4NCAwIDAgMSA5MDQgMTg2IFoiIGZpbGw9InVybCgjZG9tZSkiLz4KICA8Y2lyY2xlIGN4PSI4MzIiIGN5PSIxNTAiIHI9IjIyIiBmaWxsPSIjMEYxQTMwIi8+PGNpcmNsZSBjeD0iODMyIiBjeT0iMTUwIiByPSIxMiIgZmlsbD0iIzJGN0JGRiIgZmlsbC1vcGFjaXR5PSIuODUiLz48Y2lyY2xlIGN4PSI4MjYiIGN5PSIxNDQiIHI9IjQiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjYiLz4KICA8IS0tIDI0LXBvcnQgc3dpdGNoIC0tPgogIDxyZWN0IHg9IjE2MCIgeT0iMzMwIiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjEyMCIgcng9IjE2IiBmaWxsPSJ1cmwoI3N3KSIvPgogIDxyZWN0IHg9IjE4NiIgeT0iMzQ2IiB3aWR0aD0iNjI4IiBoZWlnaHQ9Ijg4IiByeD0iMTAiIGZpbGw9InVybCgjc3dmKSIvPgogIDxnIGZpbGw9IiMxQTFGMjgiPgogICAgPHJlY3QgeD0iMjA2IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyNTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjI5NCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzM4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIzODIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjQyNiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgICA8cmVjdCB4PSI0OTAiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjUzNCIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNTc4IiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2MjIiIHk9IjM1OCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjY2NiIgeT0iMzU4IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNzEwIiB5PSIzNTgiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz4KICAgIDxyZWN0IHg9IjIwNiIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMjUwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSIyOTQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjMzOCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iMzgyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI0MjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPgogICAgPHJlY3QgeD0iNDkwIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI1MzQiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjU3OCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+PHJlY3QgeD0iNjIyIiB5PSIzOTYiIHdpZHRoPSIzNCIgaGVpZ2h0PSIyNCIgcng9IjQiLz48cmVjdCB4PSI2NjYiIHk9IjM5NiIgd2lkdGg9IjM0IiBoZWlnaHQ9IjI0IiByeD0iNCIvPjxyZWN0IHg9IjcxMCIgeT0iMzk2IiB3aWR0aD0iMzQiIGhlaWdodD0iMjQiIHJ4PSI0Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMzQjgyRjYiPjxjaXJjbGUgY3g9IjIxMiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjM4OCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNDk2IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI1ODQiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjYyOCIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNzE2IiBjeT0iMzUyIiByPSIyLjQiLz48L2c+CiAgPGcgZmlsbD0iIzIyQzU1RSI+PGNpcmNsZSBjeD0iMjM0IiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSIzMjIiIGN5PSIzNTIiIHI9IjIuNCIvPjxjaXJjbGUgY3g9IjQ1MiIgY3k9IjM1MiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iNTQwIiBjeT0iMzUyIiByPSIyLjQiLz48Y2lyY2xlIGN4PSI2NzIiIGN5PSIzNTIiIHI9IjIuNCIvPjwvZz4KICA8cmVjdCB4PSI3NjQiIHk9IjM2NCIgd2lkdGg9IjM0IiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iIzBFMTMxQiIvPjxjaXJjbGUgY3g9Ijc4MSIgY3k9IjM3OCIgcj0iNSIgZmlsbD0iIzIyQzU1RSIvPjxyZWN0IHg9Ijc3MiIgeT0iMzk0IiB3aWR0aD0iMTgiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMzQTQ0NTYiLz4KPC9zdmc+Cg==" alt="Switch, Access Point และกล้อง เชื่อมเป็นเครือข่ายเดียว" width="1000" height="620">
     </div>
   </section>
 
-  <section class="facts" aria-label="จุดเด่น">
-    <div class="wrap facts-in">
-      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></svg><div><b>สำรวจก่อนเสนอราคา</b><span>วัดระยะและดูจุดติดตั้งจริง ไม่เดาจากรูป</span></div></div>
-      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg><div><b>ใบเสนอราคาอ่านง่าย</b><span>แยกอุปกรณ์และค่าแรงทุกบรรทัด</span></div></div>
-      <div class="fact"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></svg><div><b>ทดสอบก่อนส่งมอบ</b><span>บันทึก S/N ทุกเครื่องเพื่อการรับประกัน</span></div></div>
-    </div>
-  </section>
-
-  <section id="services" class="section" aria-labelledby="svcTitle">
+  <section class="band" id="services" aria-labelledby="svc-title">
     <div class="wrap">
-      <header class="sec-head"><p class="eyebrow">บริการ</p><h2 id="svcTitle">4 งานที่เราทำทุกวัน</h2><p>เลือกงานที่ต้องการ แล้วให้ช่างไปดูหน้างานจริงก่อนตัดสินใจ</p></header>
-      <div class="tiles">
-        <article class="tile" id="svc-cabling">
-          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBhdGNoIHBhbmVsIOC5geC4peC4sOC4quC4suC4oiBMQU4iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYW5lbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhY2UiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGN0Y4RkEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFOUVDRjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzaCIgY3g9IjAuNSIgY3k9IjAuNSIgcj0iMC41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iLjIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzg4IiByeD0iMjYwIiByeT0iMjYiIGZpbGw9InVybCgjc2gpIi8+CiAgPCEtLSBjYWJsZXMgbGVhdmluZyB0aGUgcGFuZWwgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xNTAgMTk2IEMxNTAgMjgwIDExMCAzMDAgOTYgMzcyIiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik0yMDYgMTk2IEMyMDYgMzAwIDE5MCAzMzAgMjAwIDM4MiIgc3Ryb2tlPSIjMTJCNUE2IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNMjYyIDE5NiBDMjYyIDI5MCAzMDAgMzIwIDMwMCAzODQiIHN0cm9rZT0iIzhBOTRBMyIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPHBhdGggZD0iTTM3NCAxOTYgQzM3NCAzMDAgNDEwIDMyMCA0MjAgMzg0IiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik00MzAgMTk2IEM0MzAgMjgwIDQ5MCAzMTAgNTIwIDM3NiIgc3Ryb2tlPSIjRjU5RTBCIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNNDg2IDE5NiBDNDg2IDI2MCA1NjAgMzAwIDU4MiAzNjAiIHN0cm9rZT0iIzEyQjVBNiIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iLjQ1IiBzdHJva2Utd2lkdGg9IjMiPgogICAgICA8cGF0aCBkPSJNMTQ3IDIwMCBDMTQ3IDI4MCAxMDggMzAwIDkzIDM2OCIvPjxwYXRoIGQ9Ik0yMDMgMjAwIEMyMDMgMzAwIDE4NyAzMzAgMTk3IDM3OCIvPjxwYXRoIGQ9Ik0zNzEgMjAwIEMzNzEgMzAwIDQwNyAzMjAgNDE3IDM4MCIvPjxwYXRoIGQ9Ik00MjcgMjAwIEM0MjcgMjgwIDQ4NyAzMTAgNTE3IDM3MiIvPgogICAgPC9nPgogIDwvZz4KICA8IS0tIDFVIHBhbmVsIC0tPgogIDxyZWN0IHg9IjQ0IiB5PSI5MiIgd2lkdGg9IjU1MiIgaGVpZ2h0PSIxMTIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwYW5lbCkiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iNzgiIHk9IjEwNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI4OCIgcng9IjgiIGZpbGw9InVybCgjZmFjZSkiIHN0cm9rZT0iI0Q1REJFMyIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iMTI0IiByPSI2IiBmaWxsPSIjQzlEMEQ5Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxMjQiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz4KICA8ZyBmaWxsPSIjMjIyODMzIj4KICAgIDxyZWN0IHg9Ijk0IiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIxNTAiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjIwNiIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjYyIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIzMTgiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjM3NCIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iNDMwIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0ODYiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPgogICAgPHJlY3QgeD0iOTQiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjE1MCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjA2IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIyNjIiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjMxOCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMzc0IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0MzAiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjQ4NiIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+CiAgPC9nPgogIDwhLS0gcGx1Z2dlZCBjb25uZWN0b3JzIC0tPgogIDxnPjxyZWN0IHg9IjE0MCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iMTk2IiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiMxMkI1QTYiLz48cmVjdCB4PSIyNTIiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzhBOTRBMyIvPjxyZWN0IHg9IjM2NCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iNDIwIiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGNTlFMEIiLz48cmVjdCB4PSI0NzYiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzEyQjVBNiIvPjwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjE1OCIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjM4MiIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSI0OTQiIGN5PSIxMTAiIHI9IjIuNiIvPjwvZz4KICA8ZyBmaWxsPSIjOUFBNEIyIiBmb250LWZhbWlseT0iSUJNIFBsZXggU2FucyBUaGFpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIj48dGV4dCB4PSI5NCIgeT0iMjAwIj4wMTwvdGV4dD48dGV4dCB4PSIzMTgiIHk9IjIwMCI+MDU8L3RleHQ+PHRleHQgeD0iNTQyIiB5PSIxNTAiPjI0PC90ZXh0PjwvZz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
-          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" /> <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" /> <path d="M21 21v-2h-4" /> <path d="M3 5h4V3" /> <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /></svg> โครงข่ายสาย</p><h3>เดินสาย LAN / ไฟเบอร์</h3><p class="tile-lead">สายเป็นระเบียบ ทดสอบได้ทุกจุด รองรับการขยายในอนาคต</p>
-            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>สาย Cat6 / Cat6A และไฟเบอร์ออปติก</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ตู้ Rack, Patch Panel และป้ายกำกับทุกเส้น</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ทดสอบสัญญาณทุกจุดก่อนส่งมอบ</li></ul>
-            <button class="text-link pick" type="button" data-pick="cabling">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
-        </article>
-        <article class="tile" id="svc-cctv">
-          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4geC4peC5ieC4reC4h+C4p+C4h+C4iOC4o+C4m+C4tOC4lCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEOURFRTYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJkb21lIiBjeD0iMC4zOCIgY3k9IjAuMyIgcj0iMC44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QjY0NzIiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMUMyMjJDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIwRTEzIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGVucyIgY3g9IjAuNCIgY3k9IjAuMzUiIHI9IjAuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM0I4MkY2Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxNDIxM0QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNTA3MEIiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJib2R5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U2RUFGMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M4Q0ZEOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzNzIiIHJ4PSIxNzAiIHJ5PSIyNCIgZmlsbD0idXJsKCNzaCkiLz4KICA8IS0tIGRvbWUgY2FtZXJhIC0tPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzMDYiIHJ4PSIxNTAiIHJ5PSI0MCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNODAgMzAwIFE4MCAzMzQgMjMwIDM0NCBRMzgwIDMzNCAzODAgMzAwIiBmaWxsPSIjQ0REM0RDIi8+CiAgPHBhdGggZD0iTTExMiAyOTYgQTExOCAxMTggMCAwIDEgMzQ4IDI5NiBaIiBmaWxsPSJ1cmwoI2RvbWUpIi8+CiAgPHBhdGggZD0iTTEzMiAyNzAgQTEwMCA5MCAwIDAgMSAyMjAgMTk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI0NiIgY3k9IjI1MCIgcj0iMzQiIGZpbGw9InVybCgjbGVucykiLz48Y2lyY2xlIGN4PSIyMzYiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+CiAgPGcgZmlsbD0iIzdGMUQxRCIgZmlsbC1vcGFjaXR5PSIuOSI+PGNpcmNsZSBjeD0iMTkwIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMjQ2IiBjeT0iMjA0IiByPSI1Ii8+PC9nPgogIDwhLS0gYnVsbGV0IGNhbWVyYSBvbiBhIHdhbGwgYnJhY2tldCAtLT4KICA8cmVjdCB4PSI1MjAiIHk9IjcwIiB3aWR0aD0iNzAiIGhlaWdodD0iMTIwIiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU0MCAxNjAgTDUwMCAxOTYiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDQyMCAyMjApIj4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMTc2IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjkyIiByeD0iNDAiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNMzE4IDE2OCBMNDcwIDE2OCBRNDgyIDE2OCA0ODIgMTgwIEw0ODIgMTg2IEwzMTggMTg2IFoiIGZpbGw9IiNGNEY2RjkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzM4IiBjeT0iMjIyIiByeD0iMjIiIHJ5PSI0MCIgZmlsbD0iIzExMTYxRSIvPgogICAgPGVsbGlwc2UgY3g9IjMzNCIgY3k9IjIyMiIgcng9IjEzIiByeT0iMjYiIGZpbGw9InVybCgjbGVucykiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjIxMiIgcj0iNCIgZmlsbD0iI0ZGRkZGRiIgZmlsbC1vcGFjaXR5PSIuNiIvPgogIDwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSI1NTUiIGN5PSI5MiIgcj0iNCIvPjwvZz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
-          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97" /> <path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z" /> <path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15" /> <path d="M2 21v-4" /> <path d="M7 9h.01" /></svg> ความปลอดภัย</p><h3>กล้องวงจรปิด CCTV</h3><p class="tile-lead">ภาพคมชัดทั้งกลางวันและกลางคืน ดูสดผ่านมือถือได้ทุกที่</p>
-            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>กล้อง IP ความละเอียดสูง พร้อมอินฟราเรด</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>เครื่องบันทึก NVR บันทึกต่อเนื่อง</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>วางมุมกล้องจากการสำรวจหน้างานจริง</li></ul>
-            <button class="text-link pick" type="button" data-pick="cctv">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
-        </article>
-        <article class="tile" id="svc-wifi">
-          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFjY2VzcyBQb2ludCBXaeKAkUZpIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idG9wIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFOEVFIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2lkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0UxRTVFQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JGQzZEMSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkY3QkZGIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2giIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTkwIDE1MCBBMTcwIDEyMCAwIDAgMSA0NTAgMTUwIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjE4Ii8+CiAgICA8cGF0aCBkPSJNMjMwIDE2NiBBMTIwIDg0IDAgMCAxIDQxMCAxNjYiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1vcGFjaXR5PSIuMzIiLz4KICAgIDxwYXRoIGQ9Ik0yNjggMTgyIEE3MiA1MCAwIDAgMSAzNzIgMTgyIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjU1Ii8+CiAgPC9nPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIzODAiIHJ4PSIyMTAiIHJ5PSIyNiIgZmlsbD0idXJsKCNzaCkiLz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzAwIiByeD0iMjAwIiByeT0iNzAiIGZpbGw9InVybCgjc2lkZSkiLz4KICA8cmVjdCB4PSIxMjAiIHk9IjI3MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMCIgZmlsbD0idXJsKCNzaWRlKSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIyMDAiIHJ5PSI3MCIgZmlsbD0idXJsKCN0b3ApIiBzdHJva2U9IiNEM0Q5RTEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIxNTAiIHJ5PSI1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1vcGFjaXR5PSIuOSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSI2NCIgcnk9IjIyIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CiAgPGVsbGlwc2UgY3g9IjMyMCIgY3k9IjI3MCIgcng9IjM0IiByeT0iMTEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8Y2lyY2xlIGN4PSIzMjAiIGN5PSIyMTQiIHI9IjkiIGZpbGw9IiMyRjdCRkYiLz4KPC9zdmc+Cg==" alt="" width="640" height="440" loading="lazy"></div>
-          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg> อินเทอร์เน็ต</p><h3>Wi‑Fi / เราเตอร์</h3><p class="tile-lead">สัญญาณทั่วถึงทั้งพื้นที่ เดินไปห้องไหนก็ไม่หลุด</p>
-            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Access Point ติดเพดาน และระบบ Mesh</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Router / Firewall แยกวงแขกกับวงสำนักงาน</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>หาจุดอับสัญญาณก่อนเลือกตำแหน่ง</li></ul>
-            <button class="text-link pick" type="button" data-pick="wifi">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
-        </article>
-        <article class="tile" id="svc-smart">
-          <div class="tile-art"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNtYXJ0IEdhdGV3YXkg4LmB4Lil4Liw4LmA4LiL4LiZ4LmA4LiL4Lit4Lij4LmMIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNjciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzMTgyMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBMEQxNCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjMwMCIgY3k9IjM4NCIgcng9IjI1MCIgcnk9IjI0IiBmaWxsPSJ1cmwoI3NoKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIyIDkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW9wYWNpdHk9Ii43Ij4KICAgIDxwYXRoIGQ9Ik0yNTAgMjUwIEMyMDAgMjEwIDE1MCAyMDAgMTE4IDE2OCIvPjxwYXRoIGQ9Ik0yNjIgMzAwIEMyMTAgMzMwIDE2MCAzNDAgMTIwIDMzMCIvPjxwYXRoIGQ9Ik0zNTAgMjM4IEMzOTAgMTkwIDQzMCAxNzAgNDYwIDE2MCIvPgogIDwvZz4KICA8IS0tIGh1YiAtLT4KICA8cmVjdCB4PSIyMTAiIHk9IjIxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNTAiIHJ4PSIzNCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSIyMjYiIHk9IjIyNCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjIiIHJ4PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIyOTAiIGN5PSIyODUiIHI9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjI4NSIgcj0iNSIgZmlsbD0iIzJGN0JGRiIvPgogIDwhLS0gZG9vciBzZW5zb3IgLS0+CiAgPHJlY3QgeD0iNjIiIHk9IjEyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTMyIiB5PSIxMzIiIHdpZHRoPSIyMiIgaGVpZ2h0PSI3MiIgcng9IjgiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iOTQiIGN5PSIxNDIiIHI9IjQiIGZpbGw9IiMyMkM1NUUiLz4KICA8IS0tIG1vdGlvbiBzZW5zb3IgLS0+CiAgPGNpcmNsZSBjeD0iOTIiIGN5PSIzMjQiIHI9IjQ2IiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiNDOUQwRDkiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMzI0IiByPSIyMiIgZmlsbD0iI0U5RURGMyIgc3Ryb2tlPSIjRDNEOUUxIi8+CiAgPCEtLSBwaG9uZSAtLT4KICA8cmVjdCB4PSI0NTIiIHk9Ijk2IiB3aWR0aD0iMTM2IiBoZWlnaHQ9IjI1MiIgcng9IjI2IiBmaWxsPSIjMUIyMTJDIi8+PHJlY3QgeD0iNDYyIiB5PSIxMDgiIHdpZHRoPSIxMTYiIGhlaWdodD0iMjI4IiByeD0iMTgiIGZpbGw9InVybCgjc2NyKSIvPgogIDxyZWN0IHg9IjQ3NiIgeT0iMTMwIiB3aWR0aD0iODgiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjMkEzMjQyIi8+CiAgPGc+PHJlY3QgeD0iNDc2IiB5PSIxNTYiIHdpZHRoPSI4OCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSIjMUUyNjM0Ii8+PHJlY3QgeD0iNTMyIiB5PSIxNjYiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMkY3QkZGIi8+PGNpcmNsZSBjeD0iNTQ2IiBjeT0iMTc2IiByPSI3IiBmaWxsPSIjRkZGRkZGIi8+PC9nPgogIDxnPjxyZWN0IHg9IjQ3NiIgeT0iMjA0IiB3aWR0aD0iODgiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzFFMjYzNCIvPjxyZWN0IHg9IjUzMiIgeT0iMjE0IiB3aWR0aD0iMjQiIGhlaWdodD0iMjAiIHJ4PSIxMCIgZmlsbD0iIzNBNDQ1NiIvPjxjaXJjbGUgY3g9IjU0MiIgY3k9IjIyNCIgcj0iNyIgZmlsbD0iI0M3Q0VEQSIvPjwvZz4KICA8Zz48cmVjdCB4PSI0NzYiIHk9IjI1MiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjQwIiByeD0iMTAiIGZpbGw9IiMxRTI2MzQiLz48cmVjdCB4PSI1MzIiIHk9IjI2MiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIwIiByeD0iMTAiIGZpbGw9IiMyRjdCRkYiLz48Y2lyY2xlIGN4PSI1NDYiIGN5PSIyNzIiIHI9IjciIGZpbGw9IiNGRkZGRkYiLz48L2c+Cjwvc3ZnPgo=" alt="" width="640" height="440" loading="lazy"></div>
-          <div class="tile-body"><p class="tag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2" /> <rect width="6" height="6" x="9" y="9" rx="1" /> <path d="M15 2v2" /> <path d="M15 20v2" /> <path d="M2 15h2" /> <path d="M2 9h2" /> <path d="M20 15h2" /> <path d="M20 9h2" /> <path d="M9 2v2" /> <path d="M9 20v2" /></svg> ระบบอัตโนมัติ</p><h3>Smart Systems</h3><p class="tile-lead">บ้านและอาคารที่สั่งงานและแจ้งเตือนได้จากที่เดียว</p>
-            <ul class="ticks"><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Controller, Gateway และเซนเซอร์</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>ตั้งเวลาเปิด–ปิด และแจ้งเตือนอัตโนมัติ</li><li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>เชื่อมกับกล้องและเครือข่ายเดิม</li></ul>
-            <button class="text-link pick" type="button" data-pick="smart">ขอสำรวจงานนี้ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
-        </article>
-      </div>
+      <div class="sec-head"><h2 id="svc-title">4 บริการ ทีมเดียวจบ</h2><p>เลือกเฉพาะที่ต้องการ หรือทำทั้งระบบพร้อมกันเพื่อให้ทุกอย่างเชื่อมกันตั้งแต่แรก</p></div>
+      <div class="svc-tabs" role="tablist" aria-label="บริการ" id="svc-tabs"></div>
+      <div class="svc-panel" id="svc-panel" role="tabpanel"></div>
     </div>
   </section>
 
-  <section id="work" class="section soft" aria-labelledby="workTitle">
+  <section class="band band-soft" id="work" aria-labelledby="work-title">
     <div class="wrap">
-      <header class="sec-head"><p class="eyebrow">ผลงานจริง</p><h2 id="workTitle">จากหน้างานที่ทีมเราติดตั้ง</h2><p>ภาพจริงจากงานลูกค้า ไม่ใช่ภาพตัวอย่างจากผู้ผลิต</p></header>
-      <div class="chips" role="tablist" aria-label="กรองผลงานตามบริการ">
-        <button type="button" role="tab" aria-selected="true" data-filter="">ทั้งหมด</button><button type="button" role="tab" aria-selected="false" data-filter="cabling">LAN / ไฟเบอร์</button>
-        <button type="button" role="tab" aria-selected="false" data-filter="cctv">CCTV</button><button type="button" role="tab" aria-selected="false" data-filter="wifi">Wi‑Fi</button><button type="button" role="tab" aria-selected="false" data-filter="smart">Smart</button>
-      </div>
-      <div class="gallery" id="gallery" aria-live="polite"></div>
-      <p class="empty-work" id="emptyWork" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg><span>กำลังรวบรวมภาพผลงานล่าสุด — ขอดูผลงานที่ใกล้เคียงกับงานของคุณได้ตอนนัดสำรวจ</span></p>
+      <div class="sec-head"><h2 id="work-title">ผลงานจริงจากหน้างาน</h2><p>รูปจากงานที่ทีมเราติดตั้งและส่งมอบแล้ว</p></div>
+      <div class="chips" id="work-filter" role="group" aria-label="กรองผลงาน"></div>
+      <div class="work-grid" id="work-grid"></div>
     </div>
   </section>
 
-  <section id="steps" class="section dark" aria-labelledby="stepsTitle">
+  <section class="band" id="steps" aria-labelledby="steps-title">
     <div class="wrap">
-      <header class="sec-head light"><p class="eyebrow">ขั้นตอน</p><h2 id="stepsTitle">จากคำขอถึงวันส่งมอบ</h2></header>
+      <div class="sec-head"><h2 id="steps-title">ขั้นตอนการทำงาน</h2><p>รู้ราคาก่อนเริ่ม รู้ความคืบหน้าทุกขั้น</p></div>
       <ol class="steps">
-        <li><span class="num">1</span><b>แจ้งความต้องการ</b><span>กรอกฟอร์มสั้น ๆ ทีมงานโทรกลับภายในวันทำการถัดไป</span></li>
-        <li><span class="num">2</span><b>ช่างสำรวจหน้างาน</b><span>ดูพื้นที่จริง วัดระยะ และหาจุดติดตั้งที่เหมาะสม</span></li>
-        <li><span class="num">3</span><b>ใบเสนอราคาชัดเจน</b><span>แยกอุปกรณ์และค่าแรงทุกบรรทัด ไม่มีค่าใช้จ่ายแอบแฝง</span></li>
-        <li><span class="num">4</span><b>ติดตั้ง ทดสอบ ส่งมอบ</b><span>ทดสอบทุกจุดต่อหน้าคุณ พร้อมบันทึก S/N เพื่อการรับประกัน</span></li>
+        <li><b>สำรวจหน้างาน</b><span>ช่างไปดูพื้นที่จริง วัดระยะ ดูจุดติดตั้ง และฟังความต้องการ</span></li>
+        <li><b>ออกแบบและเสนอราคา</b><span>ได้ใบเสนอราคาที่แยกอุปกรณ์และค่าแรงชัดเจน</span></li>
+        <li><b>ติดตั้งอย่างเป็นระเบียบ</b><span>เดินสายเก็บงานเรียบร้อย ติดป้ายทุกเส้นทุกจุด</span></li>
+        <li><b>ทดสอบและส่งมอบ</b><span>ทดสอบทุกจุด สอนใช้งาน พร้อมรายการอุปกรณ์และเลขประจำเครื่องสำหรับประกัน</span></li>
       </ol>
     </div>
   </section>
 
-  <section id="survey" class="section" aria-labelledby="surveyTitle">
-    <div class="wrap survey-in">
-      <div class="survey-intro">
-        <p class="eyebrow">ขอสำรวจหน้างาน</p>
-        <h2 id="surveyTitle">บอกเราสั้น ๆ ว่าต้องการอะไร</h2>
-        <p>ทีมงานจะโทรกลับเพื่อนัดวันเข้าดูหน้างาน แล้วส่งใบเสนอราคาที่แยกอุปกรณ์และค่าแรงให้คุณตัดสินใจ</p>
-        <ul class="contact-list" id="contactList"></ul>
+  <section class="band band-dark" id="survey" aria-labelledby="sv-title">
+    <div class="wrap survey">
+      <div class="survey-txt">
+        <h2 id="sv-title">ขอสำรวจหน้างาน</h2>
+        <p>กรอกข้อมูลสั้น ๆ ทีมงานจะโทรกลับเพื่อนัดวันสำรวจ</p>
+        <ul class="ticks"><li>ไม่มีค่าใช้จ่ายในการสำรวจและเสนอราคา</li><li>ข้อมูลของคุณใช้เพื่อติดต่อกลับเรื่องงานนี้เท่านั้น</li><li id="area-note" hidden></li></ul>
       </div>
-      <div class="card form-card">
-        <form id="surveyForm" novalidate>
-          <fieldset class="svc-pick"><legend>งานที่ต้องการ <small>เลือกได้มากกว่า 1 ข้อ</small></legend>
-            <label><input type="checkbox" name="services" value="cabling"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" /> <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" /> <path d="M21 21v-2h-4" /> <path d="M3 5h4V3" /> <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" /></svg>LAN / ไฟเบอร์</span></label>
-            <label><input type="checkbox" name="services" value="cctv"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97" /> <path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z" /> <path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15" /> <path d="M2 21v-4" /> <path d="M7 9h.01" /></svg>CCTV</span></label>
-            <label><input type="checkbox" name="services" value="wifi"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg>Wi‑Fi / เราเตอร์</span></label>
-            <label><input type="checkbox" name="services" value="smart"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="16" x="4" y="4" rx="2" /> <rect width="6" height="6" x="9" y="9" rx="1" /> <path d="M15 2v2" /> <path d="M15 20v2" /> <path d="M2 15h2" /> <path d="M2 9h2" /> <path d="M20 15h2" /> <path d="M20 9h2" /> <path d="M9 2v2" /> <path d="M9 20v2" /></svg>Smart Systems</span></label>
-          </fieldset>
-          <div class="grid2">
-            <label class="field"><span>ชื่อผู้ติดต่อ</span><input name="name" autocomplete="name" maxlength="80" required></label>
-            <label class="field"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx" required></label>
-          </div>
-          <div class="grid2">
-            <label class="field"><span>พื้นที่ / อำเภอ</span><input name="area" maxlength="120" placeholder="เช่น อ.เกาะสมุย" required></label>
-            <label class="field"><span>LINE ID <small>ไม่บังคับ</small></span><input name="line_id" maxlength="40" autocomplete="off"></label>
-          </div>
-          <label class="field"><span>รายละเอียดงาน <small>ไม่บังคับ</small></span><textarea name="detail" rows="3" maxlength="1000" placeholder="เช่น บ้าน 2 ชั้น อยากได้กล้อง 4 จุดและ Wi‑Fi ทั่วบ้าน"></textarea></label>
-          <div class="grid2">
-            <label class="field"><span>ที่อยู่หน้างาน <small>ไม่บังคับ</small></span><input name="address" maxlength="300" autocomplete="street-address"></label>
-            <label class="field"><span>วันที่สะดวกให้เข้าสำรวจ <small>ไม่บังคับ</small></span><input name="preferred_date" type="date"></label>
-          </div>
-          <div class="hp" aria-hidden="true"><label>เว็บไซต์ของคุณ<input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="consent"><input type="checkbox" name="consent" required><span>ยินยอมให้ IN IDEA NETWORK ใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องการสำรวจหน้างานเท่านั้น</span></label>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">ส่งคำขอสำรวจ <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></svg></button>
-          <p class="form-msg" id="formMsg" role="alert"></p>
-        </form>
-        <div class="done" id="done" hidden tabindex="-1">
-          <div class="done-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></svg></div>
-          <h3>ได้รับคำขอแล้ว</h3>
-          <p>เลขที่คำขอ <b id="doneId"></b></p>
-          <p class="muted" id="doneNote">ทีมงานจะโทรกลับเพื่อนัดวันสำรวจ</p>
-          <button class="text-link" type="button" id="again">ส่งอีกคำขอ</button>
+      <form class="card survey-form" id="survey-form" novalidate>
+        <fieldset class="svc-pick"><legend>ต้องการบริการ</legend><div id="svc-pick"></div></fieldset>
+        <div class="row-2">
+          <label class="fld"><span>ชื่อผู้ติดต่อ</span><input name="name" autocomplete="name" maxlength="100" required></label>
+          <label class="fld"><span>เบอร์โทร</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="08x-xxx-xxxx"></label>
         </div>
-      </div>
+        <div class="row-2">
+          <label class="fld"><span>LINE ID <em>(ไม่บังคับ)</em></span><input name="line_id" maxlength="50" autocomplete="off"></label>
+          <label class="fld"><span>อีเมล <em>(ไม่บังคับ)</em></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+        </div>
+        <div class="row-2">
+          <label class="fld"><span>พื้นที่ (เขต/อำเภอ จังหวัด)</span><input name="area" maxlength="100" required placeholder="เช่น บางนา กรุงเทพฯ"></label>
+          <label class="fld"><span>วันที่สะดวกให้สำรวจ <em>(ไม่บังคับ)</em></span><input name="preferred_date" type="date"></label>
+        </div>
+        <label class="fld"><span>ที่อยู่หน้างาน <em>(ไม่บังคับ)</em></span><input name="address" maxlength="400" autocomplete="street-address"></label>
+        <label class="fld"><span>รายละเอียดงาน <em>(ไม่บังคับ)</em></span><textarea name="detail" maxlength="1500" placeholder="เช่น อาคาร 2 ชั้น ต้องการกล้อง 6 จุด และ Wi-Fi ให้ทั่วทุกห้อง"></textarea></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>ยินยอมให้ IN IDEA NETWORK ใช้ชื่อ เบอร์โทร และที่อยู่ข้างต้น เพื่อติดต่อกลับและสำรวจหน้างานนี้</span></label>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="err" id="sv-err" role="alert"></p>
+        <button class="btn btn-pri btn-lg wide" type="submit">ส่งคำขอสำรวจ</button>
+      </form>
     </div>
   </section>
 </main>
 
-<footer class="footer" id="contact">
-  <div class="wrap footer-in">
-    <div><a class="brand light" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="28" height="28"><span>IN IDEA <b>NETWORK</b></span></a>
-      <p class="muted" id="footArea">เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems</p></div>
-    <ul class="contact-list light" id="footContact"></ul>
-    <nav class="foot-links" aria-label="ลิงก์ท้ายหน้า"><a href="#services">บริการ</a><a href="#work">ผลงาน</a><a href="#steps">ขั้นตอน</a><a href="#survey">ขอสำรวจหน้างาน</a></nav>
+<footer class="foot" id="contact">
+  <div class="wrap foot-in">
+    <div><a class="logo" href="/"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJTiBJREVBIE5FVFdPUksiPgogIDxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJGN0JGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNEZENiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIxNS41IiByPSI1IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iMjcuNSIgeT0iMjQiIHdpZHRoPSI5IiBoZWlnaHQ9IjIyIiByeD0iNC41IiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTMyIDQ0IEwxOCA1MSBNMzIgNDQgTDQ2IDUxIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iNTEuOCIgcj0iNCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ3LjUiIGN5PSI1MS44IiByPSI0IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=" alt="" width="30" height="30"><span><b>IN IDEA</b> NETWORK</span></a>
+      <p class="fine">ออกแบบและติดตั้งระบบเครือข่าย กล้องวงจรปิด Wi-Fi และ Smart Systems</p></div>
+    <div class="contact" id="contact-list"></div>
+    <p class="fine copy">© IN IDEA NETWORK · <a href="%%WEB_URL%%?page=admin" target="_top">สำหรับทีมงาน</a></p>
   </div>
-  <div class="wrap foot-note"><span>© <span id="year">2026</span> IN IDEA NETWORK</span><span>ข้อมูลที่ส่งผ่านฟอร์มใช้เพื่อติดต่อกลับเรื่องงานของคุณเท่านั้น</span></div>
 </footer>
-<div class="mobile-cta" id="mobileCta"><a class="btn btn-primary btn-block" href="#survey">ขอสำรวจหน้างาน</a></div>
 <script>
+(function () {
 'use strict';
+const WEB_URL = '%%WEB_URL%%';
+const SERVICE_INFO = [{"key":"cabling","title":"เดินสาย LAN / ไฟเบอร์","short":"โครงข่ายสายที่เป็นระเบียบ ทดสอบทุกจุด","points":["สาย Cat6 / Cat6A และไฟเบอร์ออปติก","ตู้ Rack, Patch Panel ติดป้ายทุกเส้น","ทดสอบความเร็วพร้อมรายงานส่งมอบ"]},{"key":"cctv","title":"กล้องวงจรปิด CCTV","short":"เห็นชัดทั้งกลางวันกลางคืน ดูผ่านมือถือได้","points":["กล้อง IP ความละเอียดสูง ภาพสีกลางคืน","เครื่องบันทึก NVR พร้อมฮาร์ดดิสก์","ตั้งค่าดูผ่านมือถือและแจ้งเตือน"]},{"key":"wifi","title":"Wi-Fi / เราเตอร์","short":"สัญญาณทั่วถึงทุกห้อง ไม่หลุดไม่ช้า","points":["สำรวจจุดอับสัญญาณก่อนติดตั้ง","Access Point แบบ Mesh / ติดเพดาน","แยกเครือข่ายแขกและพนักงาน"]},{"key":"smart","title":"Smart Systems","short":"ควบคุมบ้านและอาคารจากที่เดียว","points":["ประตูอัจฉริยะ สแกนนิ้ว / บัตร","เซนเซอร์และระบบแจ้งเตือน","เชื่อมต่อกล้องและแอปเดียว"]}];
 function gasCall(fn, ...args) {
   return new Promise((ok, bad) => {
     if (!window.google || !google.script || !google.script.run) { bad(new Error('offline')); return; }
@@ -367,201 +265,174 @@ document.addEventListener('click', e => {
   if (!a) return;
   const href = a.getAttribute('href') || '';
   if (/^(tel|mailto|sms):/i.test(href)) a.setAttribute('target', '_top');
-  else if (/^https?:/i.test(href)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+  else if (/^https?:/i.test(href) && !a.getAttribute('target')) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
 }, true);
-const __m = {};
-/* ---- assets/icons.js ---- */
-__m["assets/icons.js"] = (() => {
-// Lucide icons (ISC licence, https://lucide.dev) — only the ones this app uses.
-const ICONS = {
-"check": "<path d=\"M20 6 9 17l-5-5\" />",
-"arrow-right": "<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />",
-"phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" />",
-"message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
-"mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /> <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />",
-"map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
-"menu": "<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /> <line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /> <line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />",
-"x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
-"cable": "<path d=\"M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1\" /> <path d=\"M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9\" /> <path d=\"M21 21v-2h-4\" /> <path d=\"M3 5h4V3\" /> <path d=\"M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3\" />",
-"cctv": "<path d=\"M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97\" /> <path d=\"M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z\" /> <path d=\"M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15\" /> <path d=\"M2 21v-4\" /> <path d=\"M7 9h.01\" />",
-"wifi": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />",
-"cpu": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"4\" rx=\"2\" /> <rect width=\"6\" height=\"6\" x=\"9\" y=\"9\" rx=\"1\" /> <path d=\"M15 2v2\" /> <path d=\"M15 20v2\" /> <path d=\"M2 15h2\" /> <path d=\"M2 9h2\" /> <path d=\"M20 15h2\" /> <path d=\"M20 9h2\" /> <path d=\"M9 2v2\" /> <path d=\"M9 20v2\" />",
-"clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"m9 14 2 2 4-4\" />",
-"ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /> <path d=\"m14.5 12.5 2-2\" /> <path d=\"m11.5 9.5 2-2\" /> <path d=\"m8.5 6.5 2-2\" /> <path d=\"m17.5 15.5 2-2\" />",
-"file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />",
-"shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />",
-"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
-"package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /> <path d=\"m7.5 4.27 9 5.15\" />",
-"clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M12 11h4\" /> <path d=\"M12 16h4\" /> <path d=\"M8 11h.01\" /> <path d=\"M8 16h.01\" />",
-"receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" /> <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /> <path d=\"M12 17.5v-11\" />",
-"users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" />",
-"settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
-"log-out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /> <polyline points=\"16 17 21 12 16 7\" /> <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\" />",
-"search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />",
-"plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
-"chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
-"chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
-"triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />",
-"truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M15 18H9\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />",
-"printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />",
-"image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
-"history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />",
-"download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />",
-"inbox": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />",
-"folder-kanban": "<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\" /> <path d=\"M8 10v4\" /> <path d=\"M12 10v2\" /> <path d=\"M16 10v6\" />",
-"boxes": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\" /> <path d=\"m7 16.5-4.74-2.85\" /> <path d=\"m7 16.5 5-3\" /> <path d=\"M7 16.5v5.17\" /> <path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\" /> <path d=\"m17 16.5-5-3\" /> <path d=\"m17 16.5 4.74-2.85\" /> <path d=\"M17 16.5v5.17\" /> <path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\" /> <path d=\"M12 8 7.26 5.15\" /> <path d=\"m12 8 4.74-2.85\" /> <path d=\"M12 13.5V8\" />",
-"circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />",
-"circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />",
-"clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />",
-"user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />",
-"key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
-"ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />",
-"pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
-"trash-2": "<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />",
-"copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
-"send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" /> <path d=\"m21.854 2.147-10.94 10.939\" />",
-"external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
-"building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /> <path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /> <path d=\"M10 6h4\" /> <path d=\"M10 10h4\" /> <path d=\"M10 14h4\" /> <path d=\"M10 18h4\" />",
-"warehouse": "<path d=\"M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z\" /> <path d=\"M6 18h12\" /> <path d=\"M6 14h12\" /> <rect width=\"12\" height=\"12\" x=\"6\" y=\"10\" />",
-"layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
-"moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />",
-"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />",
-"calendar": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" />",
-"minus": "<path d=\"M5 12h14\" />",
-"arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />",
-"circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
-"badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" /> <path d=\"m9 12 2 2 4-4\" />",
-"package-plus": "<path d=\"M16 16h6\" /> <path d=\"M19 13v6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
-"package-minus": "<path d=\"M16 16h6\" /> <path d=\"M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14\" /> <path d=\"m7.5 4.27 9 5.15\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"12\" />",
-"sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />",
-"network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /> <path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /> <path d=\"M12 12V8\" />",
-"chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />",
-"list-checks": "<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />",
-"users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\" /> <circle cx=\"10\" cy=\"8\" r=\"5\" /> <path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
-"trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />",
-"target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />",
-"user-check": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <polyline points=\"16 11 18 13 22 9\" />",
-"crown": "<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /> <path d=\"M5 21h14\" />"
-};
-const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
-return { ICONS, icon };
-})();
-/* ---- assets/site.js ---- */
-__m["assets/site.js"] = (() => {
-// Customer site: company contact + real-work photos from /api/public/site, and the survey request form.
-const { icon } = __m["assets/icons.js"];
+// Shared by the customer site and the back office (IN IDEA NETWORK).
+// so nothing a customer types can ever run as code. Styles go through CSS classes or the CSSOM (CSP has no 'unsafe-inline').
 
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const LABEL = { cabling: 'LAN / ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi', smart: 'Smart' };
-const el = (tag, attrs = {}, ...kids) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v);
-  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
-  return e;
-};
-const svg = name => { const t = document.createElement('template'); t.innerHTML = icon(name); return t.content.firstChild; };
-
-/* menu on phones */
-const nav = $('.nav'), toggle = $('.nav-toggle');
-toggle.addEventListener('click', () => { const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', open); toggle.replaceChildren(svg(open ? 'x' : 'menu')); });
-$$('.nav-links a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.replaceChildren(svg('menu')); }));
-$('#year').textContent = String(new Date().getFullYear());
-
-/* company details + photos */
-let photos = [];
-function contactItems(c) {
-  const out = [];
-  if (c.company_phone) out.push(el('li', {}, el('a', { href: 'tel:' + c.company_phone.replace(/[^0-9+]/g, '') }, svg('phone'), c.company_phone.replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1-$2-$3'))));
-  if (c.company_line) out.push(el('li', {}, el('span', {}, svg('message-circle'), 'LINE ' + c.company_line)));
-  if (c.company_email) out.push(el('li', {}, el('a', { href: 'mailto:' + c.company_email }, svg('mail'), c.company_email)));
-  if (c.service_area) out.push(el('li', {}, el('span', {}, svg('map-pin'), c.service_area)));
-  return out;
+/** h('div.card#main', { onclick, data: { id }, attrs }, child, 'text', [children]) */
+function h(spec, props, ...kids) {
+  if (props == null || typeof props !== 'object' || props instanceof Node || Array.isArray(props)) { kids.unshift(props); props = {}; }
+  const [, tag = 'div', rest = ''] = /^([a-z0-9-]*)(.*)$/i.exec(spec);
+  const el = tag === 'svg' || props.svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const m of rest.matchAll(/([.#])([\w-]+)/g)) m[1] === '.' ? el.classList.add(m[2]) : (el.id = m[2]);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false || k === 'svg') continue;
+    if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'class') String(v).split(/\s+/).filter(Boolean).forEach(c => el.classList.add(c));
+    else if (k === 'data') Object.entries(v).forEach(([a, b]) => { el.dataset[a] = b; });
+    else if (k === 'style') Object.assign(el.style, v);
+    else if (k === 'value' && 'value' in el) el.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'hidden' || k === 'required') el[k] = !!v;
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  append(el, kids);
+  return el;
 }
-const shot = p => { const i = el('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 });
+function append(el, kids) {
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return el;
+}
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clear = el => { while (el.firstChild) el.firstChild.remove(); return el; };
+const mount = (el, ...kids) => append(clear(el), kids);
+
+/** Server calls through google.script.run: the public site uses publicSite / publicSurvey, the team uses api(method, path, body, token). */
+const TOKEN_KEY = 'ini2-token';
+let memToken = '';
+const tokenGet = () => { try { return localStorage.getItem(TOKEN_KEY) || memToken; } catch { return memToken; } };
+const tokenSet = t => { memToken = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } };
+const setCsrf = () => {};
+const err = (msg, status, extra) => Object.assign(new Error(msg), { status }, extra || {});
+async function api(path, { method = 'GET', body } = {}) {
+  let r;
+  if (path === '/api/public/site') {
+    try { r = await gasCall('publicSite'); } catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+    const c = r.company || {};
+    return { company: { name: c.company_name, phone: c.company_phone, email: c.company_email, line: c.company_line, service_area: c.service_area, address: '' },
+      services: SERVICE_INFO, portfolio: r.portfolio || [] };
+  }
+  if (path === '/api/public/survey') {
+    try { r = await gasCall('publicSurvey', body); } catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+    if (!r || r.error || !r.id) throw err((r && r.error) || 'ส่งไม่สำเร็จ กรุณาลองใหม่', 400);
+    return r;
+  }
+  try { r = await gasCall('api', method, path.replace(/^\/api\/admin\//, '/api/v2/'), body === undefined ? null : body, tokenGet()); }
+  catch { throw err('เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', 0); }
+  const status = (r && r.status) || 500, data = (r && r.data) || {};
+  if (data.token) tokenSet(data.token);
+  if (path === '/api/auth/logout' || status === 401) tokenSet('');
+  if (status !== 200) throw err(data.error || 'เกิดข้อผิดพลาด (' + status + ')', status, { mustChange: data.must_change });
+  return data;
+}
+
+const baht = n => '฿' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const pad = n => String(n).padStart(2, '0');
+/** Random key for one booking attempt (sent again on retry → same booking). */
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')).replace(/-/g, '');
+
+const ICONS = {
+  inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z',
+  folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 13h6M9 17h6M9 9h1',
+  clipboard: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6v4H9zM9 12h6M9 16h4',
+  box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+  cpu: 'M6 6h12v12H6zM9 9h6v6H9zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4',
+  image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21',
+  printer: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
+  more: 'M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+  check: 'M20 6 9 17l-5-5', x: 'M18 6 6 18M6 6l12 12', chev: 'm9 18 6-6-6-6', back: 'm15 18-6-6 6-6', pin: 'M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
+  clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2', user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  car: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 7l2 6v4H3zM7 13h.01M17 13h.01', bolt: 'M13 2 3 14h9l-1 8 10-12h-9z',
+  calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z', list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', db: 'M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', log: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
+  cog: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4', out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  plus: 'M12 5v14M5 12h14', copy: 'M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
+  download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3', wallet: 'M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01',
+  globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', menu: 'M4 6h16M4 12h16M4 18h16', phone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z'
+};
+function icon(name, cls = '') {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ic ' + cls);
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONS[name] || ''); s.append(p);
+  return s;
+}
+
+{ // the page module: its own scope, like a separate ES module
+// Customer site: services (tabs), real work photos, and the one form "ขอสำรวจหน้างาน". Gets only public data from the server.
+
+const IMG = { cabling: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBhdGNoIHBhbmVsIOC5geC4peC4sOC4quC4suC4oiBMQU4iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwYW5lbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhY2UiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGN0Y4RkEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNFOUVDRjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzaCIgY3g9IjAuNSIgY3k9IjAuNSIgcj0iMC41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iLjIyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzg4IiByeD0iMjYwIiByeT0iMjYiIGZpbGw9InVybCgjc2gpIi8+CiAgPCEtLSBjYWJsZXMgbGVhdmluZyB0aGUgcGFuZWwgLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xNTAgMTk2IEMxNTAgMjgwIDExMCAzMDAgOTYgMzcyIiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik0yMDYgMTk2IEMyMDYgMzAwIDE5MCAzMzAgMjAwIDM4MiIgc3Ryb2tlPSIjMTJCNUE2IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNMjYyIDE5NiBDMjYyIDI5MCAzMDAgMzIwIDMwMCAzODQiIHN0cm9rZT0iIzhBOTRBMyIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPHBhdGggZD0iTTM3NCAxOTYgQzM3NCAzMDAgNDEwIDMyMCA0MjAgMzg0IiBzdHJva2U9IiMxRjZGRUIiIHN0cm9rZS13aWR0aD0iMTIiLz4KICAgIDxwYXRoIGQ9Ik00MzAgMTk2IEM0MzAgMjgwIDQ5MCAzMTAgNTIwIDM3NiIgc3Ryb2tlPSIjRjU5RTBCIiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgICA8cGF0aCBkPSJNNDg2IDE5NiBDNDg2IDI2MCA1NjAgMzAwIDU4MiAzNjAiIHN0cm9rZT0iIzEyQjVBNiIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogICAgPGcgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iLjQ1IiBzdHJva2Utd2lkdGg9IjMiPgogICAgICA8cGF0aCBkPSJNMTQ3IDIwMCBDMTQ3IDI4MCAxMDggMzAwIDkzIDM2OCIvPjxwYXRoIGQ9Ik0yMDMgMjAwIEMyMDMgMzAwIDE4NyAzMzAgMTk3IDM3OCIvPjxwYXRoIGQ9Ik0zNzEgMjAwIEMzNzEgMzAwIDQwNyAzMjAgNDE3IDM4MCIvPjxwYXRoIGQ9Ik00MjcgMjAwIEM0MjcgMjgwIDQ4NyAzMTAgNTE3IDM3MiIvPgogICAgPC9nPgogIDwvZz4KICA8IS0tIDFVIHBhbmVsIC0tPgogIDxyZWN0IHg9IjQ0IiB5PSI5MiIgd2lkdGg9IjU1MiIgaGVpZ2h0PSIxMTIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwYW5lbCkiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iNzgiIHk9IjEwNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI4OCIgcng9IjgiIGZpbGw9InVybCgjZmFjZSkiIHN0cm9rZT0iI0Q1REJFMyIvPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iMTI0IiByPSI2IiBmaWxsPSIjQzlEMEQ5Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxMjQiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz48Y2lyY2xlIGN4PSI1ODAiIGN5PSIxNzIiIHI9IjYiIGZpbGw9IiNDOUQwRDkiLz4KICA8ZyBmaWxsPSIjMjIyODMzIj4KICAgIDxyZWN0IHg9Ijk0IiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIxNTAiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjIwNiIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjYyIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIzMTgiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjM3NCIgeT0iMTE0IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iNDMwIiB5PSIxMTQiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0ODYiIHk9IjExNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPgogICAgPHJlY3QgeD0iOTQiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjE1MCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMjA2IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSIyNjIiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjMxOCIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+PHJlY3QgeD0iMzc0IiB5PSIxNTYiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyNiIgcng9IjUiLz48cmVjdCB4PSI0MzAiIHk9IjE1NiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI2IiByeD0iNSIvPjxyZWN0IHg9IjQ4NiIgeT0iMTU2IiB3aWR0aD0iNDAiIGhlaWdodD0iMjYiIHJ4PSI1Ii8+CiAgPC9nPgogIDwhLS0gcGx1Z2dlZCBjb25uZWN0b3JzIC0tPgogIDxnPjxyZWN0IHg9IjE0MCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iMTk2IiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiMxMkI1QTYiLz48cmVjdCB4PSIyNTIiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzhBOTRBMyIvPjxyZWN0IHg9IjM2NCIgeT0iMTYwIiB3aWR0aD0iMjAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMUY2RkVCIi8+PHJlY3QgeD0iNDIwIiB5PSIxNjAiIHdpZHRoPSIyMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGNTlFMEIiLz48cmVjdCB4PSI0NzYiIHk9IjE2MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iIzEyQjVBNiIvPjwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSIxMDIiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjE1OCIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iMjE0IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSIxMTAiIHI9IjIuNiIvPjxjaXJjbGUgY3g9IjM4MiIgY3k9IjExMCIgcj0iMi42Ii8+PGNpcmNsZSBjeD0iNDM4IiBjeT0iMTEwIiByPSIyLjYiLz48Y2lyY2xlIGN4PSI0OTQiIGN5PSIxMTAiIHI9IjIuNiIvPjwvZz4KICA8ZyBmaWxsPSIjOUFBNEIyIiBmb250LWZhbWlseT0iSUJNIFBsZXggU2FucyBUaGFpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIj48dGV4dCB4PSI5NCIgeT0iMjAwIj4wMTwvdGV4dD48dGV4dCB4PSIzMTgiIHk9IjIwMCI+MDU8L3RleHQ+PHRleHQgeD0iNTQyIiB5PSIxNTAiPjI0PC90ZXh0PjwvZz4KPC9zdmc+Cg==', cctv: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IuC4geC4peC5ieC4reC4h+C4p+C4h+C4iOC4o+C4m+C4tOC4lCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEOURFRTYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJkb21lIiBjeD0iMC4zOCIgY3k9IjAuMyIgcj0iMC44Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QjY0NzIiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMUMyMjJDIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIwRTEzIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ibGVucyIgY3g9IjAuNCIgY3k9IjAuMzUiIHI9IjAuNyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM0I4MkY2Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxNDIxM0QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNTA3MEIiLz48L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJib2R5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U2RUFGMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M4Q0ZEOSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjEyMjAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzNzIiIHJ4PSIxNzAiIHJ5PSIyNCIgZmlsbD0idXJsKCNzaCkiLz4KICA8IS0tIGRvbWUgY2FtZXJhIC0tPgogIDxlbGxpcHNlIGN4PSIyMzAiIGN5PSIzMDYiIHJ4PSIxNTAiIHJ5PSI0MCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNODAgMzAwIFE4MCAzMzQgMjMwIDM0NCBRMzgwIDMzNCAzODAgMzAwIiBmaWxsPSIjQ0REM0RDIi8+CiAgPHBhdGggZD0iTTExMiAyOTYgQTExOCAxMTggMCAwIDEgMzQ4IDI5NiBaIiBmaWxsPSJ1cmwoI2RvbWUpIi8+CiAgPHBhdGggZD0iTTEzMiAyNzAgQTEwMCA5MCAwIDAgMSAyMjAgMTk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI0NiIgY3k9IjI1MCIgcj0iMzQiIGZpbGw9InVybCgjbGVucykiLz48Y2lyY2xlIGN4PSIyMzYiIGN5PSIyNDAiIHI9IjgiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iLjU1Ii8+CiAgPGcgZmlsbD0iIzdGMUQxRCIgZmlsbC1vcGFjaXR5PSIuOSI+PGNpcmNsZSBjeD0iMTkwIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMzAyIiBjeT0iMjYyIiByPSI1Ii8+PGNpcmNsZSBjeD0iMjQ2IiBjeT0iMjA0IiByPSI1Ii8+PC9nPgogIDwhLS0gYnVsbGV0IGNhbWVyYSBvbiBhIHdhbGwgYnJhY2tldCAtLT4KICA8cmVjdCB4PSI1MjAiIHk9IjcwIiB3aWR0aD0iNzAiIGhlaWdodD0iMTIwIiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU0MCAxNjAgTDUwMCAxOTYiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDQyMCAyMjApIj4KICAgIDxyZWN0IHg9IjMzMCIgeT0iMTc2IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjkyIiByeD0iNDAiIGZpbGw9InVybCgjYm9keSkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNMzE4IDE2OCBMNDcwIDE2OCBRNDgyIDE2OCA0ODIgMTgwIEw0ODIgMTg2IEwzMTggMTg2IFoiIGZpbGw9IiNGNEY2RjkiIHN0cm9rZT0iI0MzQ0FENCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzM4IiBjeT0iMjIyIiByeD0iMjIiIHJ5PSI0MCIgZmlsbD0iIzExMTYxRSIvPgogICAgPGVsbGlwc2UgY3g9IjMzNCIgY3k9IjIyMiIgcng9IjEzIiByeT0iMjYiIGZpbGw9InVybCgjbGVucykiLz4KICAgIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjIxMiIgcj0iNCIgZmlsbD0iI0ZGRkZGRiIgZmlsbC1vcGFjaXR5PSIuNiIvPgogIDwvZz4KICA8ZyBmaWxsPSIjMjJDNTVFIj48Y2lyY2xlIGN4PSI1NTUiIGN5PSI5MiIgcj0iNCIvPjwvZz4KPC9zdmc+Cg==', wifi: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkFjY2VzcyBQb2ludCBXaeKAkUZpIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idG9wIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFOEVFIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2lkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0UxRTVFQyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0JGQzZEMSIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkY3QkZGIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzJGN0JGRiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2giIGN4PSIwLjUiIGN5PSIwLjUiIHI9IjAuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIxMjIwIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTkwIDE1MCBBMTcwIDEyMCAwIDAgMSA0NTAgMTUwIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjE4Ii8+CiAgICA8cGF0aCBkPSJNMjMwIDE2NiBBMTIwIDg0IDAgMCAxIDQxMCAxNjYiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1vcGFjaXR5PSIuMzIiLz4KICAgIDxwYXRoIGQ9Ik0yNjggMTgyIEE3MiA1MCAwIDAgMSAzNzIgMTgyIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2Utb3BhY2l0eT0iLjU1Ii8+CiAgPC9nPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIzODAiIHJ4PSIyMTAiIHJ5PSIyNiIgZmlsbD0idXJsKCNzaCkiLz4KICA8ZWxsaXBzZSBjeD0iMzIwIiBjeT0iMzAwIiByeD0iMjAwIiByeT0iNzAiIGZpbGw9InVybCgjc2lkZSkiLz4KICA8cmVjdCB4PSIxMjAiIHk9IjI3MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMCIgZmlsbD0idXJsKCNzaWRlKSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIyMDAiIHJ5PSI3MCIgZmlsbD0idXJsKCN0b3ApIiBzdHJva2U9IiNEM0Q5RTEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSIxNTAiIHJ5PSI1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1vcGFjaXR5PSIuOSIvPgogIDxlbGxpcHNlIGN4PSIzMjAiIGN5PSIyNzAiIHJ4PSI2NCIgcnk9IjIyIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CiAgPGVsbGlwc2UgY3g9IjMyMCIgY3k9IjI3MCIgcng9IjM0IiByeT0iMTEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkY3QkZGIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8Y2lyY2xlIGN4PSIzMjAiIGN5PSIyMTQiIHI9IjkiIGZpbGw9IiMyRjdCRkYiLz4KPC9zdmc+Cg==', smart: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNtYXJ0IEdhdGV3YXkg4LmB4Lil4Liw4LmA4LiL4LiZ4LmA4LiL4Lit4Lij4LmMIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RDRTFFOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNjciIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzEzMTgyMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBMEQxNCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNoIiBjeD0iMC41IiBjeT0iMC41IiByPSIwLjUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIuMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBCMTIyMCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjMwMCIgY3k9IjM4NCIgcng9IjI1MCIgcnk9IjI0IiBmaWxsPSJ1cmwoI3NoKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJGN0JGRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIyIDkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLW9wYWNpdHk9Ii43Ij4KICAgIDxwYXRoIGQ9Ik0yNTAgMjUwIEMyMDAgMjEwIDE1MCAyMDAgMTE4IDE2OCIvPjxwYXRoIGQ9Ik0yNjIgMzAwIEMyMTAgMzMwIDE2MCAzNDAgMTIwIDMzMCIvPjxwYXRoIGQ9Ik0zNTAgMjM4IEMzOTAgMTkwIDQzMCAxNzAgNDYwIDE2MCIvPgogIDwvZz4KICA8IS0tIGh1YiAtLT4KICA8cmVjdCB4PSIyMTAiIHk9IjIxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNTAiIHJ4PSIzNCIgZmlsbD0idXJsKCN3KSIgc3Ryb2tlPSIjQzlEMEQ5IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSIyMjYiIHk9IjIyNCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjIiIHJ4PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8Y2lyY2xlIGN4PSIyOTAiIGN5PSIyODUiIHI9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyRjdCRkYiIHN0cm9rZS13aWR0aD0iNSIvPjxjaXJjbGUgY3g9IjI5MCIgY3k9IjI4NSIgcj0iNSIgZmlsbD0iIzJGN0JGRiIvPgogIDwhLS0gZG9vciBzZW5zb3IgLS0+CiAgPHJlY3QgeD0iNjIiIHk9IjEyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iMTMyIiB5PSIxMzIiIHdpZHRoPSIyMiIgaGVpZ2h0PSI3MiIgcng9IjgiIGZpbGw9InVybCgjdykiIHN0cm9rZT0iI0M5RDBEOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iOTQiIGN5PSIxNDIiIHI9IjQiIGZpbGw9IiMyMkM1NUUiLz4KICA8IS0tIG1vdGlvbiBzZW5zb3IgLS0+CiAgPGNpcmNsZSBjeD0iOTIiIGN5PSIzMjQiIHI9IjQ2IiBmaWxsPSJ1cmwoI3cpIiBzdHJva2U9IiNDOUQwRDkiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMzI0IiByPSIyMiIgZmlsbD0iI0U5RURGMyIgc3Ryb2tlPSIjRDNEOUUxIi8+CiAgPCEtLSBwaG9uZSAtLT4KICA8cmVjdCB4PSI0NTIiIHk9Ijk2IiB3aWR0aD0iMTM2IiBoZWlnaHQ9IjI1MiIgcng9IjI2IiBmaWxsPSIjMUIyMTJDIi8+PHJlY3QgeD0iNDYyIiB5PSIxMDgiIHdpZHRoPSIxMTYiIGhlaWdodD0iMjI4IiByeD0iMTgiIGZpbGw9InVybCgjc2NyKSIvPgogIDxyZWN0IHg9IjQ3NiIgeT0iMTMwIiB3aWR0aD0iODgiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjMkEzMjQyIi8+CiAgPGc+PHJlY3QgeD0iNDc2IiB5PSIxNTYiIHdpZHRoPSI4OCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSIjMUUyNjM0Ii8+PHJlY3QgeD0iNTMyIiB5PSIxNjYiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMCIgcng9IjEwIiBmaWxsPSIjMkY3QkZGIi8+PGNpcmNsZSBjeD0iNTQ2IiBjeT0iMTc2IiByPSI3IiBmaWxsPSIjRkZGRkZGIi8+PC9nPgogIDxnPjxyZWN0IHg9IjQ3NiIgeT0iMjA0IiB3aWR0aD0iODgiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzFFMjYzNCIvPjxyZWN0IHg9IjUzMiIgeT0iMjE0IiB3aWR0aD0iMjQiIGhlaWdodD0iMjAiIHJ4PSIxMCIgZmlsbD0iIzNBNDQ1NiIvPjxjaXJjbGUgY3g9IjU0MiIgY3k9IjIyNCIgcj0iNyIgZmlsbD0iI0M3Q0VEQSIvPjwvZz4KICA8Zz48cmVjdCB4PSI0NzYiIHk9IjI1MiIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjQwIiByeD0iMTAiIGZpbGw9IiMxRTI2MzQiLz48cmVjdCB4PSI1MzIiIHk9IjI2MiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjIwIiByeD0iMTAiIGZpbGw9IiMyRjdCRkYiLz48Y2lyY2xlIGN4PSI1NDYiIGN5PSIyNzIiIHI9IjciIGZpbGw9IiNGRkZGRkYiLz48L2c+Cjwvc3ZnPgo=' };
+let data = null, current = 'cabling', filter = '';
+const opened = Date.now();
+
+function renderServices() {
+  mount($('#svc-tabs'), data.services.map(s => h('button', { type: 'button', role: 'tab', id: 'tab-' + s.key, 'aria-selected': String(s.key === current), 'aria-controls': 'svc-panel',
+    onclick: () => { current = s.key; renderServices(); } }, h('b', s.title), h('span', s.short))));
+  const s = data.services.find(x => x.key === current);
+  mount($('#svc-panel'), h('img', { src: IMG[s.key], alt: s.title, width: 640, height: 440 }),
+    h('div', h('h3', s.title), h('p', s.short), h('ul.ticks', s.points.map(p => h('li', p))),
+      h('a.btn.btn-pri', { href: '#survey', onclick: () => { const box = $(`#svc-pick input[value="${s.key}"]`); if (box) box.checked = true; } }, 'ขอสำรวจงาน' + s.title.split(' ')[0])));
+  $('#svc-panel').setAttribute('aria-labelledby', 'tab-' + s.key);
+}
+const shot = p => { const i = h('img', { src: p.image, alt: p.title, loading: 'lazy', width: 800, height: 600 });
   i.addEventListener('error', () => { if (p.image2 && i.getAttribute('src') !== p.image2) i.setAttribute('src', p.image2); });
   return i; };
-function renderGallery(filter = '') {
-  const list = photos.filter(p => !filter || p.service === filter);
-  $('#gallery').replaceChildren(...list.map(p => el('figure', { class: 'shot' },
-    shot(p),
-    el('figcaption', {}, el('b', {}, p.title), [LABEL[p.service], p.place].filter(Boolean).join(' · ')))));
-  $('#emptyWork').hidden = list.length > 0;
+function renderWork() {
+  const list = data.portfolio.filter(p => !filter || p.service === filter);
+  const name = k => data.services.find(s => s.key === k)?.title || k;
+  mount($('#work-filter'), [['', 'ทั้งหมด'], ...data.services.map(s => [s.key, s.title])].map(([k, t]) =>
+    h('button', { type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; renderWork(); } }, t)));
+  $('#work-filter').hidden = !data.portfolio.length;
+  mount($('#work-grid'), list.length ? list.map(p => h('article.work', shot(p),
+      h('div', h('b', p.title), h('small', [name(p.service), p.place].filter(Boolean).join(' · ')), p.caption ? h('p.fine', p.caption) : null)))
+    : h('div.work-empty', data.services.map(s => h('figure', h('img', { src: IMG[s.key], alt: '' }), h('figcaption', s.title))),
+      h('p', data.portfolio.length ? 'ยังไม่มีผลงานในหมวดนี้' : 'รูปผลงานจริงจะแสดงที่นี่เมื่อทีมงานเพิ่มจากหลังบ้าน')));
 }
-$$('.chips button').forEach(b => b.addEventListener('click', () => {
-  $$('.chips button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-  renderGallery(b.dataset.filter);
-}));
-gasCall('publicSite').then(d => {
-  photos = d.portfolio || [];
-  renderGallery();
-  $('#contactList').replaceChildren(...contactItems(d.company));
-  $('#footContact').replaceChildren(...contactItems(d.company));
-  if (d.company.service_area) $('#footArea').textContent = 'ให้บริการ ' + d.company.service_area;
-}).catch(() => { $('#emptyWork').hidden = false; });
-
-/* "ขอสำรวจงานนี้" → tick that service and go to the form */
-const form = $('#surveyForm');
-$$('[data-pick]').forEach(b => b.addEventListener('click', () => {
-  const box = form.querySelector(`input[name="services"][value="${b.dataset.pick}"]`);
-  if (box) box.checked = true;
-  $('#survey').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  setTimeout(() => form.querySelector('input[name="name"]').focus({ preventScroll: true }), 450);
-}));
-
-/* hide the sticky button while the form is on screen */
-const cta = $('#mobileCta');
-new IntersectionObserver(es => es.forEach(e => cta.classList.toggle('hide', e.isIntersecting)), { threshold: 0.15 }).observe($('#survey'));
-
-/* the form */
-const opened = Date.now();
-const msg = $('#formMsg');
-const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
-form.preferred_date.min = today;
-const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join('');
-let token = newToken();
-function check() {
-  const bad = [];
-  const mark = (input, ok) => { input.setAttribute('aria-invalid', String(!ok)); if (!ok) bad.push(input); };
-  if (!$$('input[name="services"]:checked').length) bad.push(form.querySelector('input[name="services"]'));
-  mark(form.name, form.name.value.trim().length > 0);
-  mark(form.phone, /^0\d{8,9}$/.test(form.phone.value.replace(/[\s-]/g, '').replace(/^\+66/, '0')));
-  mark(form.area, form.area.value.trim().length > 0);
-  if (!form.consent.checked) bad.push(form.consent);
-  return bad;
+function renderContact() {
+  const c = data.company;
+  mount($('#contact-list'), c.phone ? h('a', { href: 'tel:' + c.phone.replace(/[^\d+]/g, '') }, 'โทร ' + c.phone) : null, c.line ? h('span', 'LINE: ' + c.line) : null,
+    c.email ? h('a', { href: 'mailto:' + c.email }, c.email) : null, c.address ? h('span.fine', c.address) : null);
+  if (c.service_area) { const n = $('#area-note'); n.textContent = 'พื้นที่ให้บริการ: ' + c.service_area; n.hidden = false; }
 }
+function renderPick() {
+  mount($('#svc-pick'), data.services.map(s => h('label.pick', h('input', { type: 'checkbox', name: 'services', value: s.key }), s.title)));
+}
+
+const form = $('#survey-form');
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  msg.textContent = '';
-  const bad = check();
-  if (bad.length) {
-    const first = bad[0];
-    msg.textContent = first.name === 'services' ? 'เลือกงานที่ต้องการอย่างน้อย 1 อย่าง' : first.name === 'phone' ? 'กรุณากรอกเบอร์โทรให้ถูกต้อง (เช่น 081-234-5678)'
-      : first.name === 'consent' ? 'กรุณายินยอมให้ติดต่อกลับก่อนส่งคำขอ' : 'กรุณากรอกข้อมูลที่จำเป็นให้ครบ';
-    first.focus();
-    return;
-  }
-  const btn = form.querySelector('button[type="submit"]');
-  btn.disabled = true;
+  const err = $('#sv-err'); err.textContent = '';
+  for (const el of form.querySelectorAll('[aria-invalid]')) el.removeAttribute('aria-invalid');
+  const f = Object.fromEntries(['name', 'phone', 'line_id', 'email', 'area', 'address', 'detail', 'preferred_date', 'website'].map(k => [k, form[k].value.trim()]));
+  const services = [...form.querySelectorAll('input[name=services]:checked')].map(i => i.value);
+  const bad = (name, msg) => { if (form[name]) form[name].setAttribute('aria-invalid', 'true'); err.textContent = msg; form[name]?.focus?.(); };
+  if (!services.length) return bad('', 'กรุณาเลือกบริการอย่างน้อย 1 อย่าง');
+  if (!f.name) return bad('name', 'กรุณากรอกชื่อผู้ติดต่อ');
+  if (!/^(0\d{8,9}|\+66\d{8,9})$/.test(f.phone.replace(/[\s-]/g, ''))) return bad('phone', 'กรุณากรอกเบอร์โทรให้ถูกต้อง เช่น 081-234-5678');
+  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return bad('email', 'อีเมลไม่ถูกต้อง');
+  if (!f.area) return bad('area', 'กรุณาระบุพื้นที่');
+  if (!form.consent.checked) return bad('consent', 'กรุณายินยอมให้ติดต่อกลับก่อนส่ง');
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'กำลังส่ง…';
   try {
-    const body = {
-      services: $$('input[name="services"]:checked').map(x => x.value), name: form.name.value, phone: form.phone.value, area: form.area.value,
-      line_id: form.line_id.value, detail: form.detail.value, address: form.address.value, preferred_date: form.preferred_date.value,
-      consent: form.consent.checked, website: form.website.value, elapsed: Date.now() - opened, token
-    };
-    let d;
-    try { d = await gasCall('publicSurvey', body); } catch { throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
-    if (!d || d.error || !d.id) throw new Error((d && d.error) || 'ส่งไม่สำเร็จ กรุณาลองใหม่');
-    $('#doneId').textContent = d.id;
-    $('#doneNote').textContent = 'ทีมงานจะโทรกลับที่เบอร์ ' + form.phone.value + ' เพื่อนัดวันสำรวจ';
-    form.hidden = true; $('#done').hidden = false; $('#done').focus();
-  } catch (err) {
-    msg.textContent = err.message || 'ส่งไม่สำเร็จ กรุณาลองใหม่';
-  } finally { btn.disabled = false; }
+    const r = await api('/api/public/survey', { method: 'POST', body: { ...f, services, consent: true, elapsed: Date.now() - opened } });
+    mount(form, h('div.done', { role: 'status' }, h('div.big', '✓'), h('h3', 'ได้รับคำขอแล้ว'), h('p', 'เลขที่คำขอ'), h('p.ref', r.id),
+      h('p', 'ทีมงานจะโทรกลับที่เบอร์ ' + f.phone + ' เพื่อนัดวันสำรวจ')));
+  } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'ส่งคำขอสำรวจ'; }
 });
-$('#again').addEventListener('click', () => { form.reset(); token = newToken(); form.hidden = false; $('#done').hidden = true; form.name.focus(); });
 
-return {  };
+(async () => {
+  try { data = await api('/api/public/site'); }
+  catch { data = { company: {}, services: [], portfolio: [] }; mount($('#svc-panel'), h('p', 'โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้านี้')); return; }
+  renderServices(); renderWork(); renderContact(); renderPick();
+  if (location.hash === '#survey') $('#survey').scrollIntoView();
+})();
+
+
+}
 })();
 </script>
 </body>

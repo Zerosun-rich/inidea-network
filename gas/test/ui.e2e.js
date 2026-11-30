@@ -1,5 +1,5 @@
-// The bundled Site.html / Admin.html in a real browser, with google.script.run wired to the Apps Script code
-// running on the fake company sheet. Same two jobs as the Node version's browser test.
+// The bundled Site.html / Admin.html (new screens from ../inidea/public) in a real browser, with google.script.run wired
+// to the Apps Script code running on the fake company sheet. The two jobs from the brief, the customer site, and every page per role.
 // Run: node test/ui.e2e.js   (screenshots: test/shots/)
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,240 +10,165 @@ const { seedDemo, DEMO_PASSWORD } = require('./seed.js');
 
 const SRC = path.join(__dirname, '..', 'src'), SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
-let passed = 0;
-const ok = (name, cond, extra) => { assert.ok(cond, name + (extra ? ' — ' + extra : '')); passed++; console.log('PASS', name); };
-
 const g = createFakeGas({ quiet: true });
-seedDemo(g);
-const balance = id => g.call('getProduct_', id).balance;
+const ids = JSON.parse(seedDemo(g));
+const sheetRows = tab => { const sh = g.ss.getSheetByName(tab), n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues().filter(r => r[0] !== '' && r[0] != null); };
+const balanceAt = (pid, loc) => g.call('balanceAt_', pid, loc);
 const pages = { '/': 'Site.html', '/admin': 'Admin.html' };
 const server = http.createServer((req, res) => {
   const f = pages[req.url.split('?')[0]];
   if (!f) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(fs.readFileSync(path.join(SRC, f)));
+  res.end(fs.readFileSync(path.join(SRC, f), 'utf8').replace(/%%WEB_URL%%/g, 'https://script.google.com/macros/s/EXAMPLE/exec'));
 });
-// google.script.run as Apps Script provides it: chainable handlers, arguments copied, async
 const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return new Proxy({}, { get(_, k) {
   if (k === 'withSuccessHandler') return f => mk(f, bad);
   if (k === 'withFailureHandler') return f => mk(ok, f);
   return (...args) => { window.__gas(k, JSON.parse(JSON.stringify(args))).then(r => ok && ok(r), e => bad && bad(e)); };
 } }); })() } };`;
 
+let passed = 0; const problems = [];
+const check = async (name, fn) => { try { await fn(); passed++; console.log('  ✓', name); } catch (e) { problems.push(name + ': ' + e.message.split('\n')[0]); console.log('  ✗', name, '-', e.message.split('\n')[0]); } };
+
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
-  const errors = [];
   async function page(opts = {}) {
-    const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, ...opts });
-    await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort()); // Google Fonts / Drive images: offline here
+    const ctx = await browser.newContext(opts.phone ? { ...devices['Pixel 7'], deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 860 } });
+    await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort()); // Google Fonts / Drive pictures: offline here
     await ctx.exposeFunction('__gas', (fn, args) => {
       if (!['api', 'publicSite', 'publicSurvey'].includes(fn)) throw new Error('not callable from the page: ' + fn);
       return g.call(fn, ...args);
     });
     await ctx.addInitScript(BRIDGE);
     const p = await ctx.newPage();
-    p.on('pageerror', e => errors.push(e.message));
-    p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
-    return { p, ctx };
+    p.on('pageerror', e => problems.push('page error: ' + e.message));
+    return { ctx, p };
   }
-  async function signIn(user, opts) {
+  const login = async (u, opts) => {
     const s = await page(opts);
-    await s.p.goto(BASE + '/admin');
-    await s.p.fill('input[name=username]', user); await s.p.fill('input[name=password]', DEMO_PASSWORD);
-    await s.p.click('button[type=submit]');
-    await s.p.waitForSelector('.app .page-h h1');
+    await s.p.goto(BASE + '/admin'); await s.p.fill('[name=username]', u); await s.p.fill('[name=password]', DEMO_PASSWORD);
+    await s.p.click('button[type=submit]'); await s.p.waitForSelector('.side');
     return s;
-  }
-  const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForFunction(h => location.hash === h && !document.querySelector('.main .loading'), hash); await p.waitForTimeout(150); };
-  const desk = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
-  try {
-    /* customer site */
-    {
-      const { p, ctx } = await page();
-      await p.goto(BASE + '/');
-      await p.waitForFunction(() => document.querySelector('#contactList') && document.querySelector('#contactList').children.length > 0);
-      ok('customer page: 4 services and one main action', (await p.locator('.tile').count()) === 4 && (await p.locator('a.btn-primary', { hasText: 'ขอสำรวจหน้างาน' }).count()) >= 1);
-      ok('company contact comes from the sheet settings', (await p.textContent('#contactList')).includes('080-000-0000'));
-      ok('brand link stays inside the page', (await p.getAttribute('.nav .brand', 'href')) === '#top');
-      await p.click('[data-pick="cctv"]');
-      await p.waitForTimeout(500);
-      ok('"ขอสำรวจงานนี้" ticks that service', await p.isChecked('input[name=services][value=cctv]'));
-      await p.click('#surveyForm button[type=submit]');
-      ok('form explains what is missing', /กรุณา|เบอร์โทร|ยินยอม/.test(await p.textContent('#formMsg')));
-      await p.fill('input[name=name]', 'คุณทดสอบ UI'); await p.fill('input[name=phone]', '081-234-5678'); await p.fill('input[name=area]', 'อ.เกาะสมุย');
-      await p.fill('textarea[name=detail]', 'กล้อง 6 จุด รอบร้าน'); await p.check('input[name=consent]');
-      await p.waitForTimeout(2600);
-      await p.click('#surveyForm button[type=submit]');
-      await p.waitForSelector('#done:not([hidden])');
-      const sr = (await p.textContent('#doneId')).trim();
-      ok('survey request saved in the sheet with a number', /^SR-\d{4}-\d{4}$/.test(sr) && g.call('listLeads_', '').some(l => l.id === sr && l.name === 'คุณทดสอบ UI'), sr);
-      ok('public data has no stock, price or cost', !/cost|price|balance|stock|ต้นทุน/i.test(JSON.stringify(g.call('publicSite'))));
-      const tel = p.locator('#contactList a[href^="tel:"]');
-      await tel.dispatchEvent('click');
-      ok('phone links leave Apps Script\'s frame (target _top)', (await tel.getAttribute('target')) === '_top');
-      await p.screenshot({ path: path.join(SHOTS, 'site-done-phone.png') });
-      await p.goto(BASE + '/'); await p.waitForTimeout(400);
-      await p.screenshot({ path: path.join(SHOTS, 'site-top-phone.png') });
-      await ctx.close();
-    }
-    /* job 1: technician asks for LAN cable → manager approves → stock keeper issues */
-    const before = balance('LAN-0001');
-    let reqId;
-    {
-      const { p, ctx } = await signIn('tech');
-      ok('technician menu has no quotations or costs', !(await p.locator('.bottom a', { hasText: 'ใบเสนอ' }).count()) && !(await p.innerText('.app')).includes('ต้นทุน')); // page text, not the bundled script
-      await go(p, '#/reqs/new');
-      await p.selectOption('form select >> nth=0', 'P-0001');
-      await p.fill('.picker input', 'Cat6 UTP'); await p.click('.pick >> nth=0');
-      await p.fill('.line input[type=number]', '305');
-      await p.screenshot({ path: path.join(SHOTS, 'req-new-tech-phone.png'), fullPage: true });
-      await p.click('button[type=submit]');
-      await p.waitForFunction(() => /^#\/reqs\/RQ-/.test(location.hash));
-      reqId = (await p.evaluate(() => location.hash)).split('/').pop();
-      await p.waitForSelector('.page-h .badge');
-      ok('requisition sent and waiting for approval', (await p.textContent('.page-h')).includes('รออนุมัติ'), reqId);
-      ok('asking does not move stock', balance('LAN-0001') === before);
-      ok('requisition is a row in the hidden tab _ใบเบิก', g.call('getRequisition_', reqId).lines[0].qty === 305);
-      const token = await p.evaluate(() => localStorage.getItem('ini-token'));
-      ok('technician API has no prices or costs', !/cost_ref|price_ref|unit_cost/.test(JSON.stringify(g.call('api', 'GET', '/api/admin/products', null, token))));
-      await p.reload(); await p.waitForSelector('.app .page-h h1');
-      ok('signed in again after reload (token kept on the device)', true);
-      await ctx.close();
-    }
-    {
-      const { p, ctx } = await signIn('manager', desk);
-      ok('manager dashboard shows the requisition waiting', (await p.textContent('.main')).includes(reqId));
-      await go(p, '#/reqs/' + reqId);
-      await p.click('button:has-text("อนุมัติ") >> nth=0');
-      await p.waitForFunction(() => document.querySelector('.page-h .badge')?.textContent === 'อนุมัติ');
-      ok('manager approved', g.call('getRequisition_', reqId).status === 'อนุมัติ');
-      await p.screenshot({ path: path.join(SHOTS, 'req-approved-desk.png'), fullPage: true });
-      await ctx.close();
-    }
-    {
-      const { p, ctx } = await signIn('stock');
-      await go(p, '#/reqs/' + reqId);
-      await p.click('button:has-text("จ่ายของ")');
-      await p.waitForSelector('.sheet input[type=number]');
-      ok('issue form proposes the requested 305 m', (await p.inputValue('.sheet input[type=number]')) === '305');
-      await p.click('.sheet button:has-text("ยืนยันจ่ายของ")');
-      await p.waitForFunction(() => document.querySelector('.page-h .badge')?.textContent === 'จ่ายแล้ว');
-      ok('stock deducted only when handed over: 305 m less', balance('LAN-0001') === before - 305, before + ' → ' + balance('LAN-0001'));
-      const sheetRow = g.call('listMovements_', { doc: reqId })[0];
-      ok('รับเบิก has the เบิกออก row against the job', sheetRow && sheetRow.type === 'เบิกออก' && sheetRow.qty === 305 && sheetRow.project_id === 'P-0001');
-      await go(p, '#/stock/LAN-0001');
-      ok('product history shows the issue against the job', (await p.textContent('.main')).includes(reqId));
-      await ctx.close();
-    }
-    /* job 2: sales issues a CCTV quotation */
-    {
-      const { p, ctx } = await signIn('sales', desk);
-      await go(p, '#/quotes');
-      await p.click('button:has-text("สร้างใบเสนอราคา")');
-      await p.selectOption('.sheet select >> nth=0', 'C-0002');
-      await p.selectOption('.sheet select >> nth=1', 'P-0002');
-      await p.click('.sheet button:has-text("สร้างและเริ่มใส่รายการ")');
-      await p.waitForFunction(() => /^#\/quotes\/QT-/.test(location.hash));
-      const qid = (await p.evaluate(() => location.hash)).split('/').pop();
-      await p.waitForSelector('.picker input');
-      for (const name of ['Dome 4MP', 'NVR 8']) { await p.fill('.picker input', name); await p.click('.pick >> nth=0'); }
-      await p.locator('.line input[type=number]').nth(0).fill('6');
-      await p.click('button:has-text("ค่าแรง / บริการ")');
-      await p.waitForFunction(() => document.activeElement && document.activeElement.tagName === 'TEXTAREA');
-      await p.locator('.line textarea').last().fill('ค่าแรงติดตั้งกล้องและตั้งค่าดูผ่านมือถือ');
-      await p.locator('.line').last().locator('input[type=number]').nth(0).fill('6');
-      await p.locator('.line').last().locator('input[type=number]').nth(1).fill('800');
-      ok('labour line shows 6 × 800 = 4,800.00 before saving', (await p.locator('.line').last().locator('.field b.mono').textContent()) === '4,800.00');
-      // leaving with unsaved lines asks first (the app's own dialog, not window.confirm)
-      await p.evaluate(() => { location.hash = '#/quotes'; });
-      await p.waitForSelector('.sheet:has-text("ออกจากใบเสนอราคา?")');
-      await p.click('.sheet button:has-text("ยกเลิก")');
-      await p.waitForTimeout(200);
-      ok('unsaved quotation: stay on the page when the dialog is cancelled', (await p.evaluate(() => location.hash)) === '#/quotes/' + qid && (await p.locator('.line').count()) === 3);
-      await p.click('button:has-text("บันทึก") >> nth=0');
-      await p.waitForFunction(() => !document.querySelector('.page-h .badge.warn'));
-      const q = g.call('getQuote_', qid, null);
-      ok('quotation totals: 6×2,390 + 5,900 + 6×800, VAT 7%', q.subtotal === 25040 && q.net === 26792.8, JSON.stringify([q.subtotal, q.net]));
-      const sheetQ = g.ss.getSheetByName('ทะเบียนราคา').getRange(2, 1, 5, 8).getValues().find(r => r[0] === qid);
-      ok('the sheet\'s own formulas give the same totals', sheetQ[5] === 25040 && sheetQ[7] === 26792.8, JSON.stringify(sheetQ));
-      ok('sales never sees the margin card', !(await p.textContent('.main')).includes('กำไรขั้นต้น'));
-      await p.click('button:has-text("ดูตัวอย่าง")');
-      const frame = p.frameLocator('iframe.preview');
-      await frame.locator('text=ใบเสนอราคา').first().waitFor();
-      ok('preview shows the quotation with the amount in Thai words', (await frame.locator('body').textContent()).includes('สองหมื่นหกพันเจ็ดร้อยเก้าสิบสองบาทแปดสิบสตางค์'));
-      await p.click('.sheet button:has-text("สร้าง PDF")');
-      await p.waitForSelector('.sheet a:has-text("เปิด PDF")');
-      const pdfHref = await p.getAttribute('.sheet a:has-text("เปิด PDF")', 'href');
-      ok('PDF saved in Drive and its link kept in ทะเบียนราคา', /drive\.google\.com\/file\/d\//.test(pdfHref) && g.call('getQuote_', qid, null).pdf_link === pdfHref);
-      await p.screenshot({ path: path.join(SHOTS, 'quote-preview-desk.png') });
-      const [printTab] = await Promise.all([ctx.waitForEvent('page'), p.click('.sheet button:has-text("พิมพ์ / บันทึก PDF")')]);
-      await printTab.waitForLoadState();
-      ok('print page opens in its own tab with the quotation', (await printTab.textContent('body')).includes(qid) && (await printTab.textContent('body')).includes('26,792.80'));
-      await printTab.close();
-      await p.keyboard.press('Escape');
-      await p.click('button:has-text("ส่งให้ลูกค้าแล้ว")');
-      await p.click('.sheet button:has-text("ยืนยันส่งแล้ว")');
-      await p.waitForFunction(() => document.querySelector('.page-h')?.textContent.includes('รอลูกค้าตอบ'));
-      await go(p, '#/');
-      ok('dashboard lists it under quotations waiting for the customer', (await p.textContent('.main')).includes(qid));
-      await go(p, '#/quotes/' + qid);
-      await p.click('button:has-text("ลูกค้าอนุมัติ")'); await p.click('.sheet button:has-text("ลูกค้าอนุมัติ")');
-      await p.waitForFunction(() => document.querySelector('.page-h')?.textContent.includes('ลูกค้าอนุมัติ'));
-      ok('customer accepted → project waits for installation', g.call('getProject_', 'P-0002').status === 'รอติดตั้ง');
-      await go(p, '#/leads');
-      ok('the survey request from the website reached sales', (await p.textContent('.main')).includes('คุณทดสอบ UI'));
-      await p.screenshot({ path: path.join(SHOTS, 'leads-desk.png') });
-      await ctx.close();
-    }
-    /* people pages: ภาพรวมผู้บริหาร, ทีมของฉัน (the head approves from it), งานของฉัน */
-    {
-      const { p, ctx } = await signIn('owner', desk);
-      await go(p, '#/exec');
-      const t = await p.textContent('.main');
-      ok('overview: sales this month, team table, late job', ['ยอดขายเดือนนี้', 'ทีมช่างต้น', 'ยังไม่อยู่ในทีม', 'P-0001', 'เกิน 2 วัน'].every(x => t.includes(x)), t.slice(0, 160));
-      ok('overview chart: 6 months, hover shows the value', (await p.locator('.cc-col').count()) === 6 && await (async () => { await p.locator('.cc-col').last().hover(); return !(await p.locator('.cc-tip').isHidden()); })());
-      await p.screenshot({ path: path.join(SHOTS, 'exec-desk.png'), fullPage: true });
-      await p.click('text=ทีมช่างต้น');
-      await p.waitForFunction(() => /^#\/team\/E-/.test(location.hash) && !document.querySelector('.main .loading'));
-      ok('executive opens one team', (await p.textContent('.main')).includes('ช่างเอก'));
-      await ctx.close();
-    }
-    {
-      const { p, ctx } = await signIn('tech');
-      ok('head: ทีมของฉัน in the bottom bar', (await p.locator('.bottom a', { hasText: 'ทีมของฉัน' }).count()) === 1);
-      await go(p, '#/myteam');
-      ok('ทีมของฉัน: ลูกทีม\'s request waiting, no money', (await p.textContent('.main')).includes('รอคุณอนุมัติ') && !/฿/.test(await p.textContent('.main')));
-      await p.screenshot({ path: path.join(SHOTS, 'myteam-phone.png'), fullPage: true });
-      await p.click('.li.approve button:has-text("อนุมัติ")');
-      await p.waitForFunction(() => !document.querySelector('.li.approve'));
-      ok('head approved from ทีมของฉัน (written to _ใบเบิก)', g.call('listRequisitions_', { status: 'อนุมัติ' }).some(r => r.requester_username === 'tech2'));
-      await ctx.close();
-    }
-    {
-      const { p, ctx } = await signIn('tech2');
-      await go(p, '#/mywork');
-      const t = await p.textContent('.main');
-      ok('งานของฉัน: late job, approved request, my head', t.includes('P-0001') && t.includes('อนุมัติ') && t.includes('หัวหน้าของฉัน'));
-      await p.screenshot({ path: path.join(SHOTS, 'mywork-phone.png'), fullPage: true });
-      await ctx.close();
-    }
-    /* owner: the company sheet page, sign out */
-    {
-      const { p, ctx } = await signIn('owner');
-      await go(p, '#/export');
-      ok('sheet page links to the company sheet', (await p.getAttribute('a:has-text("เปิดชีต")', 'href')) === 'https://docs.google.com/spreadsheets/d/FAKE/edit');
-      await p.screenshot({ path: path.join(SHOTS, 'sheet-owner-phone.png') });
-      await p.click('.bottom button:has-text("เมนู")');
-      await p.click('.sheet button:has-text("ออกจากระบบ")');
-      await p.waitForSelector('input[name=username]');
-      ok('sign out forgets the token on this device', (await p.evaluate(() => localStorage.getItem('ini-token'))) === null);
-      await ctx.close();
-    }
-    ok('no browser errors on any page', errors.length === 0, errors.slice(0, 3).join(' | '));
-    console.log(`\n${passed} checks passed · screenshots in test/shots/`);
-  } finally {
-    await browser.close(); server.close();
-  }
-})().catch(e => { console.error(e); process.exit(1); });
+  };
+  const noSideScroll = async p => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'page scrolls sideways');
+
+  console.log('Customer site (Site.html)');
+  await check('4 services from the bundle, company details from the sheet, survey request → _คำขอสำรวจ', async () => {
+    const { ctx, p } = await page();
+    await p.goto(BASE + '/'); await p.waitForSelector('#svc-tabs button');
+    assert.equal(await p.locator('#svc-tabs button').count(), 4);
+    assert.match(await p.textContent('#contact-list'), /0800000000/);
+    await p.screenshot({ path: path.join(SHOTS, 'v2-site.png') });
+    const before = sheetRows('_คำขอสำรวจ').length;
+    await p.check('#svc-pick input[value=cctv]'); await p.fill('[name=name]', 'ลูกค้า UI (ตัวอย่าง)'); await p.fill('[name=phone]', '081-234-5678');
+    await p.fill('[name=area]', 'เกาะสมุย'); await p.check('[name=consent]'); await p.waitForTimeout(2600);
+    await p.click('#survey-form button[type=submit]'); await p.waitForSelector('.done');
+    assert.match(await p.textContent('.done .ref'), /^SR-\d{4}-\d{4}$/);
+    assert.equal(sheetRows('_คำขอสำรวจ').length, before + 1);
+    assert.doesNotMatch(await p.innerText('body'), /฿|ต้นทุน|คงเหลือ/);
+    await noSideScroll(p); await ctx.close();
+  });
+
+  console.log('Job 1: technician requisitions LAN cable (phone) → approve → hand over');
+  let reqId = '';
+  const cable = ids.ids[0], before = balanceAt(cable, ids.w1);
+  await check('tech on a phone sends a requisition for ' + ids.p1, async () => {
+    const { ctx, p } = await login('tech', { phone: true });
+    assert.ok(await p.isVisible('.bottomnav'));
+    await p.evaluate(() => { location.hash = '#/reqs/new'; }); await p.waitForSelector('form .lines');
+    await p.selectOption('select[aria-label="โครงการ"]', ids.p1); await p.selectOption('select[aria-label="จุดเก็บ"]', ids.w1);
+    await p.selectOption('select[aria-label="สินค้า"] >> nth=0', cable); await p.fill('input[aria-label="จำนวน"] >> nth=0', '150');
+    await p.click('form button[type=submit]'); await p.waitForSelector('dialog[open]');
+    reqId = (await p.textContent('dialog[open] h2')).trim();
+    assert.match(reqId, /^RQ-\d{4}-\d{4}$/);
+    assert.ok(sheetRows('_ใบเบิก').some(r => r[0] === reqId), 'written into _ใบเบิก');
+    assert.equal(balanceAt(cable, ids.w1), before, 'asking does not move stock');
+    await p.screenshot({ path: path.join(SHOTS, 'v2-tech-req.png') });
+    await noSideScroll(p); await ctx.close();
+  });
+  await check('manager approves; stock keeper hands over → รับเบิก gets a เบิกออก row, stock drops 150 m', async () => {
+    let { ctx, p } = await login('manager');
+    await p.evaluate(id => { location.hash = '#/reqs/' + id; }, reqId); await p.waitForSelector('dialog[open] .btn.ok');
+    await p.click('dialog[open] .btn.ok'); await p.waitForFunction(() => /อนุมัติแล้ว/.test(document.querySelector('#toast').textContent));
+    await ctx.close();
+    ({ ctx, p } = await login('stock'));
+    await p.evaluate(id => { location.hash = '#/reqs/' + id; }, reqId); await p.waitForSelector('dialog[open] .btn.pri');
+    await p.click('dialog[open] .btn.pri'); await p.waitForFunction(() => /ตัดสต็อก/.test(document.querySelector('#toast').textContent));
+    assert.equal(balanceAt(cable, ids.w1), before - 150);
+    assert.ok(sheetRows('รับเบิก').some(r => r[1] === reqId && r[5] === 'เบิกออก' && Number(r[6]) === 150));
+    await ctx.close();
+  });
+
+  await check('a หัวหน้า (ช่างต้น) sees and approves the requisition of their ลูกทีม (ช่างเอก), not anyone else\'s', async () => {
+    const { ctx, p } = await login('tech');
+    const theirs = g.call('listRequisitions_', { status: 'รออนุมัติ' }).find(r => r.requester_username === 'tech2');
+    await p.evaluate(id => { location.hash = '#/reqs/' + id; }, theirs.id); await p.waitForSelector('dialog[open] .btn.ok');
+    await p.click('dialog[open] .btn.ok'); await p.waitForFunction(() => /อนุมัติแล้ว/.test(document.querySelector('#toast').textContent));
+    assert.equal(g.call('getRequisition_', theirs.id).status, 'อนุมัติ');
+    await ctx.close();
+  });
+
+  console.log('Job 2: sales issues a CCTV quotation');
+  await check('sales: cameras + NVR + labour → saved in ทะเบียนราคา/รายการราคา → preview → sent → approved', async () => {
+    const { ctx, p } = await login('sales');
+    await p.evaluate(h => { location.hash = h; }, `#/quotes/new/${ids.c2}/${ids.p2}`); await p.waitForSelector('.lines tbody tr');
+    await p.selectOption('.lines tbody tr >> nth=0 >> select[aria-label="สินค้า"]', ids.ids[5]);
+    await p.fill('.lines tbody tr >> nth=0 >> input[aria-label="จำนวน"]', '4');
+    await p.click('button:has-text("อุปกรณ์")'); await p.selectOption('.lines tbody tr >> nth=1 >> select[aria-label="สินค้า"]', ids.ids[6]);
+    await p.click('button:has-text("ค่าแรง / บริการ")'); await p.fill('.lines tbody tr >> nth=2 >> input[aria-label="จำนวน"]', '4');
+    await p.fill('.lines tbody tr >> nth=2 >> input[aria-label="ราคาต่อหน่วย"]', '800');
+    assert.match(await p.textContent('.totals'), /20,822\.20/); // (4×2,590 + 5,900 + 4×800) × 1.07
+    await p.click('.page-head .btn.pri'); await p.waitForFunction(() => /#\/quotes\/QT-/.test(location.hash));
+    const qid = decodeURIComponent(await p.evaluate(() => location.hash.split('/')[2]));
+    const head = sheetRows('ทะเบียนราคา').find(r => r[0] === qid);
+    assert.ok(head, 'written into ทะเบียนราคา');
+    assert.equal(sheetRows('รายการราคา').filter(r => r[0] === qid).length, 3);
+    await p.click('button:has-text("ดูตัวอย่าง / PDF")'); await p.waitForSelector('dialog[open] iframe');
+    await p.waitForFunction(() => (document.querySelector('dialog[open] iframe').srcdoc || '').includes('ใบเสนอราคา'));
+    await p.click('dialog[open] button:has-text("สร้าง PDF ใน Drive")'); await p.waitForSelector('dialog[open] a:has-text("เปิด PDF")');
+    await p.screenshot({ path: path.join(SHOTS, 'v2-quote-preview.png') });
+    await p.keyboard.press('Escape');
+    await p.click('button:has-text("ส่งให้ลูกค้าแล้ว")'); await p.waitForSelector('button:has-text("ลูกค้าอนุมัติ")');
+    await p.click('button:has-text("ลูกค้าอนุมัติ")'); await p.waitForSelector('.steps-mini .on:has-text("อนุมัติ")');
+    assert.equal(sheetRows('ทะเบียนราคา').find(r => r[0] === qid)[4], 'อนุมัติ');
+    assert.equal(sheetRows('โครงการ').find(r => r[0] === ids.p2)[11], 'รอติดตั้ง');
+    await ctx.close();
+  });
+
+  console.log('New in the sheet version: installed devices, categories');
+  await check('tech records a device S/N → อุปกรณ์ติดตั้ง; owner adds a category → หมวดระบบ', async () => {
+    let { ctx, p } = await login('tech');
+    await p.evaluate(() => { location.hash = '#/installs'; }); await p.waitForSelector('.page-head .btn.pri'); await p.click('.page-head .btn.pri');
+    await p.waitForSelector('dialog[open] form');
+    await p.selectOption('dialog [name=project_id]', ids.p2); await p.selectOption('dialog [name=product_id]', ids.ids[5]);
+    await p.fill('dialog [name=serial]', 'SN-UI-0001'); await p.fill('dialog [name=spot]', 'หน้าร้าน');
+    await p.click('dialog button[type=submit]'); await p.waitForFunction(() => /บันทึกแล้ว I-/.test(document.querySelector('#toast').textContent));
+    assert.ok(sheetRows('อุปกรณ์ติดตั้ง').some(r => String(r[3]) === 'SN-UI-0001' && r[1] === ids.p2));
+    await ctx.close();
+    ({ ctx, p } = await login('owner'));
+    await p.evaluate(() => { location.hash = '#/master'; }); await p.waitForSelector('.tabs'); await p.click('.tabs button:has-text("หมวดระบบ")');
+    await p.waitForSelector('table'); await p.click('.page-head .btn.pri'); await p.waitForSelector('dialog[open] form');
+    await p.fill('dialog [name=code]', 'SOLAR'); await p.fill('dialog [name=name]', 'โซลาร์เซลล์ (ตัวอย่าง)');
+    await p.click('dialog button[type=submit]'); await p.waitForFunction(() => /บันทึกแล้ว SOLAR/.test(document.querySelector('#toast').textContent));
+    assert.ok(sheetRows('หมวดระบบ').some(r => r[0] === 'SOLAR'));
+    await ctx.close();
+  });
+
+  console.log('Every page, every role');
+  for (const role of ['owner', 'manager', 'sales', 'stock', 'tech']) await check(role + ': every menu item opens', async () => {
+    const { ctx, p } = await login(role);
+    const keys = await p.locator('.side .nav a[data-k]').evaluateAll(as => as.map(a => a.dataset.k));
+    for (const k of keys) { await p.evaluate(h => { location.hash = h; }, '#/' + k); await p.waitForSelector('#main .page-head h1'); }
+    assert.equal(await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth && !/googleusercontent|drive\.google/.test(i.src)).length), 0, 'broken picture');
+    if (role === 'tech') { await p.evaluate(() => { location.hash = '#/stock'; }); await p.waitForSelector('table'); assert.doesNotMatch(await p.textContent('#main'), /ราคาขาย|มูลค่าทุน/); }
+    if (role === 'owner') { await p.evaluate(() => { location.hash = '#/dash'; }); await p.waitForSelector('.kpi'); await p.screenshot({ path: path.join(SHOTS, 'v2-owner-dash.png'), fullPage: true }); }
+    console.log('     ', keys.join(', '));
+    await ctx.close();
+  });
+
+  await browser.close(); server.close();
+  console.log(`\n${passed} passed, ${problems.length} problem(s)`);
+  if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+})();

@@ -196,7 +196,9 @@ function createFakeGas(opts = {}) {
       remove: id => { if (!files.delete(id)) throw new Error('File not found: ' + id); }
     } },
     HtmlService: { createHtmlOutput: html => { const o = { html, title: '', meta: {}, setTitle: t => { o.title = t; return o; }, addMetaTag: (k, v) => { o.meta[k] = v; return o; }, setWidth: () => o, setHeight: () => o, getContent: () => o.html }; return o; },
-      createHtmlOutputFromFile: n => { const o = { file: n, title: '', meta: {}, setTitle: t => { o.title = t; return o; }, addMetaTag: (k, v) => { o.meta[k] = v; return o; } }; return o; } },
+      // like Apps Script: the file's HTML is available through getContent()
+      createHtmlOutputFromFile: n => { const o = { file: n, title: '', meta: {}, setTitle: t => { o.title = t; return o; }, addMetaTag: (k, v) => { o.meta[k] = v; return o; },
+        getContent: () => fs.readFileSync(path.join(__dirname, '..', 'src', n + '.html'), 'utf8') }; return o; } },
     DriveApp: {
       Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK', PRIVATE: 'PRIVATE' }, Permission: { VIEW: 'VIEW', NONE: 'NONE' },
       getRootFolder: () => root,

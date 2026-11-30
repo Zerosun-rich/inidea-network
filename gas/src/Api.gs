@@ -7,7 +7,9 @@ function doGet(e) {
   const linked = linkedTo_();
   if (linked) return linkedPage_(linked);
   const admin = e && e.parameter && e.parameter.page === 'admin';
-  return HtmlService.createHtmlOutputFromFile(admin ? 'Admin' : 'Site')
+  // the pages link to each other through the web app's own address (filled in here, never typed into the HTML)
+  const page = HtmlService.createHtmlOutputFromFile(admin ? 'Admin' : 'Site').getContent().replace(/%%WEB_URL%%/g, webUrl_().replace(/[^A-Za-z0-9:\/._~?=&%-]/g, ''));
+  return HtmlService.createHtmlOutput(page)
     .setTitle(admin ? 'หลังบ้าน · IN IDEA NETWORK' : 'IN IDEA NETWORK · เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -157,7 +159,7 @@ function api(method, path, body, token) {
     if (path === '/api/auth/logout' && method === 'POST') { withLock_(() => { const u = find_('users', 'id', a.userId); u.tv = n_(u.tv) + 1; update_('users', u); audit_(a, 'ออกจากระบบ', 'user', a.userId); }); return ok_({ ok: true }); }
     if (path === '/api/auth/password' && method === 'POST') return ok_(changePassword_(a, body.current, body.next));
     if (a.mustChange) return { status: 403, data: { error: 'กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน', must_change: true } };
-    for (const r of ROUTES_) {
+    for (const r of ROUTES_.concat(v2Routes_())) {
       if (r.method !== method) continue;
       const m = r.re.exec(path);
       if (!m) continue;
