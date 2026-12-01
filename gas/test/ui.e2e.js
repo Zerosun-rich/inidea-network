@@ -35,12 +35,12 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
   const BASE = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
   const errors = [];
-  async function page(opts = {}) {
+  async function page(opts = {}, rpc = (fn, args) => g.call(fn, ...args)) {
     const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1, ...opts });
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort()); // Google Fonts / Drive images: offline here
     await ctx.exposeFunction('__gas', (fn, args) => {
       if (!['api', 'publicSite', 'publicSurvey'].includes(fn)) throw new Error('not callable from the page: ' + fn);
-      return g.call(fn, ...args);
+      return rpc(fn, args);
     });
     await ctx.addInitScript(BRIDGE);
     const p = await ctx.newPage();
@@ -59,6 +59,27 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
   const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForFunction(h => location.hash === h && !document.querySelector('.main .loading'), hash); await p.waitForTimeout(150); };
   const desk = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
   try {
+    // Exercise the first screen, including cases where the Apps Script bridge cannot restore a session.
+    for (const mode of ['guest', 'denied', 'offline', 'timeout']) {
+      let calls = 0;
+      const { p, ctx } = await page({}, (fn, args) => {
+        calls++;
+        assert.equal(fn, 'api');
+        assert.equal(args[1], '/api/auth/me');
+        if (mode === 'denied') return { status: 403, data: { error: 'ไม่มีสิทธิ์' } };
+        if (mode === 'timeout') return new Promise(() => {});
+        throw new Error('connection failed');
+      });
+      if (mode !== 'guest') await ctx.addInitScript(() => localStorage.setItem('ini-token', 'saved'));
+      await p.goto(BASE + '/admin');
+      await p.waitForSelector('input[name=username]');
+      ok('startup shows login: ' + mode, calls === (mode === 'guest' ? 0 : 1));
+      if (mode !== 'guest') {
+        const message = await p.locator('[role=alert]').innerText();
+        ok('startup explains failure: ' + mode, message.includes(mode === 'denied' ? 'ไม่มีสิทธิ์' : 'เชื่อมต่อไม่ได้'));
+      }
+      await ctx.close();
+    }
     /* customer site */
     {
       const { p, ctx } = await page();

@@ -1698,8 +1698,18 @@ function tokenGet() { try { return localStorage.getItem(TOKEN_KEY) || state.toke
 function tokenSet(t) { state.token = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } }
 async function api(method, path, body) {
   let r;
-  try { r = await gasCall('api', method, path, body === undefined ? null : body, tokenGet()); }
+  let timer;
+  try {
+    const request = gasCall('api', method, path, body === undefined ? null : body, tokenGet());
+    if (path === '/api/auth/me') {
+      const timeout = new Promise((_, reject) => { timer = setTimeout(reject, 20000); });
+      r = await Promise.race([request, timeout]);
+    } else {
+      r = await request;
+    }
+  }
   catch { throw new ApiError('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 0); }
+  finally { clearTimeout(timer); }
   const status = (r && r.status) || 500, data = r ? r.data : null;
   if (status === 401 && !path.startsWith('/api/auth/login')) { tokenSet(''); const was = !!state.me; state.me = null; showLogin(was ? 'หมดเวลาใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง' : ''); throw new ApiError('กรุณาเข้าสู่ระบบ', 401); }
   if (status === 403 && data && data.must_change) { showPassword(true); throw new ApiError(data.error, 403); }
@@ -1932,8 +1942,8 @@ theme(savedTheme());
 if ('serviceWorker' in navigator && !(window.google && window.google.script) && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   navigator.serviceWorker.register('/sw.js', { scope: '/admin' }).catch(() => { /* the app works without it */ });
 (async () => {
-  try { const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; } setMe(d); if (state.me.must_change) showPassword(true); else start(); }
-  catch (e) { if (e.status !== 401 && e.status !== 403) showLogin(e.message); }
+  try { if (!tokenGet()) { showLogin(); return; } const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; } setMe(d); if (state.me.must_change) showPassword(true); else start(); }
+  catch (e) { if (document.querySelector('#app > .loading')) showLogin(e.message); }
 })();
 
 return { ApiError, api, ctx, showLogin, showPassword };
