@@ -21,6 +21,12 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&fam
 
 /* ---------- patches: [file, find, replace] — each find must occur exactly once ---------- */
 const PATCHES = [
+  ['assets/admin/app.js', "import * as crmV from './views/crm.js';", "import * as crmV from './views/crm.js';\nimport * as survey from './views/survey.js';"],
+  ['assets/admin/app.js', 'const NAV = [', "const NAV = [\n  { key: 'survey', href: '#/survey', label: 'ใบสำรวจและ BOQ', ic: 'folder-kanban', perm: 'projects:pick' },"],
+  ['assets/admin/app.js', 'const ROUTES = [', String.raw`const ROUTES = [
+  [/^#\/survey(?:\/([\w-]+))?$/, survey.view, 'projects:pick', 'survey'],`],
+  ['assets/admin/views/crm.js', "pageHead(p.name, p.id + ' · ' + p.customer_name, badge(p.status),",
+    "pageHead(p.name, p.id + ' · ' + p.customer_name, badge(p.status), btn('ใบสำรวจและ BOQ', { href: '#/survey/' + p.id }),"],
   /* admin shell: server calls through google.script.run, token kept on the device */
   ['assets/admin/app.js', "import { h, $, icon, btn, field, input, toast, sheet, busy, ROLE } from './ui.js';",
     "import { h, $, icon, btn, field, input, toast, sheet, busy, confirmBox, ROLE } from './ui.js';"],

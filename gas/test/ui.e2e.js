@@ -59,6 +59,24 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
   const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForFunction(h => location.hash === h && !document.querySelector('.main .loading'), hash); await p.waitForTimeout(150); };
   const desk = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
   try {
+    {
+      const {p,ctx}=await signIn('sales');
+      await go(p,'#/survey/P-0001');
+      await p.locator('canvas').click();
+      await p.getByRole('button',{name:'ดู 3D'}).click();
+      await p.getByRole('button',{name:'ดู 2D'}).waitFor();
+      await p.getByLabel('งานเสร็จ (%)').fill('60');
+      await p.locator('select').last().selectOption('LAN-0001');
+      await p.getByRole('button',{name:'เพิ่มวัสดุ'}).click();
+      await p.getByRole('button',{name:'บันทึกใบสำรวจ'}).click();
+      await p.getByText('บันทึกใบสำรวจแล้ว',{exact:true}).waitFor();
+      await p.reload();
+      await p.getByText(/ความคืบหน้ารวม 60.0%/).waitFor();
+      await p.getByRole('button',{name:'สร้างใบเสนอราคาจาก BOQ'}).click();
+      await p.waitForURL(/#\/quotes\//);
+      ok('mobile survey: place a point, switch to 3D, save progress, reopen and quote the BOQ',true);
+      await ctx.close();
+    }
     // Exercise the first screen, including cases where the Apps Script bridge cannot restore a session.
     for (const mode of ['guest', 'denied', 'offline', 'timeout']) {
       let calls = 0;
