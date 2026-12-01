@@ -32,8 +32,18 @@ function tokenGet() { try { return localStorage.getItem(TOKEN_KEY) || state.toke
 function tokenSet(t) { state.token = t || ''; try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode: this tab only */ } }
 export async function api(method, path, body) {
   let r;
-  try { r = await gasCall('api', method, path, body === undefined ? null : body, tokenGet()); }
+  let timer;
+  try {
+    const request = gasCall('api', method, path, body === undefined ? null : body, tokenGet());
+    if (path === '/api/auth/me') {
+      const timeout = new Promise((_, reject) => { timer = setTimeout(reject, 20000); });
+      r = await Promise.race([request, timeout]);
+    } else {
+      r = await request;
+    }
+  }
   catch { throw new ApiError('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 0); }
+  finally { clearTimeout(timer); }
   const status = (r && r.status) || 500, data = r ? r.data : null;
   if (status === 401 && !path.startsWith('/api/auth/login')) { tokenSet(''); const was = !!state.me; state.me = null; showLogin(was ? 'หมดเวลาใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง' : ''); throw new ApiError('กรุณาเข้าสู่ระบบ', 401); }
   if (status === 403 && data && data.must_change) { showPassword(true); throw new ApiError(data.error, 403); }
@@ -44,7 +54,9 @@ const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.cs
   ['assets/admin/app.js', "state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }",
     "tokenSet(''); state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }"],
   ['assets/admin/app.js', "const d = await api('GET', '/api/auth/me'); if (!d.user) { if (d.setup) showSetup(); else showLogin(); return; }",
-    "const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; }"],
+    "if (!tokenGet()) { showLogin(); return; } const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; }"],
+  ['assets/admin/app.js', "if (e.status !== 401 && e.status !== 403) showLogin(e.message);",
+    "if (document.querySelector('#app > .loading')) showLogin(e.message);"],
   ['assets/admin/app.js', `    if (!window.confirm('ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?')) { history.replaceState(null, '', lastHash); return; }`,
     `    history.replaceState(null, '', lastHash);
     if (!(await confirmBox('ออกจากใบเสนอราคา?', 'ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?', { ok: 'ออกโดยไม่บันทึก', kind: 'danger' }))) return;
