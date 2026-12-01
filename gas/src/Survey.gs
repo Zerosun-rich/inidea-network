@@ -44,13 +44,21 @@ function quoteSurvey_(actor, id, input) {
     const survey = readSurvey_(id), p = getProject_(id);
     if (input.revision !== survey.revision) fail_('เปิดใบสำรวจล่าสุดก่อนสร้างใบเสนอราคา', 409);
     if (!survey.plan.materials.length) fail_('กรุณาเพิ่มวัสดุใน BOQ ก่อน');
+    if (survey.plan.quote_id) return { id: survey.plan.quote_id };
     const note = 'BOQ ' + id + ' / ใบสำรวจรุ่น ' + survey.revision;
     const existing = rows_('quotes').find(q => q.project_id === id && q.note === note);
-    if (existing) return { id: existing.id };
-    const lines = cleanQuoteLines_(survey.plan.materials.map(m => {
-      const product = find_('products', 'id', m.product_id) || fail_('ไม่พบสินค้า ' + m.product_id);
-      return { product_id: product.id, qty: m.qty, unit_price: Number(product.price_ref || 0) };
-    }));
-    return createQuote_(actor, { project_id: id, customer_id: p.customer_id, note, lines, token: 'survey-quote-' + id + '-' + survey.revision });
+    let quote = existing ? { id: existing.id } : null;
+    if (!quote) {
+      const lines = survey.plan.materials.map(m => {
+        const product = find_('products', 'id', m.product_id) || fail_('ไม่พบสินค้า ' + m.product_id);
+        return { product_id: product.id, qty: m.qty, unit_price: Number(product.price_ref || 0) };
+      });
+      quote = createQuote_(actor, { project_id: id, customer_id: p.customer_id, note, lines, token: 'survey-quote-' + id + '-' + survey.revision });
+    }
+    const row = find_('surveys', 'project_id', id);
+    survey.plan.quote_id = quote.id;
+    row.body = JSON.stringify(survey.plan);
+    update_('surveys', row);
+    return quote;
   });
 }
