@@ -21,6 +21,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&fam
 
 /* ---------- patches: [file, find, replace] — each find must occur exactly once ---------- */
 const PATCHES = [
+  ["assets/admin/app.js","field('ชื่อผู้ใช้', user), field('รหัสผ่าน', passBox)","field('อีเมลพนักงาน หรือชื่อผู้ใช้เดิม', user), field('รหัสผ่าน', passBox)"],
+  ["assets/admin/app.js","name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });","name: 'username', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', required: true });"],
+  ["assets/admin/views/crm.js","placeholder: 'https://maps.google.com/…'","placeholder: 'วางลิงก์ Google Maps'"],
   /* admin shell: server calls through google.script.run, token kept on the device */
   ['assets/admin/app.js', "import { h, $, icon, btn, field, input, toast, sheet, busy, ROLE } from './ui.js';",
     "import { h, $, icon, btn, field, input, toast, sheet, busy, confirmBox, ROLE } from './ui.js';"],
@@ -44,7 +47,7 @@ const setMe = d => { state.me = d.user; state.perms = new Set(d.perms); state.cs
   ['assets/admin/app.js', "state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }",
     "tokenSet(''); state.me = null; location.hash = ''; showLogin('ออกจากระบบแล้ว'); }"],
   ['assets/admin/app.js', "const d = await api('GET', '/api/auth/me'); if (!d.user) { if (d.setup) showSetup(); else showLogin(); return; }",
-    "const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; }"],
+    "if (!tokenGet()) { showLogin(); return; } const d = await api('GET', '/api/auth/me'); if (!d.user) { tokenSet(''); showLogin(); return; }"],
   ['assets/admin/app.js', `    if (!window.confirm('ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?')) { history.replaceState(null, '', lastHash); return; }`,
     `    history.replaceState(null, '', lastHash);
     if (!(await confirmBox('ออกจากใบเสนอราคา?', 'ใบเสนอราคายังไม่ได้บันทึก — ออกจากหน้านี้โดยไม่บันทึก?', { ok: 'ออกโดยไม่บันทึก', kind: 'danger' }))) return;

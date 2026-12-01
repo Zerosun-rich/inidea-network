@@ -1,6 +1,7 @@
 // คำขอสำรวจ (จากหน้าเว็บ) · โครงการ · ลูกค้า
 import { h, icon, btn, card, badge, quoteBadge, tabs, table, field, input, select, textarea, toast, sheet, busy, pageHead, empty, qty, money, dateTh, today, ago, SERVICE } from '../ui.js';
 import { createDialog as newQuote } from './quotes.js';
+import { projectCard as installsCard } from './installs.js';
 
 const remember = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { return null; } };
 
@@ -81,7 +82,8 @@ export async function project(ctx, id) {
         card('ใบเบิก', table([{ title: 'เลขที่', get: r => r.id }, { title: 'สถานะ', get: r => badge(r.status) }, { title: 'ผู้ขอ', get: r => r.requester_name || r.requester_username }, { title: 'เมื่อ', get: r => ago(r.created_at) }],
           p.requisitions, { onRow: r => ctx.go('#/reqs/' + r.id), emptyText: 'ยังไม่มีใบเบิก' })),
         card('วัสดุที่ใช้ในหน้างาน', Object.keys(used).length ? table([{ title: 'สินค้า', get: ([pid, u]) => u.name }, { title: 'ใช้ไป (จ่าย − คืน)', cls: 'r', get: ([pid, u]) => h('b', null, qty(u.n) + ' ' + u.unit) }],
-          Object.entries(used), { onRow: ([pid]) => ctx.go('#/stock/' + pid) }) : empty('package', 'ยังไม่มีของที่จ่ายเข้าหน้างานนี้'))),
+          Object.entries(used), { onRow: ([pid]) => ctx.go('#/stock/' + pid) }) : empty('package', 'ยังไม่มีของที่จ่ายเข้าหน้างานนี้')),
+        installsCard(ctx, p, look)),
       card('รายละเอียด', h('dl', { class: 'kv' },
         h('dt', null, 'ลูกค้า'), h('dd', null, c.name || p.customer_name), c.phone ? [h('dt', null, 'โทรลูกค้า'), h('dd', null, h('a', { href: 'tel:' + c.phone }, c.phone))] : null,
         h('dt', null, 'ระบบหลัก'), h('dd', null, p.system_name || '—'), h('dt', null, 'ที่อยู่ติดตั้ง'), h('dd', null, p.address || '—'),

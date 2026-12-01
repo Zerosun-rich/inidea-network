@@ -359,3 +359,45 @@ test('team structure in ทีมงาน G:H, heads approve only their ลู�
   assert.equal(ex.top_customers[0].value, 4280); assert.equal(ex.overdue[0].id, p);
   assert.equal(ok(api(admin, 'GET', '/api/admin/team?lead=' + eHead)).pending.length, 1, 'the head\'s own request still waits for a manager');
 });
+
+test('อุปกรณ์ติดตั้ง: S/N batch into the company tab, no duplicate S/N, warranty, claim, roles', () => {
+  const { g, api, ok, owner, user } = boot();
+  const eTech = ok(api(owner, 'POST', '/api/admin/employees', { name: 'ช่างเอ (ตัวอย่าง)', duty: 'ช่าง' })).id;
+  const eSales = ok(api(owner, 'POST', '/api/admin/employees', { name: 'ขาย ซี (ตัวอย่าง)', duty: 'ฝ่ายขาย' })).id;
+  const tech = user('tech1', 'tech', eTech), sales = user('sales1', 'sales', eSales);
+  const cam = ok(api(owner, 'POST', '/api/admin/products', { name: 'กล้อง IP 4MP (ตัวอย่าง)', unit: 'ตัว', category: 'CCTV', cost_ref: 1450, price_ref: 2390 })).id;
+  const c1 = ok(api(owner, 'POST', '/api/admin/customers', { name: 'ร้านตัวอย่าง' })).id;
+  const p1 = ok(api(owner, 'POST', '/api/admin/projects', { customer_id: c1, name: 'CCTV ร้าน (ตัวอย่าง)', status: 'กำลังติดตั้ง' })).id;
+  const r = ok(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, serials: 'SN-0001\nSN-0002\n0003', spot: 'หน้าร้าน', warranty_months: 12 }), 'add 3');
+  assert.deepEqual(r.ids, ['INS-00001', 'INS-00002', 'INS-00003']);
+  const rows = rowsOf(g, 'อุปกรณ์ติดตั้ง');
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].v[1], p1); assert.equal(rows[0].v[2], cam); assert.equal(rows[0].v[6], eTech, 'installer = the technician who records');
+  assert.equal(rows[2].v[3], '0003', 'S/N stays text (leading zeros)');
+  assert.equal(rows[0].v[9], 'ติดตั้งแล้ว');
+  const list = ok(api(sales, 'GET', '/api/admin/installs?q=sn-0002'), 'sales looks up by S/N');
+  assert.equal(list.length, 1); assert.equal(list[0].customer_name, 'ร้านตัวอย่าง'); assert.equal(list[0].warranty, 'ในประกัน');
+  assert.equal(api(sales, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, serials: 'X' }).status, 403, 'sales only looks');
+  assert.match(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, serials: 'sn-0001' }).data.error, /บันทึกไว้แล้ว/);
+  assert.match(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, serials: 'A\na' }).data.error, /ซ้ำ/);
+  assert.match(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, serials: 'B', req_doc_no: 'RQ-2611-0099' }).data.error, /ไม่พบใบเบิก/);
+  // claim, warranty soon on the dashboard, project page lists the devices
+  const today = '2026-11-29', soon = '2026-12-09'; // the fake clock
+  const e = ok(api(tech, 'PUT', '/api/admin/installs/INS-00002', { project_id: p1, product_id: cam, serial: 'SN-0002', status: 'ส่งเคลม', install_date: today, warranty_end: soon }), 'claim');
+  assert.equal(e.status, 'ส่งเคลม'); assert.equal(e.warranty, 'ใกล้หมดประกัน'); assert.equal(e.days_left, 10);
+  const d = ok(api(owner, 'GET', '/api/admin/dashboard'));
+  assert.equal(d.cards.warranty_soon, 1); assert.equal(d.cards.claims, 1);
+  assert.equal(ok(api(owner, 'GET', '/api/admin/projects/' + p1)).installs.length, 3);
+  // without S/N: a count of rows
+  assert.equal(ok(api(tech, 'POST', '/api/admin/installs', { project_id: p1, product_id: cam, count: 2 })).ids[1], 'INS-00005');
+});
+
+test('linked employee email signs into the existing account with the existing password', () => {
+  const { api, ok, owner, user } = boot();
+  const employee = ok(api(owner, 'POST', '/api/admin/employees', { name: 'Email Test', email: 'staff@example.com' }));
+  user('techmail', 'tech', employee.id);
+  const signIn = (username, password) => api('', 'POST', '/api/auth/login', { username, password });
+  assert.equal(ok(signIn(' STAFF@EXAMPLE.COM ', pwOf('techmail'))).user.username, 'techmail');
+  assert.equal(signIn('staff@example.com', 'wrong password').status, 401);
+  assert.equal(signIn('missing@example.com', pwOf('techmail')).status, 401);
+});

@@ -51,7 +51,8 @@ const TONE = {
   'ปกติ': 'ok', 'ถึงจุดสั่งซื้อ': 'warn', 'ติดลบ': 'err',
   'สำรวจ': 'muted', 'เสนอราคา': 'info', 'รอติดตั้ง': 'warn', 'กำลังติดตั้ง': 'info', 'ส่งมอบ': 'ok',
   'ใหม่': 'info', 'ติดต่อแล้ว': 'warn', 'นัดสำรวจ': 'warn', 'เป็นโครงการ': 'ok', 'ปิด': 'muted',
-  'รับเข้า': 'ok', 'เบิกออก': 'err', 'ใช้งาน': 'ok', 'พ้นสภาพ': 'muted'
+  'รับเข้า': 'ok', 'เบิกออก': 'err', 'ใช้งาน': 'ok', 'พ้นสภาพ': 'muted',
+  'ติดตั้งแล้ว': 'info', 'ส่งมอบแล้ว': 'ok', 'ส่งเคลม': 'warn', 'ถอดคืน': 'muted', 'ในประกัน': 'ok', 'ใกล้หมดประกัน': 'warn', 'หมดประกัน': 'err'
 };
 const LABEL = { 'ส่งแล้ว': 'รอลูกค้าตอบ', 'อนุมัติ:quote': 'ลูกค้าอนุมัติ' };
 export const badge = (text, tone) => h('span', { class: 'badge ' + (tone || TONE[text] || 'muted') }, text);
@@ -118,7 +119,8 @@ export function sheet(title, body, { actions = [], wide = false, onClose } = {})
     h('div', { class: 'sheet-b' }, body), actions.length ? h('footer', { class: 'sheet-f' }, actions) : null);
   const wrap = h('div', { class: 'overlay', onclick: e => { if (e.target === wrap) close(); } }, panel);
   document.body.append(wrap); document.addEventListener('keydown', key);
-  setTimeout(() => { const f = panel.querySelector('input:not([type=hidden]),select,textarea,button.primary'); (f || panel).focus(); }, 30);
+  // first field, unless the person already tapped into the panel (never pull focus away from where they type)
+  setTimeout(() => { if (panel.contains(document.activeElement)) return; const f = panel.querySelector('input:not([type=hidden]),select,textarea,button.primary'); (f || panel).focus(); }, 30);
   sheetOpen = { close, el: panel };
   return { el: panel, close, body: panel.querySelector('.sheet-b') };
 }

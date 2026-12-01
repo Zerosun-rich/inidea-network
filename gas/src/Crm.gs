@@ -255,6 +255,7 @@ function dashboard_(actor) {
   }
   if (can('leads:view')) { const nl = listLeads_('ใหม่'); out.cards.leads_new = nl.length; out.leads_new = nl.slice(0, 5); }
   if (can('cost:view')) out.cards.stock_value = r2_(products.reduce((a, p) => a + p.stock_value, 0));
+  if (can('stock:view')) Object.assign(out.cards, installCounts_()); // warranty ending within 30 days · devices out for a claim
   out.cards.projects_active = rows_('projects').filter(p => p.status === 'รอติดตั้ง' || p.status === 'กำลังติดตั้ง').length;
   if (actor.isHead) { // a หัวหน้า: requisitions from their ลูกทีม waiting for them
     const D = teamData_(false), ids = D.reqs.filter(r => r.status === 'รออนุมัติ' && leadsRequisition_(D, actor, r)).map(r => r.id);
