@@ -408,3 +408,45 @@ test('restricted CFO records, monthly gaps, canvas revisions and project assessm
   const projection=forecast(history,10,-25);
   assert.equal(projection[0].month,'2027-01');assert.equal(projection[2].data.balance,280);
 });
+
+test('invalid quotation lines leave the draft header, numbering and old lines intact',()=>{
+  const {api,ok,owner}=boot(), path='/api/admin/quotes';
+  const customer_id=ok(api(owner,'POST','/api/admin/customers',{name:'QA ตัวอย่าง'})).id;
+  const line={description:'รายการทดสอบ',qty:1,unit_price:10};
+  const bad={...line,qty:-1};
+  assert.equal(api(owner,'POST',path,{customer_id,lines:[line,bad]}).status,400);
+  assert.equal(ok(api(owner,'GET',path)).length,0);
+  const id=ok(api(owner,'POST',path,{customer_id,note:'เดิม',lines:[line]})).id;
+  assert.equal(api(owner,'PUT',path+'/'+id,{note:'ใหม่',lines:[bad]}).status,400);
+  const q=ok(api(owner,'GET',path+'/'+id));
+  assert.equal(q.note,'เดิม');
+  assert.equal(q.lines[0].qty,1);
+  assert.equal(api(owner,'PUT',path+'/'+id,{lines:[{...line,qty:0.0001}]}).status,400);
+});
+
+test('inventory quantities rounded to zero cannot create receipts or requisitions',()=>{
+  const {api,ok,owner}=boot();
+  const product_id=ok(api(owner,'POST','/api/admin/products',{name:'QA ตัวอย่าง',unit:'เมตร',category:'LAN'})).id;
+  const customer_id=ok(api(owner,'POST','/api/admin/customers',{name:'QA ตัวอย่าง'})).id;
+  const project_id=ok(api(owner,'POST','/api/admin/projects',{customer_id,name:'QA ตัวอย่าง',system:'LAN'})).id;
+  const body={source:'opening',project_id,location_id:'W-01',lines:[{product_id,qty:0.0001}]};
+  assert.equal(api(owner,'POST','/api/admin/receipts',body).status,400);
+  assert.equal(api(owner,'POST','/api/admin/requisitions',body).status,400);
+  assert.equal(ok(api(owner,'GET','/api/admin/receipts')).length,0);
+  assert.equal(ok(api(owner,'GET','/api/admin/requisitions')).length,0);
+});
+
+test('repeat BOQ conversion keeps the original quote after its note changes',()=>{
+  const {api,ok,owner,g}=boot();
+  const customer_id=ok(api(owner,'POST','/api/admin/customers',{name:'QA ตัวอย่าง'})).id;
+  const project=ok(api(owner,'POST','/api/admin/projects',{customer_id,name:'QA ตัวอย่าง',system:'LAN'})).id;
+  const product_id=ok(api(owner,'POST','/api/admin/products',{name:'QA ตัวอย่าง',category:'LAN',unit:'เมตร'})).id;
+  const path='/api/admin/surveys/'+project;
+  const record=ok(api(owner,'GET',path));
+  record.plan.materials.push({product_id,qty:1});
+  const revision=ok(api(owner,'PUT',path,record)).revision;
+  const q=ok(api(owner,'POST',path+'/quote',{revision}));
+  ok(api(owner,'PUT','/api/admin/quotes/'+q.id,{note:'แก้หมายเหตุ'}));
+  g.eval("CacheService.getScriptCache().put("+JSON.stringify('idem:quote:survey-quote-'+project+'-'+revision)+",'',1)");
+  assert.equal(ok(api(owner,'POST',path+'/quote',{revision})).id,q.id);
+});

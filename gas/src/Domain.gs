@@ -83,6 +83,11 @@ function moveRow_(o) {
   return { date: o.date, doc_no: o.doc_no, site_label: o.site_label || '', responsible: o.responsible || '', product_id: o.product_id, type: o.type, qty: o.qty, note: o.note || '', id: o.id,
     project_id: o.project_id || '', location_id: o.location_id, employee_id: o.employee_id || '', supplier_id: o.supplier_id || '', unit_cost: o.unit_cost == null ? '' : o.unit_cost, evidence: o.evidence || '' };
 }
+function positiveQty_(value, max, label) {
+  const qty = r3_(num_(value, { gt: true, max: max, label: label }));
+  if (qty === 0) fail_(label + ' ปัดเป็นศูนย์ กรุณาระบุจำนวนอย่างน้อย 0.001');
+  return qty;
+}
 function createReceipt_(actor, input) {
   const source = ['purchase', 'opening', 'return'].indexOf(input.source) >= 0 ? input.source : fail_('ประเภทการรับเข้าไม่ถูกต้อง');
   const location_id = text_(input.location_id, { required: true, max: 12, label: 'จุดเก็บ' }), supplier_id = text_(input.supplier_id, { max: 12 }), project_id = text_(input.project_id, { max: 12 });
@@ -103,7 +108,7 @@ function createReceipt_(actor, input) {
       if (seen[pid]) fail_('สินค้า ' + pid + ' ซ้ำในเอกสารเดียวกัน'); seen[pid] = 1;
       const p = find_('products', 'id', pid);
       if (!p || p.inactive) fail_('ไม่พบสินค้า ' + pid + ' (หรือเลิกใช้แล้ว)');
-      const qty = r3_(num_(l.qty, { gt: true, max: 1e7, label: 'จำนวน ' + p.name + ' ' }));
+      const qty = positiveQty_(l.qty, 1e7, 'จำนวน ' + p.name + ' ');
       const cost = l.unit_cost === '' || l.unit_cost == null || !actor.perms.has('cost:view') ? null : r2_(num_(l.unit_cost, { max: 1e8, label: 'ต้นทุนต่อหน่วย ' }));
       if (source === 'opening' && rows_('movements').some(m => m.product_id === p.id && m.location_id === loc.id)) fail_('ยอดตั้งต้นของ ' + p.name + ' ที่ ' + loc.name + ' ลงไปแล้ว — ใช้ "ซื้อเข้า" หรือ "คืนของ" แทน');
       return { p: p, qty: qty, cost: cost };
@@ -162,7 +167,7 @@ function createRequisition_(actor, input) {
       if (seen[pid]) fail_('สินค้า ' + pid + ' ซ้ำในใบเบิก'); seen[pid] = 1;
       const p = find_('products', 'id', pid);
       if (!p || p.inactive) fail_('ไม่พบสินค้า ' + pid + ' (หรือเลิกใช้แล้ว)');
-      return { p: p, qty: r3_(num_(l.qty, { gt: true, max: 1e6, label: 'จำนวน ' + p.name + ' ' })) };
+      return { p: p, qty: positiveQty_(l.qty, 1e6, 'จำนวน ' + p.name + ' ') };
     });
     const id = nextId_('RQ', 'reqs', 'id', { monthly: true });
     append_('reqs', [{ id: id, project_id: project.id, location_id: location_id, requester_id: actor.employeeId || '', requester_user: actor.userId, status: 'รออนุมัติ', need_date: need_date, note: note,
@@ -269,13 +274,12 @@ function cleanQuoteLines_(lines) {
   if (lines.length > 200) fail_('ใบเสนอราคามีได้ไม่เกิน 200 บรรทัด');
   return lines.map((l, i) => {
     const n = ' (บรรทัด ' + (i + 1) + ')', pid = text_(l.product_id, { max: 24 }), p = pid ? find_('products', 'id', pid) || fail_('ไม่พบสินค้า ' + pid) : null;
-    const qty = r3_(num_(l.qty, { gt: true, max: 1e7, label: 'จำนวน' + n })), price = r2_(num_(l.unit_price, { max: 1e9, label: 'ราคาต่อหน่วย' + n }));
+    const qty = positiveQty_(l.qty, 1e7, 'จำนวน' + n), price = r2_(num_(l.unit_price, { max: 1e9, label: 'ราคาต่อหน่วย' + n }));
     return { description: text_(l.description || (p && p.name), { required: true, max: 400, label: 'รายละเอียด' + n }), unit: text_(l.unit || (p && p.unit), { max: 20, label: 'หน่วย' + n }),
       qty: qty, unit_price: price, kind: oneOf_(l.kind || (p ? 'อุปกรณ์' : 'ค่าแรง'), INI.KIND, 'ประเภทรายการ' + n), product_id: pid };
   });
 }
-function writeQuoteLines_(id, lines) {
-  const clean = cleanQuoteLines_(lines);
+function writeQuoteLines_(id, clean) {
   replaceBlock_('lines', rows_('lines').filter(l => l.quote_id === id).map(l => l._row),
     clean.map((l, i) => ({ quote_id: id, description: l.description, unit: l.unit, qty: l.qty, unit_price: l.unit_price, amount: '', seq: i + 1, kind: l.kind, product_id: l.product_id })));
 }
@@ -284,10 +288,11 @@ function createQuote_(actor, input) {
   if (!h.valid_until) h.valid_until = addDays_(h.date, Number(s.quote_valid_days) || 30);
   return withLock_(() => once_('quote', tok_(input.token), () => {
     const nm = quoteNames_(h.customer_id, h.project_id);
+    const lines = input.lines === undefined ? [] : cleanQuoteLines_(input.lines);
     const id = nextId_('QT', 'quotes', 'id', { monthly: true });
     append_('quotes', [{ id: id, date: h.date, customer_name: nm.c.name, project_name: nm.p ? nm.p.name : '', status: 'ร่าง', subtotal: '', vat_rate: h.vat_rate, net: '', customer_id: nm.c.id, project_id: nm.p ? nm.p.id : '',
       valid_until: h.valid_until, payment_terms: h.payment_terms, author_id: actor.employeeId || '', pdf_link: '', note: h.note, sent_at: '', decided_at: '', updated_at: nowIso_() }]);
-    if (Array.isArray(input.lines) && input.lines.length) writeQuoteLines_(id, input.lines);
+    if (lines.length) writeQuoteLines_(id, lines);
     audit_(actor, 'สร้างใบเสนอราคา', 'quote', id, nm.c.name + (nm.p ? ' / ' + nm.p.name : ''));
     return id;
   }));
@@ -298,10 +303,11 @@ function updateQuote_(actor, id, input) {
     const q = find_('quotes', 'id', id) || fail_('ไม่พบใบเสนอราคา ' + id, 404);
     if (q.status !== 'ร่าง') fail_('แก้ไขได้เฉพาะใบเสนอราคาที่เป็นร่าง — กด "กลับเป็นร่าง" ก่อน', 409);
     const h = quoteHeader_(input, s, q), nm = quoteNames_(h.customer_id, h.project_id);
+    const lines = input.lines === undefined ? null : cleanQuoteLines_(input.lines);
     Object.assign(q, { date: h.date, customer_name: nm.c.name, project_name: nm.p ? nm.p.name : '', vat_rate: h.vat_rate, customer_id: nm.c.id, project_id: nm.p ? nm.p.id : '',
       valid_until: h.valid_until || q.valid_until, payment_terms: h.payment_terms, note: h.note, updated_at: nowIso_() });
     update_('quotes', q);
-    if (Array.isArray(input.lines)) writeQuoteLines_(id, input.lines);
+    if (lines) writeQuoteLines_(id, lines);
     audit_(actor, 'แก้ใบเสนอราคา', 'quote', id);
     return getQuote_(id, actor.perms);
   });
