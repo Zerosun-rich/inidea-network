@@ -380,3 +380,31 @@ test('survey revisions, geometry, field progress and BOQ quote share the project
   assert.equal(quote.project_id,id);assert.equal(quote.lines[0].qty,12);assert.equal(quote.lines[0].unit_price,18);
   assert.equal(ok(api(owner,'GET','/api/admin/products/'+pid)).balance,0);
 });
+
+test('restricted CFO records, monthly gaps, canvas revisions and project assessment',()=>{
+  const {api,ok,owner,user}=boot(), path='/api/admin/cfo', tech=user('fielduser','tech');
+  assert.equal(api(tech,'GET',path).status,403);
+  const write=(kind,key,data,revision=0)=>api(owner,'PUT',path,{kind,key,data,revision});
+  const cash={opening:500,received:100,paid:200};
+  assert.equal(ok(write('cash','2026-08',cash)).revision,1);
+  assert.equal(write('cash','2026-08',cash).status,409);
+  assert.equal(write('cash','2026-10',{...cash,paid:-1}).status,400);
+  ok(write('cash','2026-10',cash));
+  const blocks=Array.from({length:9},(_,i)=>'ช่อง '+i);
+  ok(write('canvas','company',{blocks}));
+  const customer_id=ok(api(owner,'POST','/api/admin/customers',{name:'ตัวอย่าง'})).id;
+  const id=ok(api(owner,'POST','/api/admin/projects',{customer_id,name:'ตัวอย่าง',system:'LAN'})).id;
+  ok(write('review',id,{month:'2026-10',steps:[true,true,true,false,false],kpi:'งานแก้',unit:'จุด',direction:'lower',target:2,actual:1}));
+  const report=ok(api(owner,'GET',path));
+  assert.equal(report.history.at(-2).data,null);
+  assert.equal(report.reviews[0].data.sop,60);
+  assert.equal(report.reviews[0].data.passed,true);
+  assert.equal(report.canvas.data.blocks.length,9);
+  const vm=require('node:vm');
+  const src=fs.readFileSync(require.resolve('../../app/public/assets/admin/views/cfo.js'),'utf8').replace(/^import .*$/mg,'').replace(/^export /mg,'');
+  const forecast=vm.runInNewContext(src+'\nforecast');
+  assert.equal(forecast(report.history,0,0).length,0);
+  const history=['2026-10','2026-11','2026-12'].map(month=>({month,data:cash}));
+  const projection=forecast(history,10,-25);
+  assert.equal(projection[0].month,'2027-01');assert.equal(projection[2].data.balance,280);
+});

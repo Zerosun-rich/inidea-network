@@ -53,6 +53,7 @@ const TABS = {
     headers: ['เลขที่คำขอ', 'ส่งเมื่อ', 'ชื่อผู้ติดต่อ', 'โทรศัพท์', 'LINE', 'อีเมล', 'พื้นที่', 'ที่อยู่หน้างาน', 'บริการ', 'รายละเอียด', 'วันที่สะดวก', 'ยินยอมเมื่อ', 'สถานะ', 'ผู้รับผิดชอบ', 'รหัสลูกค้า', 'รหัสโครงการ', 'บันทึก'], dates: ['preferred_date'], text: ['phone', 'line_id'] },
   users: { name: '_บัญชีผู้ใช้', app: true, cols: ['id', 'username', 'employee_id', 'role', 'pass', 'must_change', 'active', 'failed', 'locked_until', 'created_at', 'last_login', 'tv'],
     headers: ['รหัสบัญชี', 'ชื่อผู้ใช้', 'รหัสพนักงาน', 'บทบาท', 'รหัสผ่าน (แฮช)', 'ต้องเปลี่ยนรหัส', 'ใช้งาน', 'ผิดติดกัน', 'ล็อกถึง', 'สร้างเมื่อ', 'เข้าล่าสุด', 'รุ่นโทเคน'], text: ['username', 'pass'] },
+  management: {name: '_บริหาร_CFO', app:true, cols:['kind','key','revision','body','at','by'], headers:['ประเภท','งวดหรือโครงการ','รุ่น','ข้อมูล','เวลา','ผู้ประเมิน']},
   surveys: { name: '_ใบสำรวจงาน', app: true, cols: ['project_id', 'revision', 'body', 'updated_at', 'updated_by'], headers: ['โครงการ', 'รุ่น', 'รายละเอียดใบสำรวจ', 'เวลาแก้ไข', 'ผู้บันทึก'] },
   audit: { name: '_บันทึกการใช้งาน', app: true, cols: ['at', 'username', 'action', 'entity', 'entity_id', 'detail'], headers: ['เวลา', 'ผู้ใช้', 'การกระทำ', 'ประเภท', 'รายการ', 'รายละเอียด'] },
   portfolio: { name: '_ผลงานหน้าเว็บ', app: true, cols: ['id', 'service', 'title', 'caption', 'place', 'file_id', 'published', 'created_at'], headers: ['รหัส', 'บริการ', 'ชื่อผลงาน', 'คำอธิบาย', 'สถานที่', 'ไฟล์ใน Drive', 'แสดงบนเว็บ', 'เพิ่มเมื่อ'] },
