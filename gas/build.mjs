@@ -21,6 +21,12 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&fam
 
 /* ---------- patches: [file, find, replace] — each find must occur exactly once ---------- */
 const PATCHES = [
+  ['assets/admin/app.js', "import * as dashboard from './views/dashboard.js';", "import * as dashboard from './views/dashboard.js';\nimport * as cfo from './views/cfo.js';"],
+  ['assets/admin/app.js', 'const NAV = [', "const NAV = [\n  {key:'cfo',href:'#/cfo',label:'CFO และประเมินงาน',ic:'layout-dashboard',perm:'exec:view'},"],
+  ['assets/admin/app.js', 'const ROUTES = [', String.raw`const ROUTES = [
+  [/^#\/cfo$/, cfo.view, 'exec:view', 'cfo'],`],
+  ['assets/admin/views/dashboard.js', "import { createDialog as newQuote } from './quotes.js';", "import { createDialog as newQuote } from './quotes.js';\nimport { overview } from './cfo.js';"],
+  ['assets/admin/views/dashboard.js', 'const panels = [low];', "const panels = [low]; if (can('exec:view')) panels.unshift(await overview(ctx));"],
   ['assets/admin/app.js', "import * as crmV from './views/crm.js';", "import * as crmV from './views/crm.js';\nimport * as survey from './views/survey.js';"],
   ['assets/admin/app.js', 'const NAV = [', "const NAV = [\n  { key: 'survey', href: '#/survey', label: 'ใบสำรวจและ BOQ', ic: 'folder-kanban', perm: 'projects:pick' },"],
   ['assets/admin/app.js', 'const ROUTES = [', String.raw`const ROUTES = [
