@@ -359,3 +359,24 @@ test('team structure in ทีมงาน G:H, heads approve only their ลู�
   assert.equal(ex.top_customers[0].value, 4280); assert.equal(ex.overdue[0].id, p);
   assert.equal(ok(api(admin, 'GET', '/api/admin/team?lead=' + eHead)).pending.length, 1, 'the head\'s own request still waits for a manager');
 });
+
+test('survey revisions, geometry, field progress and BOQ quote share the project and preserve stock', () => {
+  const {api,ok,owner,user}=boot(), tech=user('surveyor','tech'), path='/api/admin/surveys/';
+  const customer_id=ok(api(owner,'POST','/api/admin/customers',{name:'ตัวอย่าง'})).id;
+  const id=ok(api(owner,'POST','/api/admin/projects',{customer_id,name:'ตัวอย่างพื้นที่',system:'LAN'})).id;
+  const pid=ok(api(owner,'POST','/api/admin/products',{name:'สายตัวอย่าง',category:'LAN',unit:'เมตร',price_ref:18})).id;
+  const record=ok(api(tech,'GET',path+id));
+  record.plan.points.push({label:'AP',x:2,y:1,z:2.5,progress:35});
+  record.plan.materials.push({product_id:pid,qty:12});
+  assert.equal(ok(api(tech,'PUT',path+id,record)).revision,1);
+  assert.equal(api(tech,'PUT',path+id,record).status,409);
+  record.revision=1; record.plan.points[0].z=9;
+  assert.equal(api(tech,'PUT',path+id,record).status,400);
+  assert.equal(ok(api(tech,'GET',path+id)).plan.points[0].progress,35);
+  assert.equal(api(tech,'POST',path+id+'/quote',{revision:1}).status,403);
+  const q=ok(api(owner,'POST',path+id+'/quote',{revision:1}));
+  assert.equal(ok(api(owner,'POST',path+id+'/quote',{revision:1})).id,q.id);
+  const quote=ok(api(owner,'GET','/api/admin/quotes/'+q.id));
+  assert.equal(quote.project_id,id);assert.equal(quote.lines[0].qty,12);assert.equal(quote.lines[0].unit_price,18);
+  assert.equal(ok(api(owner,'GET','/api/admin/products/'+pid)).balance,0);
+});

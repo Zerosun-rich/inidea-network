@@ -110,6 +110,9 @@ const ROUTES_ = [
   route_('GET', '/api/admin/customers', 'crm:view', x => listCustomers_({ q: x.q.q })),
   route_('POST', '/api/admin/customers', 'crm:edit', x => ({ id: saveCustomer_(x.a, x.b) })),
   route_('PUT', '/api/admin/customers/:id', 'crm:edit', x => ({ id: saveCustomer_(x.a, x.b, x.p.id) })),
+  route_('GET', '/api/admin/surveys/:id', 'projects:pick', x => readSurvey_(x.p.id)),
+  route_('PUT', '/api/admin/surveys/:id', ['crm:edit', 'req:create'], x => saveSurvey_(x.a, x.p.id, x.b)),
+  route_('POST', '/api/admin/surveys/:id/quote', 'quotes:edit', x => quoteSurvey_(x.a, x.p.id, x.b)),
   route_('GET', '/api/admin/projects', 'crm:view', x => listProjects_({ q: x.q.q, status: x.q.status, customer: x.q.customer })),
   route_('GET', '/api/admin/projects/:id', 'crm:view', x => {
     const p = getProject_(x.p.id), c = find_('customers', 'id', p.customer_id);
