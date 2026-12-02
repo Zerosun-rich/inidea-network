@@ -29,6 +29,6 @@
 ## พัฒนาต่อ
 ```bash
 cd app && npm test && npm run test:ui && node test/ui/setup.e2e.js   # เซิร์ฟเวอร์ · เว็บ · ขึ้นระบบ+เชื่อมชีต
-cd gas && node --test test/gas.test.js test/app.test.js && node test/ui.e2e.js && node test/app.e2e.js   # สคริปต์ในชีต
+cd gas && node --test test/gas.test.js test/app.test.js && node test/ui.e2e.js && node test/app.e2e.js && node test/golive.e2e.js   # สคริปต์ในชีต
 ```
 ส่งโค้ดขึ้น GitHub (`main`) แล้ว Render อัปเดตเว็บให้เอง · โค้ดใน `gas/` อัปโหลดเข้าชีตด้วย `node gas/push.js`

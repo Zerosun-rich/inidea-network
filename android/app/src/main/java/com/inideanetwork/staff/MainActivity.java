@@ -1,6 +1,7 @@
 package com.inideanetwork.staff;
 
 import android.annotation.SuppressLint;
+import android.text.TextUtils;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
@@ -81,7 +82,8 @@ public class MainActivity extends Activity {
         Uri s = Uri.parse(server());
         return s.getHost() != null && s.getHost().equalsIgnoreCase(h);
     }
-    private boolean adminLink(Uri u) { return isGas() ? "admin".equals(u.getQueryParameter("page")) : String.valueOf(u.getPath()).startsWith("/admin"); }
+    // any ?page= of the sheet version is a team page (admin, exec, staff, dashboard, backoffice); the customer site has none
+    private boolean adminLink(Uri u) { return isGas() ? !TextUtils.isEmpty(u.getQueryParameter("page")) : String.valueOf(u.getPath()).startsWith("/admin"); }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override protected void onCreate(Bundle saved) {

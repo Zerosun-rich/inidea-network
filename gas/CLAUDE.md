@@ -31,5 +31,5 @@ App.html puts data on the page with `textContent` only.
 - Never put secrets in code. Never write real customer data into tests (sample data says "ตัวอย่าง").
 
 ## Workflow
-`node build.mjs && node --test test/gas.test.js test/app.test.js && node test/ui.e2e.js && node test/app.e2e.js && node push.js` — then the owner makes a new version
+`node build.mjs && node --test test/gas.test.js test/app.test.js && node test/ui.e2e.js && node test/app.e2e.js && node test/golive.e2e.js && node push.js` — then the owner makes a new version
 of the web-app deployment in the Apps Script editor (Deploy → Manage deployments → Edit → New version).

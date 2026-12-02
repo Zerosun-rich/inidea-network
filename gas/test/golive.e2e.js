@@ -1,0 +1,342 @@
+// Go-live test of the team web app (App.html) — the first day of a real company, from an EMPTY sheet, in a real browser.
+// Owner sets up (menu → first login → forced password change → empty screens), the team is added, then every role works
+// through every screen, plus the things that go wrong: wrong password, lockout, bad form input, own approval, not enough
+// stock, cancel, reject without reason, session ended elsewhere, connection lost, unknown document, HTML in names.
+// Run: node test/golive.e2e.js   (screenshots: test/shots/golive-*)
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const assert = require('assert/strict');
+const { chromium, devices } = require('playwright');
+const { createFakeGas } = require('./fakegas.js');
+
+const SRC = path.join(__dirname, '..', 'src'), SHOTS = path.join(__dirname, 'shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+let passed = 0;
+const errors = [];
+const ok = (name, cond, extra) => { assert.ok(cond, name + (extra ? ' — ' + extra : '')); passed++; console.log('PASS', name); };
+
+/* ---------- an empty company sheet, set up from the sheet menu like the owner does ---------- */
+const g = createFakeGas({ quiet: true });
+g.asEditor('owner@example.com');
+g.run('iniMenuSetup');
+const ONCE = /รหัสใช้ครั้งเดียว: (\S+)/.exec(g.ui.alerts[0][1])[1];
+g.asVisitor();
+const OWNER_PW = 'Ini-Boss-2569!xy'; // may not contain the user name
+const api = (token, method, p, body) => g.call('api', method, p, body === undefined ? null : body, token || '');
+const must = (r, what) => { assert.equal(r.status, 200, what + ' → ' + JSON.stringify(r.data)); return r.data; };
+
+const server = http.createServer((req, res) => {
+  if (req.url.split('?')[0] !== '/admin') { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(fs.readFileSync(path.join(SRC, 'App.html')));
+});
+const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return new Proxy({}, { get(_, k) {
+  if (k === 'withSuccessHandler') return f => mk(f, bad);
+  if (k === 'withFailureHandler') return f => mk(ok, f);
+  return (...args) => { window.__gas(k, JSON.parse(JSON.stringify(args))).then(r => ok && ok(r), e => bad && bad(e)); };
+} }); })() } };`;
+const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
+const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const BASE = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const net = { down: false };                      // flip to simulate a lost connection
+  async function open(label, opts, q) {
+    const ctx = await browser.newContext(opts || PHONE);
+    await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
+    await ctx.exposeFunction('__gas', (fn, args) => {
+      if (fn !== 'api') throw new Error('not callable from the page: ' + fn);
+      if (net.down) throw new Error('offline');
+      return g.call(fn, ...args);
+    });
+    await ctx.addInitScript(BRIDGE);
+    await ctx.clock.setFixedTime(new Date(g.eval('Date.now()') + 3600000));
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(label + ': ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errors.push(label + ': ' + m.text()); });
+    await p.goto(BASE + '/admin' + (q || ''));
+    await p.waitForSelector('input[name=username]');
+    return { p, ctx };
+  }
+  const settle = p => p.waitForFunction(() => !document.querySelector('#main .loading')).then(() => p.waitForTimeout(120));
+  const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForFunction(h => location.hash === h, hash); await settle(p); };
+  const seen = new WeakMap(); // the newest message after the last one this test read
+  const toast = async p => {
+    const last = seen.get(p) || 0;
+    const h = await p.waitForFunction(n => { const t = document.querySelector('.toast'); return t && Number(t.dataset.n) > n ? [Number(t.dataset.n), t.textContent] : null; }, last);
+    const [n, text] = await h.jsonValue(); seen.set(p, n); return text;
+  };
+  const mainText = p => p.innerText('#main');
+  const noSideScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  async function login(p, user, pw) {
+    await p.fill('input[name=username]', user); await p.fill('input[name=password]', pw);
+    await p.click('button[type=submit]');
+  }
+  async function signIn(label, user, pw, opts, q) {
+    const s = await open(label, opts, q);
+    await login(s.p, user, pw);
+    await s.p.waitForSelector('.top .title b'); await settle(s.p);
+    return s;
+  }
+  /** first sign-in with the one-time password: the app makes them choose their own */
+  async function firstSignIn(label, user, once, pw, opts) {
+    const s = await open(label, opts);
+    await login(s.p, user, once);
+    await s.p.waitForSelector('input[name=next]');
+    await s.p.fill('input[name=current]', once); await s.p.fill('input[name=next]', pw); await s.p.fill('input[name=again]', pw);
+    await s.p.click('form button[type=submit]');
+    await s.p.waitForSelector('.top .title b'); await settle(s.p);
+    return s;
+  }
+  try {
+    /* ===== 1. owner, empty sheet ===== */
+    let ownerTok;
+    {
+      const { p, ctx } = await open('owner', DESK);
+      await login(p, 'owner', 'wrong-password');
+      await p.waitForSelector('.auth .alert:not(.hidden)');
+      ok('wrong password is refused with a message', /ไม่ถูกต้อง|ผิด/.test(await p.textContent('.auth .alert')));
+      await login(p, 'owner', ONCE);
+      await p.waitForSelector('input[name=next]');
+      ok('one-time password → must choose a new one first', (await p.textContent('.auth h1')).includes('ตั้งรหัสผ่าน'));
+      await p.fill('input[name=current]', ONCE); await p.fill('input[name=next]', OWNER_PW); await p.fill('input[name=again]', OWNER_PW + 'x');
+      await p.click('form button[type=submit]');
+      ok('the two new passwords must match', (await p.textContent('.auth .alert')).includes('ไม่ตรงกัน'));
+      await p.fill('input[name=again]', 'short'); await p.fill('input[name=next]', 'short');
+      await p.click('form button[type=submit]');
+      ok('browser asks for at least 10 characters', await p.evaluate(() => !document.querySelector('input[name=next]').checkValidity()));
+      await p.fill('input[name=next]', OWNER_PW); await p.fill('input[name=again]', OWNER_PW);
+      await p.click('form button[type=submit]');
+      await p.waitForSelector('.top .title b'); await settle(p);
+      ok('owner lands on the executive overview of an empty company', (await p.textContent('.top .title b')) === 'ภาพรวมผู้บริหาร' && (await p.textContent('[data-kpi=sales] .v')).includes('฿0'));
+      ok('empty overview explains how to set up teams', (await mainText(p)).includes('ยังไม่ได้จัดทีม'));
+      for (const h of ['#/dash', '#/approve', '#/teams', '#/me', '#/stock', '#/req/new', '#/account']) {
+        await go(p, h);
+        ok('empty sheet: ' + h + ' opens without an error', !(await p.locator('#main .alert:not(.hidden)').count()) && (await noSideScroll(p)));
+        if (h === '#/req/new') ok('no project yet: requisition form says so', (await p.textContent('select[name=project_id]')).includes('ยังไม่มีโครงการ'));
+      }
+      await go(p, '#/me');
+      ok('owner without an employee record is told how to link it', (await mainText(p)).includes('ยังไม่ผูกกับพนักงาน'));
+      await p.screenshot({ path: path.join(SHOTS, 'golive-empty-owner.png'), fullPage: true });
+      ownerTok = await p.evaluate(() => localStorage.getItem('ini-token'));
+      await ctx.close();
+    }
+
+    /* ===== 2. owner sets up the company (in the back office; same API) ===== */
+    const emp = b => must(api(ownerTok, 'POST', '/api/admin/employees', Object.assign({ status: 'ใช้งาน' }, b)), 'employee ' + b.name).id;
+    const eBoss = emp({ name: 'สมชาย <b>เจ้าของ</b>', duty: 'เจ้าของกิจการ' });
+    const eMgr = emp({ name: 'มานพ ผู้จัดการ', duty: 'ผู้จัดการ' });
+    const eSales = emp({ name: 'ขายดี ฝ่ายขาย', duty: 'ฝ่ายขาย' });
+    const eStock = emp({ name: 'วิชัย คลัง', duty: 'คลังสินค้า' });
+    const eHead = emp({ name: 'ช่างใหญ่ หัวหน้า', duty: 'หัวหน้าช่าง', level: 'หัวหน้า', phone: '0812345678' });
+    const eTech = emp({ name: 'ช่างน้อย ลูกน้อง', duty: 'ช่างติดตั้ง', level: 'ลูกน้อง', lead_id: eHead });
+    must(api(ownerTok, 'PUT', '/api/admin/users/1', { role: 'owner', active: true, employee_id: eBoss }), 'link owner');
+    const once = {};
+    for (const [u, role, e] of [['manager', 'admin', eMgr], ['sales', 'sales', eSales], ['stock', 'stock', eStock], ['head', 'tech', eHead], ['tech', 'tech', eTech]])
+      once[u] = must(api(ownerTok, 'POST', '/api/admin/users', { username: u, role, employee_id: e }), 'user ' + u).password;
+    const w1 = must(api(ownerTok, 'POST', '/api/admin/locations', { name: 'คลังหลัก' }), 'loc').id;
+    const w2 = must(api(ownerTok, 'POST', '/api/admin/locations', { name: 'รถช่าง 1' }), 'loc2').id;
+    const p1 = must(api(ownerTok, 'POST', '/api/admin/products', { name: 'สาย LAN Cat6', unit: 'เมตร', category: 'LAN', reorder_point: 100, cost_ref: 9, price_ref: 18 }), 'product').id;
+    const p2 = must(api(ownerTok, 'POST', '/api/admin/products', { name: 'หัว RJ45', unit: 'ตัว', category: 'LAN', reorder_point: 50, cost_ref: 4, price_ref: 10 }), 'product2').id;
+    must(api(ownerTok, 'POST', '/api/admin/receipts', { source: 'opening', location_id: w1, lines: [{ product_id: p1, qty: 500, unit_cost: 9 }, { product_id: p2, qty: 30, unit_cost: 4 }] }), 'opening');
+    const c1 = must(api(ownerTok, 'POST', '/api/admin/customers', { name: 'โรงแรม <script>window.__xss=1</script>' }), 'customer').id;
+    const due = new Date(Date.parse(g.call('bkkDate_') + 'T00:00:00Z') + 7 * 86400000).toISOString().slice(0, 10);
+    const pj = must(api(ownerTok, 'POST', '/api/admin/projects', { customer_id: c1, name: 'LAN ชั้น 3 <img src=x onerror="window.__xss=2">', owner_id: eTech, status: 'รอติดตั้ง', due_date: due }), 'project').id;
+    const pj2 = must(api(ownerTok, 'POST', '/api/admin/projects', { customer_id: c1, name: 'ห้องประชุม', owner_id: eHead, status: 'สำรวจ' }), 'project2').id;
+    const lead = g.call('publicSurvey', { name: 'คุณลูกค้า', phone: '0899999999', area: 'อ.เมือง', services: ['cctv'], consent: true, elapsed: 5000 });
+    must(api(ownerTok, 'PUT', '/api/admin/leads/' + lead.id, { assigned_to: eSales }), 'assign lead');
+    ok('company set up: 6 people, 2 stores, 2 products, opening stock, 2 jobs, 1 lead', !!(pj && pj2 && lead.ok));
+
+    /* ===== 3. every new person: first sign-in, then every screen they have ===== */
+    const PW = {};
+    const routesFor = {
+      manager: ['#/exec', '#/dash', '#/approve', '#/teams', '#/me', '#/req/new', '#/stock', '#/account'],
+      sales: ['#/me', '#/stock', '#/dash', '#/account'],
+      stock: ['#/me', '#/req/new', '#/stock', '#/dash', '#/approve', '#/account'],
+      head: ['#/me', '#/team', '#/approve', '#/stock', '#/dash', '#/req/new', '#/account'],
+      tech: ['#/me', '#/req/new', '#/stock', '#/dash', '#/account']
+    };
+    const forbidden = { sales: ['#/exec', '#/teams', '#/req/new'], tech: ['#/exec', '#/teams'], stock: ['#/exec'] };
+    for (const u of Object.keys(routesFor)) {
+      PW[u] = 'Team-' + u.length + '-INI-2569!';
+      const { p, ctx } = await firstSignIn(u, u, once[u], PW[u], u === 'manager' ? DESK : PHONE);
+      ok(u + ': first sign-in with forced password change', true);
+      for (const h of routesFor[u]) {
+        await go(p, h);
+        const bad = await p.locator('#main .alert:not(.hidden)').count();
+        ok(u + ' ' + h + ': opens, no error, no sideways scroll', !bad && (await noSideScroll(p)), bad ? await mainText(p) : '');
+      }
+      for (const h of forbidden[u] || []) {
+        await go(p, '#/account');
+        await p.evaluate(x => { location.hash = x; }, h);
+        await p.waitForFunction(() => location.hash === '#/me', null, { timeout: 8000 }).catch(() => {});
+        ok(u + ' ' + h + ': not allowed → sent to งานของฉัน', (await p.evaluate(() => location.hash)) === '#/me');
+        await settle(p);
+      }
+      const body = await p.innerText('body');
+      if (u === 'tech' || u === 'head') {
+        ok(u + ': sees no money anywhere', !/฿|ต้นทุน|ราคา|มูลค่า/.test(body), body.match(/.{0,30}(฿|ต้นทุน|ราคา|มูลค่า).{0,30}/));
+        const tok = await p.evaluate(() => localStorage.getItem('ini-token'));
+        ok(u + ': the app\'s data has no money either', !/cost_ref|price_ref|unit_cost|stock_value|"net"|sales_month/.test(JSON.stringify(api(tok, 'GET', '/api/app/home')) + JSON.stringify(api(tok, 'GET', '/api/admin/lookups'))));
+      }
+      if (u === 'sales') ok('sales: never sees cost', !/ต้นทุน|มูลค่าสต็อก/.test(body));
+      await ctx.close();
+    }
+
+    /* ===== 4. the day's work ===== */
+    let rq1, rq2;
+    { // ลูกน้อง: bad input first, then a good requisition; start the job
+      const { p, ctx } = await signIn('tech', 'tech', PW.tech);
+      ok('tech: HTML in names is shown as text, never run', (await mainText(p)).includes('<img src=x') && await p.evaluate(() => window.__xss === undefined));
+      ok('tech: their head is shown with a call button', (await p.locator('.lead-box a[href^="tel:"]').count()) === 1);
+      await go(p, '#/req/new');
+      await p.selectOption('select[name=project_id]', pj); await p.selectOption('select[name=location_id]', w1);
+      await p.fill('input[name=product]', 'ไม่มีสินค้านี้'); await p.fill('input[name=qty]', '5');
+      await p.click('form button[type=submit]');
+      ok('requisition: unknown product is caught before sending', (await p.textContent('form .alert')).includes('เลือกสินค้าจากรายการ'));
+      await p.fill('input[name=product]', p1); await p.locator('input[name=product]').dispatchEvent('change');
+      await p.fill('input[name=qty]', '0');
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /ไม่ถูกต้อง/.test(document.querySelector('form .alert').textContent));
+      ok('requisition: zero quantity refused by the sheet with a message', true);
+      await p.click('button:has-text("เพิ่มรายการ")');
+      await p.locator('input[name=product]').nth(1).fill(p1);
+      await p.locator('input[name=qty]').nth(0).fill('120'); await p.locator('input[name=qty]').nth(1).fill('3');
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /ซ้ำ/.test(document.querySelector('form .alert').textContent));
+      ok('requisition: the same product twice is refused', true);
+      await p.locator('input[name=product]').nth(1).fill(p2 + ' · หัว RJ45');
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /^#\/req\/RQ-/.test(location.hash)); await settle(p);
+      rq1 = (await p.evaluate(() => location.hash)).split('/').pop();
+      ok('requisition sent: 2 lines, waiting', g.call('getRequisition_', rq1).lines.length === 2 && g.call('getRequisition_', rq1).status === 'รออนุมัติ');
+      ok('asking moves no stock', g.call('getProduct_', p1).balance === 500);
+      // a second one, cancelled by the asker
+      await go(p, '#/req/new');
+      await p.selectOption('select[name=project_id]', pj); await p.selectOption('select[name=location_id]', w2);
+      await p.fill('input[name=product]', p1); await p.fill('input[name=qty]', '10');
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /^#\/req\/RQ-/.test(location.hash)); await settle(p);
+      rq2 = (await p.evaluate(() => location.hash)).split('/').pop();
+      ok('store with nothing in it: the requisition shows "ไม่พอ"', (await mainText(p)).includes('ไม่พอ'));
+      await p.click('button[data-act=cancel]'); await p.fill('dialog textarea', 'สั่งผิดคลัง'); await p.click('dialog button[data-ok]');
+      const said = await toast(p);
+      ok('asker cancels their own requisition', said.includes('ยกเลิก') && g.call('getRequisition_', rq2).status === 'ยกเลิก', said + ' / ' + g.call('getRequisition_', rq2).status);
+      await go(p, '#/me');
+      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button:has-text("ยกเลิก")');
+      ok('closing the confirm box changes nothing', g.call('getProject_', pj).status === 'รอติดตั้ง');
+      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button[data-ok]');
+      await toast(p);
+      ok('tech starts their job', g.call('getProject_', pj).status === 'กำลังติดตั้ง');
+      ok('tech has no button on a job that is not theirs', (await p.locator('button[data-act=progress][data-id="' + pj2 + '"]').count()) === 0);
+      // connection lost while sending
+      await go(p, '#/req/new');
+      await p.selectOption('select[name=project_id]', pj); await p.fill('input[name=product]', p2); await p.fill('input[name=qty]', '1');
+      net.down = true;
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /เชื่อมต่อไม่ได้/.test(document.querySelector('form .alert').textContent));
+      net.down = false;
+      ok('connection lost: clear message, form kept, button usable again', (await p.inputValue('input[name=qty]')) === '1' && await p.isEnabled('form button[type=submit]'));
+      await go(p, '#/req/RQ-0000-9999');
+      ok('unknown document: error with a retry button', (await p.locator('#main .alert').count()) === 1 && (await p.locator('#main button:has-text("ลองใหม่")').count()) === 1);
+      await ctx.close();
+    }
+    { // หัวหน้า: reject needs a reason; approve; manager cannot approve their own
+      const { p, ctx } = await signIn('head', 'head', PW.head);
+      await go(p, '#/approve');
+      await p.click('button[data-act=reject][data-id="' + rq1 + '"]'); await p.click('dialog button[data-ok]');
+      ok('reject without a reason is stopped in the box', (await p.textContent('dialog .alert')).includes('เหตุผล'));
+      await p.click('dialog button:has-text("ยกเลิก")');
+      ok('nothing changed', g.call('getRequisition_', rq1).status === 'รออนุมัติ');
+      await p.click('button[data-act=approve][data-id="' + rq1 + '"]');
+      ok('head approves their ลูกน้อง', (await toast(p)).includes('อนุมัติ') && g.call('getRequisition_', rq1).status === 'อนุมัติ');
+      await go(p, '#/team');
+      ok('team page: both people and the job', (await mainText(p)).includes('ช่างน้อย') && (await mainText(p)).includes('ห้องประชุม'));
+      await ctx.close();
+    }
+    let rqM;
+    {
+      const { p, ctx } = await signIn('manager', 'manager', PW.manager, DESK);
+      await go(p, '#/req/new');
+      await p.selectOption('select[name=project_id]', pj2); await p.selectOption('select[name=location_id]', w1); await p.fill('input[name=product]', p2); await p.fill('input[name=qty]', '40');
+      await p.click('form button[type=submit]');
+      await p.waitForFunction(() => /^#\/req\/RQ-/.test(location.hash)); await settle(p);
+      rqM = (await p.evaluate(() => location.hash)).split('/').pop();
+      ok('manager: no approve button on their own requisition', (await p.locator('#main button:has-text("อนุมัติ")').count()) === 0);
+      await go(p, '#/approve');
+      ok('manager: own requisition listed under "รอผู้อนุมัติคนอื่น"', (await mainText(p)).includes('รอผู้อนุมัติคนอื่น'));
+      await ctx.close();
+    }
+    { // owner approves the manager's requisition (40 > 30 in stock)
+      const { p, ctx } = await signIn('owner', 'owner', OWNER_PW, DESK);
+      await go(p, '#/approve');
+      await p.click('button[data-act=approve][data-id="' + rqM + '"]'); await toast(p);
+      ok('owner approves the manager', g.call('getRequisition_', rqM).status === 'อนุมัติ');
+      ok('HTML in names stays text for the owner too', await p.evaluate(() => window.__xss === undefined));
+      await ctx.close();
+    }
+    { // คลัง: not enough stock is refused; the good one is issued
+      const { p, ctx } = await signIn('stock', 'stock', PW.stock);
+      await go(p, '#/dash');
+      ok('stock keeper sees both waiting to be issued', (await mainText(p)).includes(rq1) && (await mainText(p)).includes(rqM));
+      await go(p, '#/req/' + rqM);
+      await p.click('button[data-act=issue]'); await p.click('dialog button[data-ok]');
+      ok('not enough stock: refused with the shortfall, nothing moves', (await toast(p)).includes('ไม่พอ') && g.call('getProduct_', p2).balance === 30);
+      await go(p, '#/req/' + rq1);
+      await p.click('button[data-act=issue]'); await p.click('dialog button[data-ok]'); const issuedSaid = await toast(p);
+      ok('issued: stock goes down by exactly what was asked', g.call('getProduct_', p1).balance === 380 && g.call('getProduct_', p2).balance === 27,
+        g.call('getProduct_', p1).balance + ' / ' + g.call('getProduct_', p2).balance + ' / ' + issuedSaid);
+      ok('the sheet tab รับเบิก has the two เบิกออก rows', g.call('rows_', 'movements').filter(m => m.doc_no === rq1 && m.type === 'เบิกออก').length === 2);
+      await go(p, '#/stock');
+      ok('stock page shows the new balance right after issuing', (await mainText(p)).includes('380'));
+      await ctx.close();
+    }
+    { // ฝ่ายขาย: move the lead on
+      const { p, ctx } = await signIn('sales', 'sales', PW.sales);
+      await p.click('#main button:has-text("ติดต่อแล้ว")'); await toast(p);
+      ok('sales moves their lead to ติดต่อแล้ว', g.call('listLeads_', '').find(l => l.id === lead.id).status === 'ติดต่อแล้ว');
+      await ctx.close();
+    }
+    { // ลูกน้อง hands over the job; then the session is ended elsewhere
+      const { p, ctx } = await signIn('tech', 'tech', PW.tech);
+      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button[data-ok]'); await toast(p);
+      ok('tech hands over: ส่งมอบ', g.call('getProject_', pj).status === 'ส่งมอบ');
+      ok('handed-over job leaves the list', (await p.locator('button[data-act=progress][data-id="' + pj + '"]').count()) === 0);
+      must(api(ownerTok, 'POST', '/api/admin/users/' + g.call('find_', 'users', 'username', 'tech').id + '/reset'), 'owner resets tech');
+      await p.click('.top button[aria-label="โหลดข้อมูลใหม่"]');
+      await p.waitForSelector('input[name=username]');
+      ok('password reset by the owner: the open app goes back to sign-in', (await p.textContent('.auth .alert')).includes('เข้าสู่ระบบอีกครั้ง'));
+      await ctx.close();
+    }
+    { // executive sees the day
+      const { p, ctx } = await signIn('owner', 'owner', OWNER_PW, DESK);
+      ok('overview: one job handed over, one open', (await p.textContent('[data-kpi=jobs] .v')) === '1');
+      await go(p, '#/team/' + eHead);
+      ok('executive opens the team', (await p.textContent('.top .title b')).includes('ช่างใหญ่'));
+      await p.screenshot({ path: path.join(SHOTS, 'golive-owner-team.png'), fullPage: true });
+      await go(p, '#/account');
+      await p.click('button[data-act=logout]'); await p.waitForSelector('input[name=username]');
+      ok('logout: token removed from the device', await p.evaluate(() => localStorage.getItem('ini-token') === null));
+      await ctx.close();
+    }
+    { // lockout after 5 wrong passwords
+      const { p, ctx } = await open('lock');
+      for (let i = 0; i < 5; i++) { await login(p, 'sales', 'wrong-' + i); await p.waitForFunction(() => !document.querySelector('.auth button[type=submit]').disabled); }
+      await login(p, 'sales', PW.sales);
+      await p.waitForFunction(() => /15 นาที/.test(document.querySelector('.auth .alert').textContent));
+      ok('5 wrong passwords lock the account for 15 minutes, even with the right one', true);
+      await ctx.close();
+    }
+    { // a saved session that the server no longer knows
+      const { p, ctx } = await open('stale');
+      await ctx.addInitScript(() => localStorage.setItem('ini-token', 'not.a-real-token'));
+      await p.reload(); await p.waitForSelector('input[name=username]');
+      ok('stale saved session: sign-in shown, no error page', await p.evaluate(() => localStorage.getItem('ini-token') === null));
+      await ctx.close();
+    }
+    ok('audit log has the day: approvals, issue, cancel, job updates', ['อนุมัติใบเบิก', 'จ่ายของตามใบเบิก', 'ยกเลิกใบเบิก', 'อัปเดตงาน (แอป)'].every(a => g.call('rows_', 'audit').some(r => r.action === a)));
+    ok('no errors in any page', errors.length === 0, errors.join(' | '));
+    console.log('\n' + passed + ' go-live checks passed');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error(e); console.error('page errors:', errors.join(' | ')); process.exit(1); });

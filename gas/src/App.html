@@ -70,7 +70,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 /* ---------- shell ---------- */
 .shell { min-height: 100vh; }
 .side { display: none; }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top .title { flex: 1; min-width: 0; }
 .top .title b { display: block; font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top .title span { display: block; font-size: 12px; color: var(--ink-3); }
@@ -215,7 +215,12 @@ function api(method, path, body) {
       google.script.run
         .withSuccessHandler(fin(r => {
           if (!r || typeof r !== 'object') return reject(Object.assign(new Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่'), { status: 0 }));
-          if (r.status >= 400) return reject(Object.assign(new Error((r.data && r.data.error) || 'เกิดข้อผิดพลาด'), { status: r.status, data: r.data }));
+          if (r.status >= 400) {
+            const err = Object.assign(new Error((r.data && r.data.error) || 'เกิดข้อผิดพลาด'), { status: r.status, data: r.data });
+            // signed out on the server (expired, password changed, account closed) while the app was open → back to sign-in
+            if (S.me && (r.status === 401 || (r.data && r.data.must_change)) && path.indexOf('/api/auth/') !== 0) setTimeout(() => sessionEnded(r.data && r.data.must_change), 0);
+            return reject(err);
+          }
           resolve(r.data);
         }))
         .withFailureHandler(fin(() => reject(Object.assign(new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'), { status: 0 }))))
@@ -302,9 +307,11 @@ const pill = (t, tone) => h('span', { class: 'pill ' + (tone != null ? tone : ST
 const SERVICE = { cabling: 'LAN/ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi', smart: 'Smart' };
 
 /* ---------- small UI pieces ---------- */
+let toastN = 0;
 function toast(msg) {
-  const t = h('div', { class: 'toast', role: 'status', text: msg });
-  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  document.querySelectorAll('.toast').forEach(x => x.remove()); // the newest message replaces the last one
+  const t = h('div', { class: 'toast', role: 'status', 'data-n': String(++toastN), text: msg });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
 }
 function kpi(label, value, sub, opt) {
   opt = opt || {};
@@ -424,6 +431,13 @@ function passwordForm(forced, after) {
 function showChangePassword(forced) {
   authFrame('ตั้งรหัสผ่านของคุณ', 'ครั้งแรกที่เข้าใช้ ต้องเปลี่ยนรหัสผ่านก่อน', passwordForm(forced, () => { toast('เปลี่ยนรหัสผ่านแล้ว'); enter(); }));
 }
+function sessionEnded(mustChange) {
+  if (!S.me) return;
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  if (mustChange) return showChangePassword(true);
+  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
+  showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง');
+}
 async function logout() {
   try { await api('POST', '/api/auth/logout'); } catch (e) { /* the token is dropped anyway */ }
   S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
@@ -488,7 +502,7 @@ function setTop(title, sub, opt) {
   clear(shell.top);
   if (opt.back) shell.top.appendChild(h('a', { class: 'icon-btn', href: opt.back, 'aria-label': 'ย้อนกลับ' }, icon('back')));
   shell.top.appendChild(h('div', { class: 'title' }, h('b', { text: title }), sub ? h('span', { text: sub }) : null));
-  shell.top.appendChild(h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'โหลดข้อมูลใหม่', title: 'โหลดข้อมูลใหม่', onclick: () => { S.home = null; S.lookups = null; route(); } }, icon('refresh')));
+  shell.top.appendChild(h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'โหลดข้อมูลใหม่', title: 'โหลดข้อมูลใหม่', onclick: () => refresh() }, icon('refresh')));
 }
 function loadingView() { clear(shell.main).appendChild(h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังโหลดข้อมูลจากชีต…')); }
 function errorView(e, retry) {
@@ -526,7 +540,7 @@ async function route() {
     errorView(e, route);
   }
 }
-const refresh = async () => { S.home = null; await route(); };
+const refresh = async () => { S.home = null; S.lookups = null; await route(); };
 
 /* =====================================================================
    แอปผู้บริหาร
@@ -787,13 +801,13 @@ async function viewReq(args, alive) {
   if (r.status === 'อนุมัติ' && has('req:issue')) acts.push(h('button', { class: 'btn primary', type: 'button', 'data-act': 'issue', onclick: async ev => {
     const b = ev.currentTarget;
     if (!await ask('จ่ายของตามใบเบิก ' + r.id, { text: 'ตัดสต็อกจาก ' + r.location_name + ' ตามจำนวนที่ขอทุกบรรทัด (จ่ายไม่ครบให้ทำในหลังบ้าน)', ok: 'จ่ายของ' })) return;
-    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/issue', {})); toast('จ่ายของแล้ว'); S.home = null; route(); } catch (e) { toast(e.message); }
+    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/issue', {})); toast('จ่ายของแล้ว'); refresh(); } catch (e) { toast(e.message); }
   }, text: 'จ่ายของครบ' }));
   if ((r.status === 'รออนุมัติ' || r.status === 'อนุมัติ') && (mine || has('req:approve'))) acts.push(h('button', { class: 'btn danger', type: 'button', 'data-act': 'cancel', onclick: async ev => {
     const b = ev.currentTarget;
     const why = await ask('ยกเลิกใบเบิก ' + r.id, { input: 'เหตุผล (ถ้ามี)', ok: 'ยกเลิกใบเบิก', danger: true });
     if (why === null) return;
-    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/cancel', { reason: why })); toast('ยกเลิกแล้ว'); S.home = null; route(); } catch (e) { toast(e.message); }
+    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/cancel', { reason: why })); toast('ยกเลิกแล้ว'); refresh(); } catch (e) { toast(e.message); }
   }, text: 'ยกเลิกใบเบิก' }));
   m.appendChild(h('div', { class: 'cols wide' },
     card('รายการที่ขอ', r.lines.length + ' รายการ', h('div', { class: 'scroll-x' }, h('table', { class: 't' },
@@ -862,7 +876,7 @@ async function viewReqNew(args, alive) {
       const res = await busy(btn, () => api('POST', '/api/admin/requisitions', { project_id: fd.get('project_id'), location_id: fd.get('location_id'), need_date: fd.get('need_date'), note: fd.get('note'), token: token,
         lines: ls.map(l => ({ product_id: l.p.id, qty: l.qty })) }));
       const id = res && res.id ? res.id : String(res);
-      toast('ส่งใบเบิก ' + id + ' แล้ว'); S.home = null; location.hash = '#/req/' + id;
+      toast('ส่งใบเบิก ' + id + ' แล้ว'); S.home = null; S.lookups = null; location.hash = '#/req/' + id;
     } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
   } }, h('div', { class: 'card-b' },
     err, dl,
@@ -904,6 +918,12 @@ async function viewStock(args, alive) {
 }
 
 /* ---------- บัญชี ---------- */
+function backofficeParts() {
+  const parts = [[has('quotes:view'), 'ใบเสนอราคา'], [has('leads:view'), 'คำขอสำรวจ'], [has('crm:view'), 'ลูกค้า/โครงการ'], [has('stock:receive'), 'รับของเข้า'],
+    [has('products:edit'), 'สินค้า'], [has('req:issue'), 'จ่ายของไม่ครบ'], [has('settings:edit'), 'ตั้งค่า'], [has('users:manage'), 'ทีมงาน & บัญชี'], [has('portfolio:edit'), 'ผลงานหน้าเว็บ'],
+    [true, 'ใบเบิกทั้งหมด'], [has('stock:view'), 'ประวัติสต็อก']];
+  return parts.filter(x => x[0]).map(x => x[1]).join(' · ');
+}
 async function viewAccount() {
   const u = S.me.user;
   setTop('บัญชีของฉัน', u.username);
@@ -919,7 +939,7 @@ async function viewAccount() {
     card('เปลี่ยนรหัสผ่าน', null, h('div', { class: 'card-b' }, passwordForm(false, () => { toast('เปลี่ยนรหัสผ่านแล้ว'); route(); })))));
   m.appendChild(h('div', { class: 'section-t', text: 'งานเอกสารเต็มรูปแบบ' }));
   m.appendChild(card('หลังบ้านเต็มรูปแบบ', null, h('div', { class: 'card-b' },
-    h('p', { style: { margin: '0 0 12px' }, class: 'muted', text: 'ใบเสนอราคา · รับของเข้า · ลูกค้า/โครงการ · ตั้งค่า · ทีมงาน & บัญชี · ผลงานหน้าเว็บ — ใช้บัญชีเดียวกัน' }),
+    h('p', { style: { margin: '0 0 12px' }, class: 'muted', text: backofficeParts() + ' — ใช้บัญชีเดียวกัน' }),
     web ? h('a', { class: 'btn', href: web + '?page=backoffice', target: '_top' }, icon('external'), 'เปิดหลังบ้าน') : h('span', { class: 'muted', text: 'ลิงก์: ลิงก์เว็บแอป?page=backoffice' }))));
 }
 
