@@ -3,13 +3,16 @@
  *   doGet · api · publicSite · publicSurvey (here) · doPost (Link.gs) and onOpen · iniMenu* (Setup.gs)
  * api() checks the signed token, the forced password change and the permission of every route.
  */
+const APP_PAGES_ = ['admin', 'app', 'staff', 'exec', 'dashboard'];
 function doGet(e) {
   const linked = linkedTo_();
   if (linked) return linkedPage_(linked);
-  const admin = e && e.parameter && e.parameter.page === 'admin';
-  return HtmlService.createHtmlOutputFromFile(admin ? 'Admin' : 'Site')
-    .setTitle(admin ? 'หลังบ้าน · IN IDEA NETWORK' : 'IN IDEA NETWORK · เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  const page = String(e && e.parameter && e.parameter.page || '');
+  // the new web app: ?page=admin (and the shortcuts staff / exec / dashboard) · the full back office: ?page=backoffice
+  const file = APP_PAGES_.indexOf(page) >= 0 ? 'App' : page === 'backoffice' ? 'Admin' : 'Site';
+  return HtmlService.createHtmlOutputFromFile(file)
+    .setTitle(file === 'App' ? 'IN IDEA NETWORK · ทีมงาน' : file === 'Admin' ? 'หลังบ้าน · IN IDEA NETWORK' : 'IN IDEA NETWORK · เดินสาย LAN/ไฟเบอร์ · CCTV · Wi‑Fi · Smart Systems')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
 /* ---------- customer site ---------- */
@@ -60,6 +63,9 @@ function mayApprove_(a, id) {
 }
 const canFn_ = a => p => a.perms.has(p);
 const ROUTES_ = [
+  // the new web app (App.gs / App.html)
+  route_('GET', '/api/app/home', 'dash:view', x => appHome_(x.a)),
+  route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => projectProgress_(x.a, x.p.id, x.b)),
   route_('GET', '/api/admin/dashboard', 'dash:view', x => iniStrip_(dashboard_(x.a), x.a.perms)),
   // people pages: ภาพรวมผู้บริหาร · ทีมของฉัน (a หัวหน้า; an executive may open any team with ?lead=E-…) · งานของฉัน
   route_('GET', '/api/admin/exec', 'exec:view', x => iniStrip_(execView_(teamData_(true), canFn_(x.a)), x.a.perms)),
