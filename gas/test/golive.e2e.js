@@ -37,6 +37,13 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
 const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 1 };
 const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
 
+/** A real photo for the camera input: drawn on a canvas in the page (so the app's own resizing runs on it). */
+async function photoFile(p, label) {
+  const b64 = await p.evaluate(t => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d');
+    g.fillStyle = '#2f6fd6'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#fff'; g.font = 'bold 90px sans-serif'; g.fillText(t, 80, 480); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; }, label || 'IN IDEA');
+  return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
+}
+async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid .ph img').count(); await p.setInputFiles('#ph-camera', await photoFile(p, label)); await p.waitForFunction(k => document.querySelectorAll('form .ph-grid .ph img').length > k, n); }
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + server.address().port;
@@ -224,12 +231,24 @@ const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch
       const said = await toast(p);
       ok('asker cancels their own requisition', said.includes('ยกเลิก') && g.call('getRequisition_', rq2).status === 'ยกเลิก', said + ' / ' + g.call('getRequisition_', rq2).status);
       await go(p, '#/me');
-      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button:has-text("ยกเลิก")');
-      ok('closing the confirm box changes nothing', g.call('getProject_', pj).status === 'รอติดตั้ง');
-      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button[data-ok]');
-      await toast(p);
-      ok('tech starts their job', g.call('getProject_', pj).status === 'กำลังติดตั้ง');
-      ok('tech has no button on a job that is not theirs', (await p.locator('button[data-act=progress][data-id="' + pj2 + '"]').count()) === 0);
+      await p.click('a[data-act=progress][data-id="' + pj + '"]'); await p.waitForSelector('#ph-camera', { state: 'attached' }); await settle(p);
+      ok('start without a photo: the page asks for a "ก่อนเริ่ม" photo', (await p.textContent('.ph-hint')).includes('ก่อนเริ่ม'));
+      await p.click('form button[type=submit]');
+      ok('… and will not send', (await p.textContent('form .alert')).includes('ก่อนเริ่ม') && g.call('getProject_', pj).status === 'รอติดตั้ง');
+      await attachPhoto(p, 'ก่อน 1'); await attachPhoto(p, 'ก่อน 2');
+      await p.click('form .ph-x >> nth=1');
+      ok('a photo can be taken out again before sending', (await p.locator('form .ph-grid .ph').count()) === 1);
+      await p.fill('#job-note', 'ถึงหน้างาน เริ่มเดินสาย');
+      await p.click('form button[type=submit]'); await toast(p); await settle(p);
+      ok('tech starts their job with a before photo', g.call('getProject_', pj).status === 'กำลังติดตั้ง' && g.call('rows_', 'photos').filter(x => x.project_id === pj && x.kind === 'ก่อนเริ่ม').length === 1);
+      ok('stored as JPEG in the job\'s own Drive folder, with a small preview beside it', (() => { const r = g.call('rows_', 'photos')[0];
+        const f = g.eval(`DriveApp.getFileById(${JSON.stringify(r.file_id)})`), t = g.eval(`DriveApp.getFileById(${JSON.stringify(r.thumb_id)})`);
+        return /^P-\d+ ก่อนเริ่ม .*\.jpg$/.test(f.getName()) && t.getBlob().getBytes().length < f.getBlob().getBytes().length; })());
+      await p.click('.ba .ph'); await p.waitForSelector('dialog .ph-full img');
+      ok('tapping a photo opens it full size', true);
+      await p.click('dialog button:has-text("ปิด")');
+      await go(p, '#/me');
+      ok('tech has no button on a job that is not theirs', (await p.locator('a[data-act=progress][data-id="' + pj2 + '"]').count()) === 0);
       // connection lost while sending
       await go(p, '#/req/new');
       await p.selectOption('select[name=project_id]', pj); await p.fill('input[name=product]', p2); await p.fill('input[name=qty]', '1');
@@ -300,9 +319,16 @@ const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch
     }
     { // ลูกน้อง hands over the job; then the session is ended elsewhere
       const { p, ctx } = await signIn('tech', 'tech', PW.tech);
-      await p.click('button[data-act=progress][data-id="' + pj + '"]'); await p.click('dialog button[data-ok]'); await toast(p);
-      ok('tech hands over: ส่งมอบ', g.call('getProject_', pj).status === 'ส่งมอบ');
-      ok('handed-over job leaves the list', (await p.locator('button[data-act=progress][data-id="' + pj + '"]').count()) === 0);
+      await p.click('a[data-act=progress][data-id="' + pj + '"]'); await p.waitForSelector('#ph-camera', { state: 'attached' }); await settle(p);
+      ok('hand-over chooses "หลังเสร็จ" photos', (await p.getAttribute('.seg [data-kind="หลังเสร็จ"]', 'aria-checked')) === 'true');
+      await p.click('form button[type=submit]');
+      ok('no hand-over without an after photo', (await p.textContent('form .alert')).includes('หลังเสร็จ') && g.call('getProject_', pj).status === 'กำลังติดตั้ง');
+      await attachPhoto(p, 'หลังเสร็จ');
+      await p.click('form button[type=submit]'); await toast(p); await settle(p);
+      ok('tech hands over: ส่งมอบ, with the after photo', g.call('getProject_', pj).status === 'ส่งมอบ' && g.call('rows_', 'photos').some(x => x.project_id === pj && x.kind === 'หลังเสร็จ'));
+      ok('before / after shown side by side', (await p.locator('.ba .ph img').count()) === 2);
+      await go(p, '#/me');
+      ok('handed-over job leaves the list', (await p.locator('a[data-act=progress][data-id="' + pj + '"]').count()) === 0);
       must(api(ownerTok, 'POST', '/api/admin/users/' + g.call('find_', 'users', 'username', 'tech').id + '/reset'), 'owner resets tech');
       await p.click('.top button[aria-label="โหลดข้อมูลใหม่"]');
       await p.waitForSelector('input[name=username]');
@@ -333,7 +359,7 @@ const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch
       await p.click('a[data-act=update][data-id="' + pj2 + '"]'); await p.waitForSelector('#job-note'); await settle(p);
       await p.click('form button[type=submit]');
       ok('job update: empty update is stopped', (await p.textContent('form .alert')).includes('พิมพ์ความคืบหน้า'));
-      await p.fill('#job-note', 'ถึงหน้างานแล้ว ห้องประชุมยังไม่ว่าง <b>รอ</b> 1 ชม.'); await p.check('#job-step');
+      await p.fill('#job-note', 'ถึงหน้างานแล้ว ห้องประชุมยังไม่ว่าง <b>รอ</b> 1 ชม.'); await p.check('#job-step'); await attachPhoto(p, 'ห้องประชุม');
       await p.click('form button[type=submit]'); await toast(p); await settle(p);
       ok('job update saved with the status step', g.call('getProject_', pj2).status === 'กำลังติดตั้ง' && g.call('rows_', 'updates').some(u => u.project_id === pj2 && u.note.includes('รอ</b>')));
       ok('job page shows the update in the timeline, as text', (await mainText(p)).includes('<b>รอ</b>'));
@@ -350,6 +376,10 @@ const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch
       ok('owner switches e-mail off and on from the app', g.call('settings_').notify_email === '0');
       await op.click('button[data-act=mail-toggle]'); await toast(op);
       ok('… back on', g.call('settings_').notify_email === '1');
+      await settle(op); await op.click('button[data-act=photo-toggle]'); await toast(op);
+      ok('owner can make before/after photos optional', g.call('settings_').job_photos === '0');
+      await settle(op); await op.click('button[data-act=photo-toggle]'); await toast(op);
+      ok('… and required again', g.call('settings_').job_photos === '1');
       await oc.close();
 
       // a link in an e-mail: …?page=admin#/job/P-… opens the job after sign-in (Apps Script passes the hash through getLocation)

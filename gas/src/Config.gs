@@ -59,6 +59,8 @@ const TABS = {
     headers: ['รหัส', 'เวลา', 'ถึงบัญชี', 'ประเภท', 'หัวข้อ', 'รายละเอียด', 'ลิงก์ในแอป', 'อ่านเมื่อ', 'ส่งอีเมลเมื่อ'], text: ['title', 'body', 'link'] },
   updates: { name: '_อัปเดตงาน', app: true, cols: ['id', 'at', 'project_id', 'employee_id', 'user_id', 'status_from', 'status_to', 'note'],
     headers: ['รหัส', 'เวลา', 'รหัสโครงการ', 'รหัสพนักงาน', 'บัญชี', 'สถานะเดิม', 'สถานะใหม่', 'บันทึก'], text: ['note'] },
+  photos: { name: '_รูปหน้างาน', app: true, cols: ['id', 'at', 'project_id', 'update_id', 'kind', 'file_id', 'thumb_id', 'user_id', 'employee_id'],
+    headers: ['รหัสรูป', 'เวลา', 'รหัสโครงการ', 'รหัสอัปเดต', 'ประเภท', 'ไฟล์ใน Drive', 'รูปย่อใน Drive', 'บัญชี', 'รหัสพนักงาน'] },
   settings: { name: '_ตั้งค่า', app: true, cols: ['key', 'value'], headers: ['ค่า', 'ข้อมูล'], text: ['value'] }
 };
 
@@ -82,6 +84,7 @@ const DEFAULT_SETTINGS = {
   company_name: 'IN IDEA NETWORK', company_legal: '', company_address: '', company_tax_id: '', company_phone: '', company_email: '', company_line: '', service_area: '',
   vat_rate: '0.07', quote_valid_days: '30', payment_terms: 'ชำระ 50% เมื่ออนุมัติ ส่วนที่เหลือเมื่อส่งมอบงาน',
   quote_footer: 'ราคานี้รวมการติดตั้งและทดสอบตามรายการ ไม่รวมงานโยธาหรือรายการที่ไม่ได้ระบุ',
+  job_photos: '1', // '1' = starting a job needs a ก่อนเริ่ม photo and handing it over a หลังเสร็จ photo; '0' = photos optional
   notify_email: '1' // '1' = also e-mail each notification to the person's work e-mail (ทีมงาน E); '0' = in the app only
 };
 

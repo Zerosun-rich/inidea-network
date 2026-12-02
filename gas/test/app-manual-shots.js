@@ -22,6 +22,13 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
 const PHONE = { ...devices['iPhone 13'], deviceScaleFactor: 2, colorScheme: 'light' };
 const DESK = { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, colorScheme: 'light' };
 
+/** A real photo for the camera input: drawn on a canvas in the page (so the app's own resizing runs on it). */
+async function photoFile(p, label) {
+  const b64 = await p.evaluate(t => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d');
+    g.fillStyle = '#2f6fd6'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#fff'; g.font = 'bold 90px sans-serif'; g.fillText(t, 80, 480); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; }, label || 'IN IDEA');
+  return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
+}
+async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid .ph img').count(); await p.setInputFiles('#ph-camera', await photoFile(p, label)); await p.waitForFunction(k => document.querySelectorAll('form .ph-grid .ph img').length > k, n); }
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + server.address().port;
@@ -62,11 +69,13 @@ const DESK = { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, col
       reqId = (await p.evaluate(() => location.hash)).split('/').pop();
       await snap(p, 'req-sent');
       await go(p, '#/me');
-      await p.click('button[data-act=progress][data-id="P-0001"]'); await p.waitForTimeout(200);
-      await snap(p, 'progress');
-      await p.click('dialog button[data-ok]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3300);
+      await p.click('a[data-act=progress][data-id="P-0001"]'); await p.waitForSelector('#ph-camera', { state: 'attached' }); await settle(p);
+      await attachPhoto(p, 'ก่อนเริ่ม · ห้อง Server'); await attachPhoto(p, 'ก่อนเริ่ม · ฝ้าชั้น 1');
+      await p.fill('#job-note', 'ถึงหน้างานแล้ว เริ่มเดินสายชั้น 1');
+      await snap(p, 'progress', true);
+      await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3600);
       await go(p, '#/job/P-0001');
-      await p.fill('#job-note', 'เดินสายชั้น 1 ครบ 24 จุดแล้ว พรุ่งนี้เข้าหัวและทดสอบ');
+      await p.fill('#job-note', 'เดินสายชั้น 1 ครบ 24 จุดแล้ว พรุ่งนี้เข้าหัวและทดสอบ'); await attachPhoto(p, 'ระหว่างทำ · Patch panel');
       await snap(p, 'job-update');
       await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3600);
       await snap(p, 'job-timeline', true);

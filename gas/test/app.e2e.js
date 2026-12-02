@@ -26,6 +26,13 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
   return (...args) => { window.__gas(k, JSON.parse(JSON.stringify(args))).then(r => ok && ok(r), e => bad && bad(e)); };
 } }); })() } };`;
 
+/** A real photo for the camera input: drawn on a canvas in the page (so the app's own resizing runs on it). */
+async function photoFile(p, label) {
+  const b64 = await p.evaluate(t => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d');
+    g.fillStyle = '#2f6fd6'; g.fillRect(0, 0, 1200, 900); g.fillStyle = '#fff'; g.font = 'bold 90px sans-serif'; g.fillText(t, 80, 480); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; }, label || 'IN IDEA');
+  return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
+}
+async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid .ph img').count(); await p.setInputFiles('#ph-camera', await photoFile(p, label)); await p.waitForFunction(k => document.querySelectorAll('form .ph-grid .ph img').length > k, n); }
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + server.address().port;
@@ -91,9 +98,12 @@ const BRIDGE = `window.google = { script: { run: (function mk(ok, bad) { return 
       reqId = (await p.evaluate(() => location.hash)).split('/').pop();
       ok('requisition saved in the sheet', g.call('getRequisition_', reqId).lines[0].qty === 25, reqId);
       await go(p, '#/me');
-      await p.click('button[data-act=progress][data-id="P-0001"]');
-      await p.click('dialog button[data-ok]');
+      await p.click('a[data-act=progress][data-id="P-0001"]'); await p.waitForSelector('#ph-camera', { state: 'attached' }); await settle(p);
+      ok('start opens the job page with the step ticked and "ก่อนเริ่ม" chosen', await p.isChecked('#job-step') && (await p.getAttribute('.seg [data-kind="ก่อนเริ่ม"]', 'aria-checked')) === 'true');
+      await attachPhoto(p, 'ก่อนเริ่ม');
+      await p.click('form button[type=submit]');
       await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
+      ok('the before photo is in Drive and on the job', g.call('rows_', 'photos').some(x => x.project_id === 'P-0001' && x.kind === 'ก่อนเริ่ม') && (await p.locator('.ba .ph img').count()) === 1);
       ok('job moved to กำลังติดตั้ง', g.call('getProject_', 'P-0001').status === 'กำลังติดตั้ง');
       await ctx.close();
     }

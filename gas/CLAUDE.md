@@ -9,6 +9,9 @@ App.html puts data on the page with `textContent` only.
 `src/Notify.gs` = ระบบแจ้งงาน (hidden tabs `_แจ้งเตือน`, `_อัปเดตงาน`): routes call `onReq*_ / onProjectSaved_ / onLeadSaved_ / onQuoteStatus_ / onPublicLead_`
 inside `tell_` (a failed notice never stops the work); `notify_` skips the actor, carries no money, e-mails via MailApp when `notify_email` ≠ '0'
 (scope script.send_mail). `dailyNotices_` runs once per Bangkok day from `appHome_`.
+Job photos (`_รูปหน้างาน` + Drive `IN IDEA NETWORK/รูปหน้างาน/<P-id>`, private, never shared by link): sent with a job update as data URLs
+already resized on the phone, checked by `decodeImage_`; moving to กำลังติดตั้ง needs a ก่อนเริ่ม photo and to ส่งมอบ a หลังเสร็จ photo unless
+`job_photos` = '0'. Photos are served only through `/api/app/photos/:id` to people who can see the job.
 
 ## Rules that must stay true
 - **Callable surface.** Every top-level function without a trailing `_` can be called by any visitor via google.script.run.

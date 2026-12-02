@@ -5,6 +5,9 @@ const test = require('node:test');
 const assert = require('assert/strict');
 const { createFakeGas } = require('./fakegas.js');
 const { seedDemo, DEMO_PASSWORD } = require('./seed.js');
+// a tiny JPEG as the phone sends it (the server checks the type and the magic bytes)
+const JPG = 'data:image/jpeg;base64,' + Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 74, 70, 73, 70, 0, 1]).toString('base64');
+const photo = kind => ({ kind, image: JPG, thumb: JPG });
 
 function boot() {
   const g = createFakeGas({ quiet: true });
@@ -47,7 +50,7 @@ test('home: one call per screen, shaped by the account (executive, head, ลู�
 test('field progress: one step at a time, only by the person on the job, their หัวหน้า or crm:edit', () => {
   const { g, api, login } = boot();
   const status = () => g.call('getProject_', 'P-0001').status;
-  const move = (t, st) => api(t, 'POST', '/api/app/projects/P-0001/progress', { status: st });
+  const move = (t, st) => api(t, 'POST', '/api/app/projects/P-0001/progress', { status: st, photos: [photo(st === 'ส่งมอบ' ? 'หลังเสร็จ' : 'ก่อนเริ่ม')] });
   assert.equal(status(), 'รอติดตั้ง');
   const tech2 = login('tech2'), head = login('tech'), stock = login('stock');
   assert.equal(move(stock, 'กำลังติดตั้ง').status, 403, 'not their job, no crm:edit');
@@ -60,7 +63,7 @@ test('field progress: one step at a time, only by the person on the job, their �
   assert.equal(move(head, 'ส่งมอบ').status, 200, 'their หัวหน้า');
   assert.equal(status(), 'ส่งมอบ');
   assert.equal(move(head, 'กำลังติดตั้ง').status, 409, 'no going back from the app');
-  assert.ok(g.call('rows_', 'audit').some(a => a.action === 'อัปเดตงาน (แอป)' && a.detail === 'กำลังติดตั้ง → ส่งมอบ'), 'audited');
+  assert.ok(g.call('rows_', 'audit').some(a => a.action === 'อัปเดตงาน (แอป)' && String(a.detail).startsWith('กำลังติดตั้ง → ส่งมอบ')), 'audited');
 });
 
 test('ระบบแจ้งงาน: who hears about what, never the doer, never money; e-mail when switched on', () => {
@@ -143,10 +146,51 @@ test('daily reminders: once a day — overdue, due soon, no update for 3 days, r
   api(t.tech2, 'GET', '/api/app/home');
   assert.equal(ti('tech2').length, n, 'only once a day');
   // a job being installed with no update for 3 days
-  api(t.tech2, 'POST', '/api/app/projects/P-0001/progress', { status: 'กำลังติดตั้ง' });
+  api(t.tech2, 'POST', '/api/app/projects/P-0001/progress', { status: 'กำลังติดตั้ง', photos: [photo('ก่อนเริ่ม')] });
   api(t.owner, 'PUT', '/api/admin/projects/P-0001', Object.assign(g.call('getProject_', 'P-0001'), { due_date: '' }));
   g.advance(4 * 86400000);
   Object.keys(t).forEach(u => { t[u] = login(u === 'head' ? 'tech' : u); }); // sign-ins last 3 days
   api(t.owner, 'GET', '/api/app/home');
   assert.ok(ti('tech2').some(x => x.startsWith('อัปเดตงานหน่อย')), 'reminded to update');
+});
+
+test('รูปหน้างาน: a ก่อนเริ่ม photo to start, a หลังเสร็จ photo to hand over; private in Drive, seen only by who sees the job', () => {
+  const { g, api, login } = boot();
+  const t = { tech2: login('tech2'), head: login('tech'), owner: login('owner'), stock: login('stock'), sales: login('sales') };
+  const up = (u, b) => api(t[u], 'POST', '/api/app/jobs/P-0001/update', b);
+  let r = up('tech2', { status: 'กำลังติดตั้ง', note: 'ถึงหน้างาน' });
+  assert.equal(r.status, 400); assert.match(r.data.error, /ก่อนเริ่ม/, 'no start without a before photo');
+  r = up('tech2', { status: 'กำลังติดตั้ง', photos: [photo('หลังเสร็จ')] });
+  assert.equal(r.status, 400, 'an after photo does not count for starting');
+  assert.equal(g.call('getProject_', 'P-0001').status, 'รอติดตั้ง', 'nothing changed');
+  assert.equal(g.call('rows_', 'photos').length, 0, 'and no photo was kept from a refused update');
+  assert.equal(up('tech2', { photos: [{ kind: 'ก่อนเริ่ม', image: 'data:image/jpeg;base64,AAAA', thumb: JPG }] }).status, 400, 'not really a JPEG');
+  assert.equal(up('tech2', { photos: [{ kind: 'อื่นๆ', image: JPG }] }).status, 400, 'unknown kind');
+  assert.equal(up('tech2', { photos: Array(7).fill(photo('ระหว่างทำ')) }).status, 400, 'at most 6 at a time');
+  r = up('tech2', { status: 'กำลังติดตั้ง', note: 'ถึงหน้างาน', photos: [photo('ก่อนเริ่ม'), photo('ก่อนเริ่ม')] });
+  assert.equal(r.status, 200); assert.equal(r.data.photos, 2);
+  assert.equal(g.call('getProject_', 'P-0001').status, 'กำลังติดตั้ง');
+  assert.equal(up('tech2', { photos: [photo('ระหว่างทำ')] }).status, 200, 'a photo alone is an update');
+  assert.equal(up('tech2', { status: 'ส่งมอบ', note: 'เสร็จ' }).status, 400, 'no hand-over without an after photo');
+  assert.equal(up('head', { status: 'ส่งมอบ', photos: [photo('หลังเสร็จ')] }).status, 200, 'the head hands over with an after photo');
+  const rows = g.call('rows_', 'photos');
+  assert.deepEqual(rows.map(x => x.kind), ['ก่อนเริ่ม', 'ก่อนเริ่ม', 'ระหว่างทำ', 'หลังเสร็จ']);
+  // Drive: one folder per job, private files
+  const f = g.eval(`DriveApp.getFileById(${JSON.stringify(rows[0].file_id)})`);
+  assert.match(f.getName(), /^P-0001 ก่อนเริ่ม /);
+  assert.notEqual(g.eval(`DriveApp.getFileById(${JSON.stringify(rows[0].file_id)}).sharing`), 'ANYONE_WITH_LINK', 'never shared by link');
+  // who sees them
+  const job = api(t.owner, 'GET', '/api/app/jobs/P-0001').data;
+  assert.equal(job.photos.length, 4); assert.match(job.photos[0].thumb, /^data:image\/jpeg;base64,/);
+  assert.equal(job.updates.find(u => u.status_to === 'กำลังติดตั้ง').photos, 2, 'photo count on the update');
+  assert.equal(api(t.owner, 'GET', '/api/app/photos/' + rows[3].id).status, 200);
+  assert.match(api(t.head, 'GET', '/api/app/photos/' + rows[3].id).data.image, /^data:image\/jpeg/);
+  assert.equal(api(t.stock, 'GET', '/api/app/photos/' + rows[3].id).status, 404, 'someone not on the job cannot open it');
+  assert.equal(api(t.stock, 'GET', '/api/app/photos/PHnothing').status, 404);
+  const n = api(t.owner, 'GET', '/api/app/notices').data.items.find(x => x.title.startsWith('ส่งมอบงานแล้ว'));
+  assert.match(n.body, /รูป หลังเสร็จ 1/, 'the notice says photos came with it');
+  // the owner may make photos optional
+  api(t.owner, 'PUT', '/api/admin/settings', { job_photos: '0' });
+  api(t.owner, 'PUT', '/api/admin/projects/P-0002', Object.assign(g.call('getProject_', 'P-0002'), { owner_id: 'E-0006', status: 'รอติดตั้ง' }));
+  assert.equal(api(t.tech2, 'POST', '/api/app/jobs/P-0002/update', { status: 'กำลังติดตั้ง' }).status, 200, 'optional → starts without a photo');
 });

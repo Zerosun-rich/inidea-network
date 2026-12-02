@@ -69,9 +69,10 @@ const copyOf_ = (key, id) => { const r = find_(key, 'id', id); return r ? Object
 const ROUTES_ = [
   // the new web app (App.gs / App.html)
   route_('GET', '/api/app/home', 'dash:view', x => appHome_(x.a)),
-  route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => jobUpdate_(x.a, x.p.id, { status: x.b.status, note: x.b.note })),
+  route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => jobUpdate_(x.a, x.p.id, { status: x.b.status, note: x.b.note, photos: x.b.photos })),
   route_('GET', '/api/app/jobs/:id', 'dash:view', x => jobUpdates_(x.a, x.p.id)),
   route_('POST', '/api/app/jobs/:id/update', 'dash:view', x => jobUpdate_(x.a, x.p.id, x.b)),
+  route_('GET', '/api/app/photos/:id', 'dash:view', x => jobPhoto_(x.a, x.p.id)),
   route_('GET', '/api/app/notices', 'dash:view', x => myNotices_(x.a, x.q.count === '1' ? 0 : 50)),
   route_('POST', '/api/app/notices/read', 'dash:view', x => readNotices_(x.a, x.b)),
   route_('GET', '/api/admin/dashboard', 'dash:view', x => iniStrip_(dashboard_(x.a), x.a.perms)),
