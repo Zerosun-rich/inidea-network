@@ -87,6 +87,13 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
     { // หัวหน้า
       const { p, ctx } = await signIn('tech', PHONE);
       await snap(p, 'head-me');
+      await go(p, '#/tasks');
+      await p.click('button[data-act=all]'); await p.fill('#task-title', 'เช็กของบนรถช่างก่อนออกงาน');
+      await p.fill('#task-detail', '1. นับหัว RJ45 และสาย LAN ให้ตรงใบเบิก\n2. ถ่ายรูปชั้นวางของส่งในอัปเดตงาน'); await p.click('[data-prio="ด่วน"]'); await p.check('#task-keep');
+      await snap(p, 'tasks-give', true);
+      await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
+      await p.fill('#task-title', 'ส่งรูปหน้างาน P-0001 ก่อนเที่ยง'); await p.fill('#task-detail', ''); await p.click('button[data-act=all]');
+      await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelectorAll('.quest').length >= 2); await settle(p); await p.waitForTimeout(3600);
       await go(p, '#/inbox'); await snap(p, 'inbox');
       await go(p, '#/team'); await snap(p, 'team');
       await go(p, '#/approve'); await snap(p, 'approve');
@@ -95,6 +102,15 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await snap(p, 'reject');
       await p.click('dialog button:has-text("ยกเลิก")');
       await p.click('button[data-act=approve][data-id="' + reqId + '"]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
+      await ctx.close();
+    }
+    { // ลูกน้อง: today's quests
+      const { p, ctx } = await signIn('tech2', PHONE);
+      const t = await p.locator('button[data-act=task-start]').first(); await t.click(); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
+      await p.locator('button[data-act=task-done]').first().click(); await p.fill('dialog textarea', 'ครบตามใบเบิก ถ่ายรูปส่งแล้ว');
+      await snap(p, 'quest-done');
+      await p.click('dialog button[data-ok]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3600);
+      await snap(p, 'quests');
       await ctx.close();
     }
     { // คลัง

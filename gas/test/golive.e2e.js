@@ -394,6 +394,50 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       ok('e-mail link opens the job straight away', (await p2.textContent('.top .title b')) === 'ห้องประชุม');
       await ctx2.close();
     }
+    { // งานประจำวัน: the head gives today's quests from a job description; the ลูกน้อง ticks them off
+      const { p: hp, ctx: hc } = await signIn('head-quests', 'head', PW.head);
+      ok('head: งานประจำวัน is in the bottom menu', (await hp.locator('.tabbar a[href="#/tasks"]').count()) === 1);
+      await go(hp, '#/tasks');
+      ok('head: board lists the head and their ลูกน้อง', (await mainText(hp)).includes('ช่างใหญ่ หัวหน้า (ฉัน)') && (await mainText(hp)).includes('ช่างน้อย ลูกน้อง'));
+      await hp.click('form button[type=submit]');
+      ok('quest form: a title is needed', (await hp.textContent('form .alert')).includes('ชื่องาน'));
+      await hp.fill('#task-title', 'เช็กของบนรถช่างก่อนออกงาน');
+      await hp.fill('#task-detail', '1. นับหัว RJ45 และสาย LAN\n2. ถ่ายรูปชั้นวางของ <b>ส่ง</b>');
+      await hp.click('form button[type=submit]');
+      ok('quest form: someone must be chosen', (await hp.textContent('form .alert')).includes('อย่างน้อย 1 คน'));
+      await hp.click('button[data-act=all]'); await hp.click('[data-prio="ด่วน"]'); await hp.check('#task-keep');
+      await hp.click('form button[type=submit]'); await toast(hp); await settle(hp);
+      ok('quest given to the ลูกน้อง (not the head), urgent, kept as a job description', g.call('rows_', 'tasks').filter(t => t.title === 'เช็กของบนรถช่างก่อนออกงาน').map(t => t.employee_id + t.priority).join() === eTech + 'ด่วน' && g.call('rows_', 'taskTemplates').length === 1);
+      await hp.click('[data-template]'); 
+      ok('a job description chip fills the form', (await hp.inputValue('#task-title')) === 'เช็กของบนรถช่างก่อนออกงาน');
+      await hp.fill('#task-title', 'ส่งรูปหน้างานก่อนเที่ยง'); await hp.fill('#task-detail', '');
+      await hp.locator('.people input').nth(1).check();
+      await hp.click('form button[type=submit]'); await toast(hp); await settle(hp);
+      await hc.close();
+
+      const { p, ctx } = await signIn('tech-quests', 'tech', PW.tech + 'b');
+      ok('ลูกน้อง: "เควสวันนี้" comes right under the greeting, urgent first, 0/2', (await p.textContent('#main .card .card-h h3')) === 'เควสวันนี้' && (await p.evaluate(() => { const c = document.querySelector('#main .card'), q = document.querySelector('#main .quick'); return !!(c.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING); })) && (await p.textContent('.qhead .qn')) === 'สำเร็จ 0/2'
+        && (await p.locator('.quest .qt').first().innerText()).includes('เช็กของบนรถช่าง'));
+      ok('the job description is shown as text', (await mainText(p)).includes('ถ่ายรูปชั้นวางของ <b>ส่ง</b>'));
+      const first = g.call('rows_', 'tasks').find(t => t.title === 'เช็กของบนรถช่างก่อนออกงาน').id;
+      await p.click('button[data-act=task-start][data-id="' + first + '"]'); await toast(p); await settle(p);
+      ok('start → กำลังทำ', g.call('find_', 'tasks', 'id', first).status === 'กำลังทำ');
+      await p.click('button[data-act=task-done][data-id="' + first + '"]'); await p.fill('dialog textarea', 'ครบตามใบเบิก'); await p.click('dialog button[data-ok]');
+      await toast(p); await settle(p);
+      ok('done with a note → 1/2', g.call('find_', 'tasks', 'id', first).status === 'เสร็จ' && (await p.textContent('.qhead .qn')) === 'สำเร็จ 1/2');
+      await ctx.close();
+
+      const { p: hp2, ctx: hc2 } = await signIn('head-quests2', 'head', PW.head);
+      ok('head is told the quest is done, with the note and what is left', /งานเสร็จแล้ว: เช็กของบนรถช่าง/.test(JSON.stringify(api(await hp2.evaluate(() => localStorage.getItem('ini-token')), 'GET', '/api/app/notices').data)));
+      await go(hp2, '#/tasks');
+      ok('head board shows ✓ and 1/2 for the ลูกน้อง', (await mainText(hp2)).includes('สำเร็จ 1/2') && (await hp2.locator('.quest.done').count()) === 1);
+      const second = g.call('rows_', 'tasks').find(t => t.title === 'ส่งรูปหน้างานก่อนเที่ยง').id;
+      await hp2.click('button[data-act=task-cancel][data-id="' + second + '"]'); await hp2.click('dialog button[data-ok]'); await toast(hp2);
+      ok('head cancels a quest', g.call('find_', 'tasks', 'id', second).status === 'ยกเลิก');
+      await hp2.screenshot({ path: path.join(SHOTS, 'golive-quests-head.png'), fullPage: true });
+      ok('quest page: no sideways scroll on a phone', await noSideScroll(hp2));
+      await hc2.close();
+    }
     { // executive sees the day
       const { p, ctx } = await signIn('owner', 'owner', OWNER_PW, DESK);
       ok('overview: one job handed over, one open', (await p.textContent('[data-kpi=jobs] .v')) === '1');

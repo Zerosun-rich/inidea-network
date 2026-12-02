@@ -194,3 +194,64 @@ test('รูปหน้างาน: a ก่อนเริ่ม photo to sta
   api(t.owner, 'PUT', '/api/admin/projects/P-0002', Object.assign(g.call('getProject_', 'P-0002'), { owner_id: 'E-0006', status: 'รอติดตั้ง' }));
   assert.equal(api(t.tech2, 'POST', '/api/app/jobs/P-0002/update', { status: 'กำลังติดตั้ง' }).status, 200, 'optional → starts without a photo');
 });
+
+test('งานประจำวัน: a head gives the day\'s quests to their team; the person ticks them off; the head is told', () => {
+  const { g, api, login } = boot();
+  const t = { head: login('tech'), tech2: login('tech2'), owner: login('owner'), stock: login('stock'), sales: login('sales') };
+  const today = g.call('bkkDate_'), tomorrow = g.call('addDays_', today, 1);
+  // who may give quests
+  assert.equal(api(t.tech2, 'GET', '/api/app/tasks').status, 403, 'a ลูกน้อง has no board');
+  const board = api(t.head, 'GET', '/api/app/tasks').data;
+  assert.deepEqual(board.people.map(p => p.id), ['E-0005', 'E-0006'], 'the head and their ลูกทีม, head first');
+  assert.ok(api(t.owner, 'GET', '/api/app/tasks').data.people.length >= 6, 'an executive sees everyone');
+  // give
+  const give = (who, b) => api(t[who], 'POST', '/api/app/tasks', Object.assign({ date: today, title: 'เช็กของบนรถช่าง', detail: 'นับหัว RJ45 และสาย LAN ให้ตรงกับใบเบิก' }, b));
+  assert.equal(give('head', { employees: ['E-0004'] }).status, 403, 'not their ลูกทีม');
+  assert.equal(give('head', { employees: [] }).status, 400, 'someone must be chosen');
+  assert.equal(give('head', { employees: ['E-0006'], title: '' }).status, 400, 'a title is needed');
+  assert.equal(give('head', { employees: ['E-0006'], date: g.call('addDays_', today, 90) }).status, 400, 'not too far ahead');
+  let r = give('head', { employees: ['E-0006', 'E-0005'], priority: 'ด่วน', project_id: 'P-0001', save_template: true });
+  assert.equal(r.status, 200); assert.equal(r.data.count, 2);
+  give('head', { employees: ['E-0006'], title: 'ส่งรูปหน้างานก่อนเที่ยง', detail: '' });
+  give('head', { employees: ['E-0006'], title: 'เตรียมสายไฟเบอร์', date: tomorrow });
+  assert.ok(api(t.tech2, 'GET', '/api/app/notices').data.items.some(n => n.title === 'งานด่วนวันนี้: เช็กของบนรถช่าง'), 'the ลูกน้อง is told');
+  // the person sees today's quests (urgent first), not tomorrow's
+  const mine = api(t.tech2, 'GET', '/api/app/home').data.my.tasks;
+  assert.deepEqual(mine.map(x => x.title), ['เช็กของบนรถช่าง', 'ส่งรูปหน้างานก่อนเที่ยง']);
+  assert.equal(mine[0].given_by, 'ช่างต้น (ตัวอย่าง)'); assert.equal(mine[0].project_name, 'เดินสาย LAN อาคาร A ชั้น 1–2');
+  assert.equal(api(t.stock, 'GET', '/api/app/home').data.my.tasks.length, 0, 'others see nothing');
+  // tick off
+  const id = mine[0].id;
+  assert.equal(api(t.stock, 'POST', '/api/app/tasks/' + id, { status: 'เสร็จ' }).status, 404, 'someone else\'s quest is invisible');
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + id, { status: 'ยกเลิก' }).status, 403, 'the person cannot cancel');
+  assert.equal(api(t.head, 'POST', '/api/app/tasks/' + id, { status: 'เสร็จ' }).status, 403, 'the giver does not tick it off for them');
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + id, { status: 'กำลังทำ' }).status, 200);
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + id, { status: 'เสร็จ', note: 'ครบตามใบเบิก' }).data.status, 'เสร็จ');
+  const told = api(t.head, 'GET', '/api/app/notices').data.items.find(n => n.title === 'งานเสร็จแล้ว: เช็กของบนรถช่าง');
+  assert.ok(told && /ครบตามใบเบิก/.test(told.body) && /เหลืออีก 1 งาน/.test(told.body), 'the head is told, with what is left');
+  // board counts and summary
+  const b2 = api(t.head, 'GET', '/api/app/tasks').data, p2 = b2.people.find(p => p.id === 'E-0006');
+  assert.equal(p2.done, 1); assert.equal(p2.total, 2);
+  assert.equal(api(t.head, 'GET', '/api/app/tasks?date=' + tomorrow).data.people.find(p => p.id === 'E-0006').total, 1, 'another day');
+  assert.deepEqual(api(t.head, 'GET', '/api/app/home').data.task_summary, { total: 3, done: 1, people: 2 });
+  // templates
+  assert.ok(b2.templates.some(x => x.title === 'เช็กของบนรถช่าง' && x.mine), 'kept as a job description');
+  assert.equal(api(t.head, 'POST', '/api/app/task-templates', { title: 'เช็กของบนรถช่าง' }).data.id, b2.templates[0].id, 'no duplicates');
+  assert.equal(api(t.tech2, 'POST', '/api/app/task-templates', { title: 'x' }).status, 403);
+  assert.equal(api(t.head, 'DELETE', '/api/app/task-templates/' + b2.templates[0].id).status, 200);
+  // cancel by the giver → the person is told and it leaves their list
+  const second = api(t.tech2, 'GET', '/api/app/tasks/mine').data.find(x => x.title === 'ส่งรูปหน้างานก่อนเที่ยง');
+  assert.equal(api(t.head, 'POST', '/api/app/tasks/' + second.id, { status: 'ยกเลิก' }).status, 200);
+  assert.ok(!api(t.tech2, 'GET', '/api/app/tasks/mine').data.some(x => x.id === second.id));
+  assert.ok(api(t.tech2, 'GET', '/api/app/notices').data.items.some(n => n.title === 'ยกเลิกงาน: ส่งรูปหน้างานก่อนเที่ยง'));
+  // next day: what was not done stays on the list, and the morning reminder says so
+  g.advance(26 * 3600000);
+  const t2 = login('tech2');
+  const carried = api(t2, 'GET', '/api/app/tasks/mine').data.map(x => x.title);
+  assert.ok(carried.includes('เตรียมสายไฟเบอร์'), "today's (was tomorrow)");
+  assert.ok(!carried.includes('เช็กของบนรถช่าง'), 'done ones do not come back');
+  api(login('owner'), 'GET', '/api/app/home');
+  // the head's own quest from yesterday is still open → reminded
+  assert.ok(api(login('tech'), 'GET', '/api/app/notices').data.items.some(n => /^งานประจำวันค้าง 1 งาน/.test(n.title)), 'yesterday\'s open quest → reminder');
+  assert.ok(g.call('rows_', 'audit').some(x => x.action === 'มอบงานประจำวัน'));
+});

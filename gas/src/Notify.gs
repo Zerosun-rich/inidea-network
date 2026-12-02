@@ -246,6 +246,10 @@ function dailyNotices_() {
       n += notify_(sys, [owner], { kind: 'remind', title: 'อัปเดตงานหน่อย: ' + p.name, body: 'ไม่มีความคืบหน้ามา ' + STALE_JOB_DAYS_ + ' วันแล้ว · ' + jobLine_(p), link: '#/job/' + p.id });
     }
   });
+  const late = lateTasksByEmp_();
+  Object.keys(late).forEach(eid => {
+    n += notify_(sys, [accountOfEmp_(eid)], { kind: 'remind', title: 'งานประจำวันค้าง ' + late[eid].length + ' งาน', body: late[eid].slice(0, 5).join(' · '), link: '#/me' });
+  });
   const old = rows_('reqs').filter(r => r.status === 'รออนุมัติ' && Date.now() - Date.parse(r.created_at) > 86400000);
   if (old.length) {
     const byHead = {};

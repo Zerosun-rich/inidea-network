@@ -12,6 +12,8 @@ inside `tell_` (a failed notice never stops the work); `notify_` skips the actor
 Job photos (`_รูปหน้างาน` + Drive `IN IDEA NETWORK/รูปหน้างาน/<P-id>`, private, never shared by link): sent with a job update as data URLs
 already resized on the phone, checked by `decodeImage_`; moving to กำลังติดตั้ง needs a ก่อนเริ่ม photo and to ส่งมอบ a หลังเสร็จ photo unless
 `job_photos` = '0'. Photos are served only through `/api/app/photos/:id` to people who can see the job.
+`src/Tasks.gs` = งานประจำวัน (hidden tabs `_งานประจำวัน`, `_แบบงาน`): `assignable_` decides who may give quests to whom (executive → everyone,
+หัวหน้า → themself + ลูกทีม); only the person moves their quest (รอทำ/กำลังทำ/เสร็จ), only the giver cancels or edits it.
 
 ## Rules that must stay true
 - **Callable surface.** Every top-level function without a trailing `_` can be called by any visitor via google.script.run.

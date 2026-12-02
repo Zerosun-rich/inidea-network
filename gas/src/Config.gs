@@ -61,6 +61,11 @@ const TABS = {
     headers: ['รหัส', 'เวลา', 'รหัสโครงการ', 'รหัสพนักงาน', 'บัญชี', 'สถานะเดิม', 'สถานะใหม่', 'บันทึก'], text: ['note'] },
   photos: { name: '_รูปหน้างาน', app: true, cols: ['id', 'at', 'project_id', 'update_id', 'kind', 'file_id', 'thumb_id', 'user_id', 'employee_id'],
     headers: ['รหัสรูป', 'เวลา', 'รหัสโครงการ', 'รหัสอัปเดต', 'ประเภท', 'ไฟล์ใน Drive', 'รูปย่อใน Drive', 'บัญชี', 'รหัสพนักงาน'] },
+  tasks: { name: '_งานประจำวัน', app: true, cols: ['id', 'batch', 'date', 'employee_id', 'giver_user', 'giver_emp', 'giver_name', 'title', 'detail', 'priority', 'project_id', 'status', 'done_at', 'note', 'created_at'],
+    headers: ['รหัสงาน', 'ชุดที่มอบ', 'วันที่', 'รหัสพนักงาน', 'บัญชีผู้มอบ', 'พนักงานผู้มอบ', 'ชื่อผู้มอบ', 'ชื่องาน', 'รายละเอียดงาน (Job Description)', 'ความสำคัญ', 'รหัสโครงการ', 'สถานะ', 'เสร็จเมื่อ', 'บันทึก', 'มอบเมื่อ'],
+    dates: ['date'], text: ['title', 'detail', 'note', 'giver_name'] },
+  taskTemplates: { name: '_แบบงาน', app: true, cols: ['id', 'owner_emp', 'title', 'detail', 'priority', 'created_at'],
+    headers: ['รหัสแบบงาน', 'ของหัวหน้า (ว่าง = ใช้ร่วมกัน)', 'ชื่องาน', 'รายละเอียดงาน (Job Description)', 'ความสำคัญ', 'สร้างเมื่อ'], text: ['title', 'detail'] },
   settings: { name: '_ตั้งค่า', app: true, cols: ['key', 'value'], headers: ['ค่า', 'ข้อมูล'], text: ['value'] }
 };
 
