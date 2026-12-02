@@ -52,6 +52,7 @@
 node build.mjs            # สร้าง src/Site.html, src/Admin.html จาก ../app/public (แพตช์ต้องตรงทุกจุด ไม่งั้นหยุด)
 node --test test/gas.test.js test/app.test.js   # 9 + 2 ชุด: 2 งานตัวอย่าง, สิทธิ์, ล็อกอิน, สูตรชีต, เพดาน 300, กันคอลัมน์ย้าย, PDF, เชื่อมเซิร์ฟเวอร์
 node test/ui.e2e.js       # หลังบ้านเต็ม + หน้าลูกค้า ในเบราว์เซอร์จริง (Playwright) ผ่าน google.script.run จำลอง
+node test/app-manual-shots.js ../docs/manual-app/shots   # ภาพหน้าจอของคู่มือเว็บแอป
 node test/app.e2e.js      # เว็บแอปทีมงาน: ผู้บริหาร → แดชบอร์ด → ลูกน้องขอเบิก → หัวหน้าอนุมัติ → คลังจ่าย (24 ข้อ)
 node push.js              # อัปโหลดเข้าโปรเจกต์ (ดาวน์โหลดของเดิมเก็บใน .live/ ก่อน และหยุดถ้ามีโค้ดที่คนอื่นแก้)
 ```

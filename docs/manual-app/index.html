@@ -1,0 +1,380 @@
+<title>คู่มือเว็บแอปทีมงาน</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE work — the manual of the team web app (sheet version), read by the owner and passed to each role
+   IDEA one requisition's route through the company, drawn like a transit line, same as the sheet manual
+   PICTURE the route band across the first screen; below, each app screen as a real screenshot beside its steps
+   COLOUR white ground, ink #111318, brand blue #1663F0 leads, green #12805C for "saved / done", red #C42B1C for "don't"
+   TYPE Anuphan 700 for headings, IBM Plex Sans Thai for text (the system's own fonts)
+   LAYOUT laptop: title + the ask across the top, route under it, then one band per screen; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e12);--ink:light-dark(#111318,#eef1f6);--mute:light-dark(#4a5262,#a9b1bf);--line:light-dark(#dfe3ea,#262b35);--soft:light-dark(#f3f5f8,#151922);--blue:light-dark(#1663f0,#5b93ff);--blue-soft:light-dark(#e8f0ff,#16233d);--green:light-dark(#12805c,#3fc28f);--green-soft:light-dark(#e6f6ef,#11281f);--red:light-dark(#c42b1c,#ff7a6b);--red-soft:light-dark(#fdecea,#2c1512)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:4px}
+p{margin:0 0 10px}
+a{color:var(--blue)}
+code,kbd{font:500 14px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+.lead{font-size:18px;color:var(--mute);margin-top:12px;max-width:62ch}
+.ask{background:var(--blue-soft);border-radius:14px;padding:18px 20px}
+.ask>b{display:block;font-family:Anuphan,sans-serif;font-size:18px;margin-bottom:4px}
+.ask ol{margin:6px 0 0;padding-left:20px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.route{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 0 84%,var(--green) 84%)}
+.route li{position:relative;padding-top:42px}
+.route .dot{position:absolute;top:4px;left:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.route li:last-child .dot{border-color:var(--green)}
+.route b{display:block;font-family:Anuphan,sans-serif;font-size:16px;line-height:1.3}
+.route small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:3px}
+.route em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:1px 9px;margin-top:6px}
+.route li:last-child em{color:var(--green);background:var(--green-soft)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.toc a{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px}
+.toc a:hover{border-color:var(--blue);color:var(--blue)}
+section{border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin-bottom:22px;max-width:70ch}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:start}
+.steps>li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px/40px Anuphan,sans-serif;text-align:center}
+.steps ol,.steps ul{margin:6px 0 0;padding-left:20px}
+.steps li li{margin:2px 0}
+.who{font-size:13px;font-weight:600;color:var(--mute)}
+.phone{width:230px;border-radius:26px;border:7px solid light-dark(#111318,#2b313c);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.phone img,.desk img{display:block;width:100%;height:auto}
+.desk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.desk::before{content:"";display:block;height:22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.fig{margin:0}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.shots{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.rule{border-left:4px solid var(--green);background:var(--green-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.dont{border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
+td.c,th.c{text-align:center;white-space:nowrap}
+.y{color:var(--green);font-weight:700}.n{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card ul{margin:6px 0 0;padding-left:20px}
+footer{color:var(--mute);font-size:14px}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start;margin-top:22px}
+.screen.rev{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 10px;margin:0 6px 6px 0;background:var(--soft);border:1px solid var(--line)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}
+.flow span{font-size:14px;font-weight:600;border-radius:8px;padding:3px 10px;background:var(--blue-soft);color:var(--blue)}
+.flow i{font-style:normal;color:var(--mute)}
+.kv2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0}
+.kv2 b{white-space:nowrap}
+dl{margin:0}
+@media(max-width:900px){.head,.job,.two,.screen,.screen.rev{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:44px minmax(0,1fr)}.steps>li>.fig{grid-column:2}}
+@media(max-width:760px){
+.route{grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px}
+.route::before{left:11px;right:auto;top:6px;bottom:6px;width:6px;height:auto;background:linear-gradient(180deg,var(--blue) 0 88%,var(--green) 88%)}
+.route li{padding:0 0 18px 46px}
+.route .dot{top:0}
+.phone{width:min(230px,70vw)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+.shots .fig{flex:none}
+.desk img{max-height:none}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0A4FD6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><circle cx="32" cy="15.5" r="5" fill="#fff"/><rect x="27.5" y="24" width="9" height="22" rx="4.5" fill="#fff"/><path d="M32 44 L18 51 M32 44 L46 51" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.5" cy="51.8" r="4" fill="#fff"/><circle cx="47.5" cy="51.8" r="4" fill="#fff"/></svg>IN IDEA NETWORK</div>
+    <div class="head">
+      <div>
+        <h1>คู่มือเว็บแอปทีมงาน</h1>
+        <p class="lead">แอปเดียวสำหรับทั้งบริษัท ล็อกอินแล้วแต่ละคนเห็นหน้าของตัวเอง: <b>ผู้บริหาร</b> ดูภาพรวมและอนุมัติ, <b>หัวหน้าทีม</b> ดูแลลูกทีม, <b>พนักงาน</b> ดูงานของตัวเอง ขอเบิกของ และเช็กสต็อก ทุกคนเปิด <b>แดชบอร์ดกลาง</b> ได้ ข้อมูลทั้งหมดบันทึกลงชีตบริษัทเหมือนเดิม</p>
+      </div>
+      <div class="ask">
+        <b>ก่อนทีมเริ่มใช้ เจ้าของทำ 2 อย่าง</b>
+        <ol><li>อัปโหลดโค้ดใหม่เข้าชีต แล้วกด <b>เวอร์ชันใหม่</b> ใน Apps Script (<a href="#update">วิธีทำ</a>)</li>
+          <li>ส่งลิงก์ <code>…/exec?page=admin</code> ให้ทีม แล้วบอกว่าหลังบ้านตัวเดิมย้ายไปอยู่ที่ <code>?page=backoffice</code></li></ol>
+      </div>
+    </div>
+    <ol class="route" aria-label="เส้นทางของใบเบิกหนึ่งใบในแอป">
+      <li><span class="dot"></span><b>ดูงานวันนี้</b><small>หน้า งานของฉัน บนมือถือ</small><em>พนักงาน</em></li>
+      <li><span class="dot"></span><b>ขอเบิกของ</b><small>เห็นของคงเหลือขณะพิมพ์</small><em>พนักงาน</em></li>
+      <li><span class="dot"></span><b>อนุมัติ</b><small>กดได้จากหน้ารายการเลย</small><em>หัวหน้า / ผู้จัดการ</em></li>
+      <li><span class="dot"></span><b>จ่ายของ</b><small>สต็อกลดตอนนี้เท่านั้น</small><em>คลังสินค้า</em></li>
+      <li><span class="dot"></span><b>เริ่มติดตั้ง → ส่งมอบ</b><small>กดอัปเดตงานทีละขั้น</small><em>พนักงาน</em></li>
+      <li><span class="dot"></span><b>ภาพรวม</b><small>ตัวเลขทั้งบริษัทอัปเดตทันที</small><em>ผู้บริหาร</em></li>
+      <li><span class="dot"></span><b>ชีตบริษัท</b><small>ทุกอย่างบันทึกลงชีตทันที</small><em>อัตโนมัติ</em></li>
+    </ol>
+    <nav class="toc" aria-label="สารบัญ"><a href="#open">เปิดแอป &amp; เข้าสู่ระบบ</a><a href="#roles">ใครเห็นหน้าไหน</a><a href="#me">งานของฉัน</a><a href="#req">ขอเบิกของ</a><a href="#stock">เช็กสต็อก</a><a href="#head">หัวหน้าทีม &amp; อนุมัติ</a><a href="#issue">คลัง: จ่ายของ</a><a href="#dash">แดชบอร์ดกลาง</a><a href="#exec">แอปผู้บริหาร</a><a href="#account">บัญชี</a><a href="#backoffice">งานที่ยังทำในหลังบ้าน</a><a href="#update">อัปเดตระบบ (เจ้าของ)</a><a href="#help">แก้ปัญหา</a></nav>
+    <p class="note">ภาพหน้าจอทุกภาพมาจากแอปจริง ใช้ข้อมูลตัวอย่าง (มีคำว่า "ตัวอย่าง" กำกับ) · ใช้งานจริงจะมีแถบเตือนของ Google อยู่บนสุดของหน้า · คู่มือหลังบ้านเต็มรูปแบบ: <code>docs/manual-sheet/</code></p>
+  </div>
+</header>
+
+<section class="band" id="open"><div class="wrap">
+  <h2>เปิดแอปและเข้าสู่ระบบ: ลิงก์เดียว ใช้บัญชีเดิม</h2>
+  <p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่านเดียวกับหลังบ้าน ไม่ใช่บัญชี Google ล็อกอินครั้งเดียวแล้วเปิดหลังบ้านได้ด้วยโดยไม่ต้องล็อกอินซ้ำ</p>
+  <div class="screen">
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>ลิงก์ (ต่อท้าย <code>…/exec</code>)</th><th>เปิดที่หน้า</th></tr></thead>
+        <tbody>
+          <tr><td><code>?page=admin</code></td><td>หน้าแรกตามบทบาท: ผู้บริหารเห็นภาพรวม คนอื่นเห็นงานของฉัน</td></tr>
+          <tr><td><code>?page=exec</code></td><td>ภาพรวมผู้บริหาร (เจ้าของ / ผู้จัดการ)</td></tr>
+          <tr><td><code>?page=staff</code></td><td>งานของฉัน</td></tr>
+          <tr><td><code>?page=dashboard</code></td><td>แดชบอร์ดกลาง</td></tr>
+          <tr><td><code>?page=backoffice</code></td><td>หลังบ้านเต็มรูปแบบ (ตัวเดิม)</td></tr>
+          <tr><td><i>ไม่มี</i></td><td>หน้าเว็บลูกค้า</td></tr>
+        </tbody>
+      </table></div>
+      <ol class="steps" style="margin-top:22px">
+        <li><div><h3>เข้าสู่ระบบ</h3><p>ใส่ชื่อผู้ใช้กับรหัสผ่าน → <b>เข้าสู่ระบบ</b> · ครั้งแรกระบบให้ตั้งรหัสใหม่ (อย่างน้อย 10 ตัว)</p></div></li>
+        <li><div><h3>ใช้เหมือนแอปบนมือถือ</h3><p><b>Android (Chrome):</b> เมนู ⋮ → <b>เพิ่มลงในหน้าจอหลัก</b> · <b>iPhone (Safari):</b> ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b></p>
+          <p>ผู้บริหารเพิ่มลิงก์ <code>?page=exec</code> และ <code>?page=dashboard</code> เป็น 2 ไอคอนแยกกันได้</p></div></li>
+        <li><div><h3>อยู่ในระบบได้ 3 วันต่อเครื่อง</h3><p>เปลี่ยนรหัสผ่าน เปลี่ยนบทบาท หรือปิดบัญชี = ทุกเครื่องออกจากระบบทันที</p></div></li>
+      </ol>
+    </div>
+    <figure class="fig"><div class="phone"><img src="shots/login.jpg" alt="หน้าเข้าสู่ระบบทีมงานบนมือถือ" loading="lazy"></div><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+  <h2>ใครเห็นหน้าไหน: เมนูล่างปรับตามบทบาท</h2>
+  <p class="sub">บนมือถือมีแถบเมนู 5 ปุ่มด้านล่าง บนคอมเป็นเมนูด้านซ้าย ปุ่ม <b>อนุมัติ</b> มีตัวเลขสีแดงบอกจำนวนใบเบิกที่รอคุณ ตัวเลขเงินแสดงตามสิทธิ์เดิม: ช่างไม่เห็นราคาหรือต้นทุน ฝ่ายขายเห็นราคาขายแต่ไม่เห็นต้นทุน</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>บทบาท</th><th>เมนูล่าง (มือถือ)</th><th>เห็นเงิน</th><th>กดได้</th></tr></thead>
+    <tbody>
+      <tr><td data-l="บทบาท"><b>เจ้าของ / ผู้จัดการ</b></td><td data-l="เมนู">ผู้บริหาร · แดชบอร์ด · อนุมัติ · งานของฉัน · บัญชี</td><td data-l="เห็นเงิน">ยอดขาย ราคา ต้นทุน มูลค่าสต็อก</td><td data-l="กดได้">อนุมัติ / ไม่อนุมัติทุกใบ (ยกเว้นใบของตัวเอง เจ้าของอนุมัติของตัวเองได้) · จ่ายของ · อัปเดตงาน</td></tr>
+      <tr><td data-l="บทบาท"><b>หัวหน้าทีม</b> (ระดับ หัวหน้า)</td><td data-l="เมนู">งานของฉัน · ทีมของฉัน · อนุมัติ · เช็กสต็อก · บัญชี</td><td data-l="เห็นเงิน">ตามบทบาทของบัญชี</td><td data-l="กดได้">อนุมัติใบเบิกของลูกทีม · อัปเดตงานของลูกทีม</td></tr>
+      <tr><td data-l="บทบาท"><b>ช่าง</b></td><td data-l="เมนู">งานของฉัน · ขอเบิกของ · เช็กสต็อก · แดชบอร์ด · บัญชี</td><td data-l="เห็นเงิน"><span class="n">ไม่เห็น</span></td><td data-l="กดได้">ขอเบิก · ยกเลิกใบเบิกของตัวเอง · เริ่มติดตั้ง / ส่งมอบงานที่ตัวเองดูแล</td></tr>
+      <tr><td data-l="บทบาท"><b>ฝ่ายขาย</b></td><td data-l="เมนู">งานของฉัน · เช็กสต็อก · แดชบอร์ด · บัญชี</td><td data-l="เห็นเงิน">ราคาขาย ยอดใบเสนอราคา</td><td data-l="กดได้">เลื่อนสถานะคำขอสำรวจที่รับไว้ (ใหม่ → ติดต่อแล้ว → นัดสำรวจ)</td></tr>
+      <tr><td data-l="บทบาท"><b>คลังสินค้า</b></td><td data-l="เมนู">งานของฉัน · ขอเบิกของ · เช็กสต็อก · แดชบอร์ด · บัญชี</td><td data-l="เห็นเงิน">ต้นทุน มูลค่าสต็อก</td><td data-l="กดได้">จ่ายของตามใบเบิกที่อนุมัติแล้ว · ขอเบิก</td></tr>
+    </tbody>
+  </table></div>
+  <div class="rule">หัวหน้าทีมคือพนักงานที่ตั้ง <b>ระดับ = หัวหน้า</b> ไว้ในหลังบ้าน → ทีมงาน &amp; บัญชี และลูกทีมคือคนที่เลือกหัวหน้าคนนั้นไว้ ถ้ายังไม่ได้ตั้ง หน้า ทีมของฉัน จะไม่แสดง</div>
+</div></section>
+
+<section class="band" id="me"><div class="wrap">
+  <h2>งานของฉัน: หน้าแรกของพนักงาน</h2>
+  <p class="sub">เปิดแอปแล้วเห็นทันทีว่าวันนี้ต้องทำอะไร: งานที่ดูแล (งานที่เกินกำหนดขึ้นป้ายแดง "ช้า … วัน"), ใบเบิกของตัวเองพร้อมสถานะ, หัวหน้าทีมพร้อมปุ่มโทร และปุ่มลัด</p>
+  <div class="screen">
+    <ol class="steps">
+      <li><div><h3>ดูงานที่ดูแล</h3><p>เรียงตามกำหนดส่ง ชื่อโครงการ ลูกค้า และวันส่งอยู่ในบรรทัดเดียว</p></div></li>
+      <li><div><h3>อัปเดตงานจากหน้างาน</h3><p>งานที่ <b>รอติดตั้ง</b> มีปุ่ม <b>เริ่มติดตั้ง</b> · งานที่ <b>กำลังติดตั้ง</b> มีปุ่ม <b>ส่งมอบแล้ว</b> → ยืนยันในกล่องที่ขึ้นมา</p>
+        <div class="flow"><span>รอติดตั้ง</span><i>→</i><span>กำลังติดตั้ง</span><i>→</i><span>ส่งมอบ</span></div>
+        <p>ตอนกดเริ่มติดตั้ง ถ้ายังไม่มีวันเริ่ม ระบบใส่วันนี้ให้ · การกดทุกครั้งบันทึกไว้ในบันทึกการใช้งาน</p>
+        <div class="dont">ในแอปเดินหน้าได้ทีละขั้นเท่านั้น ย้อนสถานะ ยกเลิกงาน หรือแก้กำหนดส่ง ทำในหลังบ้าน → โครงการ</div></div></li>
+      <li><div><h3>ใบเบิกของฉัน</h3><p>แตะใบไหนก็เปิดดูรายละเอียดได้ ถ้าไม่อนุมัติจะเห็นเหตุผลต่อท้าย</p></div></li>
+      <li><div><h3>ฝ่ายขาย: คำขอสำรวจที่รับไว้</h3><p>กดปุ่มในบรรทัดเพื่อเลื่อนสถานะ <b>ใหม่ → ติดต่อแล้ว → นัดสำรวจ</b> · การเปลี่ยนเป็นโครงการทำในหลังบ้าน</p></div></li>
+    </ol>
+    <div class="shots">
+      <figure class="fig"><div class="phone"><img src="shots/me.jpg" alt="หน้างานของฉันของช่าง" loading="lazy"></div><figcaption>งานของฉัน (ช่าง ระดับลูกน้อง)</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/progress.jpg" alt="กล่องยืนยันเริ่มติดตั้ง" loading="lazy"></div><figcaption>กด เริ่มติดตั้ง แล้วยืนยัน</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="req"><div class="wrap">
+  <h2>ขอเบิกของ: เลือกโครงการ ใส่สินค้า ส่ง</h2>
+  <p class="sub">ใบเบิกส่งไปให้หัวหน้าทีมหรือผู้จัดการอนุมัติ การขอเบิก<b>ยังไม่ตัดสต็อก</b> สต็อกลดตอนคลังกดจ่ายของเท่านั้น</p>
+  <div class="screen">
+    <ol class="steps">
+      <li><div><h3>เปิดฟอร์ม</h3><p>ปุ่ม <b>ขอเบิกของ</b> (เมนูล่างหรือปุ่มลัด) · โครงการที่คุณดูแลอยู่บนสุด มีดาว ★ กำกับ</p></div></li>
+      <li><div><h3>เลือกจุดเก็บ</h3><p>คลังหลักหรือรถช่าง ตัวเลขใต้สินค้าจะเปลี่ยนตามจุดที่เลือก</p></div></li>
+      <li><div><h3>ใส่สินค้าและจำนวน</h3><p>พิมพ์ชื่อหรือรหัสแล้วเลือกจากรายการ ใต้ช่องจะบอก <b>มีที่จุดเก็บนี้</b> และ <b>พร้อมใช้ทั้งหมด</b> (หักของที่คนอื่นขอไว้แล้ว) · <b>เพิ่มรายการ</b> ได้สูงสุด 50 บรรทัด</p></div></li>
+      <li><div><h3>ส่งใบเบิก</h3><p>ได้เลขที่ <code>RQ-ปปดด-0001</code> และเปิดหน้าใบเบิกให้ทันที · ยังไม่ได้อนุมัติหรืออนุมัติแล้วแต่ยังไม่จ่าย กด <b>ยกเลิกใบเบิก</b> ได้</p>
+        <p>กดส่งซ้ำ ระบบรับครั้งเดียว ไม่เกิดใบเบิกซ้ำ</p></div></li>
+    </ol>
+    <div class="shots">
+      <figure class="fig"><div class="phone"><img src="shots/req-new.jpg" alt="ฟอร์มขอเบิกของ" loading="lazy"></div><figcaption>ฟอร์มขอเบิก</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/req-sent.jpg" alt="ใบเบิกที่ส่งแล้ว รออนุมัติ" loading="lazy"></div><figcaption>ส่งแล้ว รออนุมัติ</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="stock"><div class="wrap">
+  <div class="screen rev">
+    <figure class="fig"><div class="phone"><img src="shots/stock.jpg" alt="หน้าเช็กสต็อก ค้นหา Cat6" loading="lazy"></div><figcaption>ค้นหา "Cat6"</figcaption></figure>
+    <div>
+      <h2>เช็กสต็อก: มีของที่ไหน เท่าไร</h2>
+      <p class="sub">คงเหลือ = รับเข้า − เบิกออก ตามสูตรในชีต แยกให้เห็นทีละจุดเก็บ</p>
+      <ul>
+        <li>พิมพ์ชื่อหรือรหัสในช่องค้นหา รายการกรองทันที</li>
+        <li>ปุ่ม <b>ใกล้หมด</b> แสดงเฉพาะสินค้า <b>ถึงจุดสั่งซื้อ</b> หรือ <b>ติดลบ</b></li>
+        <li>บรรทัดล่างบอกจำนวนที่แต่ละคลัง / รถช่าง · ขวาคือคงเหลือรวมและจำนวนพร้อมใช้</li>
+        <li>ไม่มีราคาและต้นทุนในหน้านี้ ทุกบทบาทเห็นเหมือนกัน</li>
+      </ul>
+      <p>รับของเข้า เพิ่มสินค้า หรือแก้จุดสั่งซื้อ ทำในหลังบ้าน → สินค้า / รับของเข้า</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="head"><div class="wrap">
+  <h2>หัวหน้าทีมและการอนุมัติ: ตัดสินใจได้จากหน้ารายการ</h2>
+  <p class="sub">หน้า <b>อนุมัติ</b> รวมใบเบิกที่รอคุณ แต่ละใบมีปุ่ม <b>ดู</b> · <b>อนุมัติ</b> · <b>ไม่อนุมัติ</b> หัวหน้าเห็นเฉพาะใบของลูกทีม ผู้จัดการและเจ้าของเห็นทุกใบ</p>
+  <div class="screen">
+    <ol class="steps">
+      <li><div><h3>ดูก่อนตัดสินใจ</h3><p>กด <b>ดู</b> เพื่อเห็นรายการทั้งหมด และจำนวนที่มีอยู่ที่จุดเก็บ ถ้าไม่พอจะขึ้นป้ายแดง "ไม่พอ"</p></div></li>
+      <li><div><h3>อนุมัติ</h3><p>กดครั้งเดียว ใบเบิกไปอยู่ในคิว <b>รอจ่ายของ</b> ของคลัง</p></div></li>
+      <li><div><h3>ไม่อนุมัติ</h3><p>ต้องพิมพ์เหตุผล ผู้ขอจะเห็นเหตุผลนี้ในหน้างานของฉัน</p></div></li>
+      <li><div><h3>ทีมของฉัน</h3><p>สรุปของทีม: จำนวนคน งานเปิด งานเกินกำหนด ใบเบิกค้าง · รายชื่อสมาชิกพร้อมภาระงานรายคนและปุ่มโทร · งานทั้งหมดของทีม (หัวหน้ากดเริ่มติดตั้ง / ส่งมอบแทนลูกทีมได้)</p></div></li>
+    </ol>
+    <div class="shots">
+      <figure class="fig"><div class="phone"><img src="shots/approve.jpg" alt="หน้าอนุมัติใบเบิกของหัวหน้าทีม" loading="lazy"></div><figcaption>อนุมัติ (หัวหน้าทีม)</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/reject.jpg" alt="กล่องใส่เหตุผลที่ไม่อนุมัติ" loading="lazy"></div><figcaption>ไม่อนุมัติ ต้องใส่เหตุผล</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/team.jpg" alt="หน้าทีมของฉัน" loading="lazy"></div><figcaption>ทีมของฉัน</figcaption></figure>
+    </div>
+  </div>
+  <div class="dont">อนุมัติใบเบิกของตัวเองไม่ได้ ใบที่คุณขอเองจะอยู่ในส่วน "รอผู้อนุมัติคนอื่น" (ยกเว้นบัญชีเจ้าของ)</div>
+</div></section>
+
+<section class="band" id="issue"><div class="wrap">
+  <div class="screen rev">
+    <figure class="fig"><div class="phone"><img src="shots/issue.jpg" alt="ใบเบิกที่อนุมัติแล้ว มีปุ่มจ่ายของครบ" loading="lazy"></div><figcaption>ใบเบิกที่อนุมัติแล้ว (คลัง)</figcaption></figure>
+    <div>
+      <h2>คลังสินค้า: จ่ายของตามใบเบิก</h2>
+      <p class="sub">ใบที่อนุมัติแล้วอยู่ในแดชบอร์ดกลาง การ์ด <b>รอจ่ายของ</b></p>
+      <ol class="steps">
+        <li><div><h3>เปิดใบเบิก</h3><p>ตรวจจำนวนที่ขอเทียบกับ "มีที่จุดเก็บ"</p></div></li>
+        <li><div><h3>กด จ่ายของครบ → จ่ายของ</h3><p>ระบบเขียนแถว <b>เบิกออก</b> ลงแท็บ รับเบิก ในชีต สต็อกลดทันที สถานะเป็น <b>จ่ายแล้ว</b> · ถ้าโครงการยัง "รอติดตั้ง" จะเปลี่ยนเป็น "กำลังติดตั้ง" ให้</p></div></li>
+      </ol>
+      <div class="rule">ระบบไม่ยอมให้สต็อกที่จุดเก็บติดลบ ถ้าของไม่พอจะแจ้งว่าขาดเท่าไร</div>
+      <p>จ่ายไม่ครบ (บางบรรทัดหรือบางจำนวน) ทำในหลังบ้าน → ใบเบิก</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="dash"><div class="wrap">
+  <h2>แดชบอร์ดกลาง: เรื่องที่ทั้งบริษัทต้องดูวันนี้</h2>
+  <p class="sub">ทุกคนเปิดได้ การ์ดและรายการแสดงตามสิทธิ์ ช่างเห็นใบเบิกของตัวเอง ผู้ที่อนุมัติหรือจ่ายของได้เห็นทั้งบริษัท</p>
+  <div class="screen rev">
+    <figure class="fig"><div class="desk"><img src="shots/dash.jpg" alt="แดชบอร์ดกลางบนคอมพิวเตอร์ (เจ้าของ)" loading="lazy"></div><figcaption>แดชบอร์ดกลาง บนคอม (เจ้าของ)</figcaption></figure>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>การ์ด</th><th>ใครเห็น</th></tr></thead>
+        <tbody>
+          <tr><td>ใบเบิกรออนุมัติ · รอจ่ายของ</td><td>ทุกคน (ช่าง: ของตัวเอง)</td></tr>
+          <tr><td>สินค้าใกล้หมด / ติดลบ</td><td>ทุกคน</td></tr>
+          <tr><td>งานติดตั้งที่กำลังเดิน</td><td>ทุกคน</td></tr>
+          <tr><td>ใบเสนอราคารอลูกค้าตอบ · ร่าง</td><td>ฝ่ายขาย ผู้บริหาร</td></tr>
+          <tr><td>คำขอสำรวจใหม่</td><td>ฝ่ายขาย ผู้บริหาร</td></tr>
+          <tr><td>มูลค่าสต็อก (ทุน)</td><td>คลัง ผู้บริหาร</td></tr>
+          <tr><td>ลูกทีมรอคุณอนุมัติ</td><td>หัวหน้าทีม</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:14px">แตะการ์ดที่มีลิงก์เพื่อไปหน้าที่เกี่ยวข้อง เช่น ใบเบิกรออนุมัติ → หน้าอนุมัติ · ปุ่ม ⟳ มุมขวาบนโหลดข้อมูลจากชีตใหม่</p>
+      <figure class="fig" style="margin-top:14px"><div class="phone"><img src="shots/dash-phone.jpg" alt="แดชบอร์ดกลางบนมือถือ (คลังสินค้า)" loading="lazy"></div><figcaption>บนมือถือ (คลังสินค้า)</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="exec"><div class="wrap">
+  <h2>แอปผู้บริหาร: ยอดขาย งาน ทีม ในหน้าเดียว</h2>
+  <p class="sub">เจ้าของและผู้จัดการเปิดแอปแล้วมาที่หน้านี้ก่อน ตัวเลขชุดเดียวกับหน้า ภาพรวมผู้บริหาร ในหลังบ้าน</p>
+  <figure class="fig"><div class="desk"><img src="shots/exec.jpg" alt="ภาพรวมผู้บริหารบนคอมพิวเตอร์" loading="lazy"></div><figcaption>ภาพรวมผู้บริหาร บนคอม · ชี้ที่แท่งกราฟเพื่อดูยอดของเดือนนั้น</figcaption></figure>
+  <div class="two" style="margin-top:26px">
+    <div>
+      <h3>อ่านตัวเลขบนสุด</h3>
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td><b>ยอดขายเดือนนี้</b></td><td>รวมใบเสนอราคาที่ลูกค้า<b>อนุมัติ</b>ในเดือนนี้ (รวม VAT) เทียบเดือนก่อนเป็น %</td></tr>
+          <tr><td><b>รอลูกค้าตอบ</b></td><td>มูลค่าใบเสนอราคาที่ส่งแล้วแต่ลูกค้ายังไม่ตอบ</td></tr>
+          <tr><td><b>อัตราปิดการขาย</b></td><td>90 วันล่าสุด: อนุมัติ ÷ (อนุมัติ + ยกเลิก)</td></tr>
+          <tr><td><b>คำขอสำรวจเดือนนี้</b></td><td>จำนวนที่เข้ามา · กลายเป็นโครงการ · ใหม่ที่ยังไม่มีคนรับ</td></tr>
+          <tr><td><b>งานที่เปิด / เกินกำหนด</b></td><td>งานสถานะ สำรวจ ถึง กำลังติดตั้ง · เกินกำหนด = เลยวันส่งแล้วยังไม่ส่งมอบ</td></tr>
+          <tr><td><b>มูลค่าสต็อก</b></td><td>คงเหลือ × ต้นทุนอ้างอิง · เบิกใช้เดือนนี้คิดจากต้นทุนอ้างอิง</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div>
+      <h3>ส่วนที่เหลือของหน้า</h3>
+      <ul>
+        <li><b>กราฟยอดขาย 6 เดือน</b> แท่งเดือนล่าสุดสีเข้มสุด</li>
+        <li><b>งานตามขั้นตอน</b> สำรวจ → เสนอราคา → รอติดตั้ง → กำลังติดตั้ง → ส่งมอบ</li>
+        <li><b>งานเกินกำหนดส่ง</b> เรียงจากช้ามากสุด พร้อมชื่อผู้ดูแล</li>
+        <li><b>ใบเบิกรออนุมัติ</b> อนุมัติหรือไม่อนุมัติได้ตรงนี้</li>
+        <li><b>ใบเสนอราคามูลค่าสูงที่รอลูกค้า</b> และ <b>ลูกค้าหลักปีนี้</b></li>
+        <li><b>ภาระงานแต่ละทีม</b> แตะชื่อทีมเพื่อเปิดหน้าทีมนั้น (เมนู <b>ทีมทั้งหมด</b> ก็ได้) · คนที่ยังไม่อยู่ในทีมไหนรวมอยู่ในแถว "ยังไม่มีทีม"</li>
+      </ul>
+    </div>
+  </div>
+  <div class="shots" style="margin-top:22px">
+    <figure class="fig"><div class="phone"><img src="shots/exec-phone.jpg" alt="ภาพรวมผู้บริหารบนมือถือ" loading="lazy"></div><figcaption>บนมือถือ (ผู้จัดการ)</figcaption></figure>
+    <figure class="fig" style="flex:1;min-width:280px"><div class="desk"><img src="shots/exec-team.jpg" alt="หน้าทีมที่ผู้บริหารเปิดดู" loading="lazy"></div><figcaption>ผู้บริหารเปิดดูทีมช่างต้น</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="account"><div class="wrap">
+  <div class="screen">
+    <div>
+      <h2>บัญชี: รหัสผ่าน โหมดมืด ออกจากระบบ</h2>
+      <ul>
+        <li>ดูชื่อ บทบาท ระดับ และหัวหน้าของคุณ</li>
+        <li><b>เปลี่ยนรหัสผ่าน</b>: ใส่รหัสปัจจุบัน แล้วรหัสใหม่ 2 ครั้ง</li>
+        <li><b>สลับโหมดสว่าง/มืด</b>: ปกติแอปทำตามการตั้งค่าของมือถือ ปุ่มนี้บังคับโหมดที่เลือกไว้ในเครื่องนี้</li>
+        <li><b>เปิดหลังบ้าน</b>: ไปหลังบ้านเต็มรูปแบบด้วยบัญชีเดียวกัน</li>
+        <li><b>ออกจากระบบ</b>: ใช้ทุกครั้งบนเครื่องที่คนอื่นใช้ด้วย</li>
+      </ul>
+      <p>ลืมรหัส: ให้เจ้าของรีเซ็ตในหลังบ้าน → ทีมงาน &amp; บัญชี · เจ้าของลืมรหัส: เมนูในชีต <b>รีเซ็ตรหัสบัญชีเจ้าของ</b></p>
+    </div>
+    <div class="shots">
+      <figure class="fig"><div class="phone"><img src="shots/account.jpg" alt="หน้าบัญชีของฉัน" loading="lazy"></div><figcaption>บัญชีของฉัน</figcaption></figure>
+      <figure class="fig"><div class="phone"><img src="shots/dark.jpg" alt="แอปในโหมดมืด" loading="lazy"></div><figcaption>โหมดมืด</figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="backoffice"><div class="wrap">
+  <h2>งานที่ยังทำในหลังบ้าน (<code>?page=backoffice</code>)</h2>
+  <p class="sub">แอปใหม่เน้นงานประจำวันบนมือถือ งานเอกสารและการตั้งค่ายังอยู่ในหลังบ้านตัวเดิม ใช้บัญชีเดียวกัน วิธีใช้อยู่ในคู่มือฉบับชีต</p>
+  <div class="two">
+    <div class="card"><h3>เอกสารและการขาย</h3><ul><li>ใบเสนอราคา: สร้าง แก้ ดูตัวอย่าง PDF ส่ง/อนุมัติ</li><li>คำขอสำรวจ: มอบหมายคน เปลี่ยนเป็นโครงการ</li><li>ลูกค้าและโครงการ: เพิ่ม แก้ ย้อนหรือยกเลิกสถานะ</li><li>ผลงานหน้าเว็บ</li></ul></div>
+    <div class="card"><h3>คลังและการตั้งค่า</h3><ul><li>รับของเข้า (ซื้อเข้า ยอดตั้งต้น คืนจากหน้างาน)</li><li>สินค้า จุดสั่งซื้อ ผู้จำหน่าย จุดเก็บ</li><li>จ่ายของไม่ครบตามใบเบิก</li><li>ทีมงาน &amp; บัญชี (ตั้งหัวหน้า/ลูกน้อง) · ข้อมูลบริษัท · บันทึกการใช้งาน</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="update"><div class="wrap">
+  <div class="two">
+    <div><h2>อัปเดตระบบ (เจ้าของ)</h2>
+      <p>โค้ดของแอปใหม่คือไฟล์ <code>App.html</code> และ <code>App.gs</code> ในโฟลเดอร์ <code>gas/src/</code> Claude อัปโหลดเข้าสคริปต์ในชีตด้วย <code>node gas/push.js</code> (ต้องมี Script ID: Apps Script → การตั้งค่าโปรเจกต์ → รหัส) จากนั้นเว็บจะใช้โค้ดใหม่เมื่อคุณกดสร้างเวอร์ชันใหม่:</p>
+      <ol><li>ชีต → <b>ส่วนขยาย → Apps Script</b></li><li><b>ทำให้ใช้งานได้ → จัดการการทำให้ใช้งานได้</b></li><li>รูปดินสอ ✏️ <b>แก้ไข</b> → เวอร์ชัน: <b>เวอร์ชันใหม่</b> → <b>ทำให้ใช้งานได้</b></li></ol>
+      <p>ลิงก์ <code>/exec</code> เดิมใช้ต่อได้ ทีมไม่ต้องติดตั้งอะไรใหม่</p></div>
+    <div class="card"><h3>สิ่งที่เปลี่ยนเมื่อเปิดเวอร์ชันนี้</h3><ul>
+      <li><code>?page=admin</code> เปิด<b>แอปใหม่</b> แทนหลังบ้านเดิม (รวมถึงแอป Android IN IDEA ทีมงานที่เปิดลิงก์นี้)</li>
+      <li>หลังบ้านเดิมย้ายไป <code>?page=backoffice</code> มีปุ่มเปิดในหน้า บัญชี</li>
+      <li>พนักงานกดเริ่มติดตั้ง / ส่งมอบงานที่ตัวเองดูแลได้ (เดินหน้าทีละขั้น บันทึกทุกครั้ง)</li>
+      <li>ข้อมูลในชีต คอลัมน์ สูตร และสิทธิ์ของแต่ละบทบาทเหมือนเดิมทุกอย่าง</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+  <h2>แก้ปัญหาที่พบบ่อย</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>อาการ</th><th>ทำอย่างไร</th></tr></thead>
+    <tbody>
+      <tr><td data-l="อาการ">เปิด <code>?page=admin</code> แล้วยังเป็นหลังบ้านหน้าเดิม</td><td data-l="ทำอย่างไร">ยังไม่ได้สร้าง <b>เวอร์ชันใหม่</b> ของเว็บแอป (ดู <a href="#update">อัปเดตระบบ</a>)</td></tr>
+      <tr><td data-l="อาการ">ไม่มีเมนู ทีมของฉัน</td><td data-l="ทำอย่างไร">พนักงานคนนี้ยังไม่ได้ตั้งระดับ <b>หัวหน้า</b> หรือบัญชียังไม่ผูกกับรายชื่อพนักงาน (หลังบ้าน → ทีมงาน &amp; บัญชี) แล้วออกและเข้าสู่ระบบใหม่</td></tr>
+      <tr><td data-l="อาการ">งานของฉันว่าง "ให้ผู้ดูแลระบบผูกบัญชีนี้กับรายชื่อพนักงาน"</td><td data-l="ทำอย่างไร">เจ้าของเลือกพนักงานให้บัญชีนี้ในหลังบ้าน → ทีมงาน &amp; บัญชี</td></tr>
+      <tr><td data-l="อาการ">ไม่มีปุ่ม เริ่มติดตั้ง</td><td data-l="ทำอย่างไร">ปุ่มขึ้นเฉพาะงาน <b>รอติดตั้ง</b> / <b>กำลังติดตั้ง</b> ที่คุณเป็นผู้ดูแล (หรือลูกทีมของคุณ) · ตั้งผู้ดูแลในหลังบ้าน → โครงการ</td></tr>
+      <tr><td data-l="อาการ">"เปลี่ยนสถานะ … ในแอปไม่ได้ — ใช้หลังบ้าน"</td><td data-l="ทำอย่างไร">มีคนเปลี่ยนสถานะไปก่อนแล้ว กด ⟳ โหลดใหม่ · ย้อนหรือยกเลิกงานทำในหลังบ้าน</td></tr>
+      <tr><td data-l="อาการ">ตัวเลขไม่อัปเดต</td><td data-l="ทำอย่างไร">กดปุ่ม ⟳ มุมขวาบน แอปอ่านชีตใหม่ทั้งหมด</td></tr>
+      <tr><td data-l="อาการ">"เชื่อมต่อไม่ได้"</td><td data-l="ทำอย่างไร">ตรวจอินเทอร์เน็ต แล้วกด <b>ลองใหม่</b></td></tr>
+      <tr><td data-l="อาการ">"หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง"</td><td data-l="ทำอย่างไร">ครบ 3 วัน หรือมีการเปลี่ยนรหัส/บทบาท เข้าสู่ระบบใหม่</td></tr>
+      <tr><td data-l="อาการ">"ระบบกำลังบันทึกงานอื่น กรุณาลองใหม่"</td><td data-l="ทำอย่างไร">มีคนบันทึกพร้อมกันพอดี รอ 2–3 วินาทีแล้วกดอีกครั้ง</td></tr>
+      <tr><td data-l="อาการ">"สต็อก … ไม่พอ" ตอนจ่ายของ</td><td data-l="ทำอย่างไร">รับของเข้าก่อน หรือให้ผู้ขอยกเลิกแล้วขอใหม่จากจุดเก็บอื่น</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">IN IDEA NETWORK · คู่มือเว็บแอปทีมงาน (ฉบับชีต) · โค้ดอยู่ใน GitHub <code>Zerosun-rich/inidea-network</code> ไฟล์ <code>gas/src/App.html</code> และ <code>gas/src/App.gs</code> · คู่มือหลังบ้านเต็มรูปแบบ <code>docs/manual-sheet/</code></div></footer>
