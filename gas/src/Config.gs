@@ -55,6 +55,10 @@ const TABS = {
     headers: ['รหัสบัญชี', 'ชื่อผู้ใช้', 'รหัสพนักงาน', 'บทบาท', 'รหัสผ่าน (แฮช)', 'ต้องเปลี่ยนรหัส', 'ใช้งาน', 'ผิดติดกัน', 'ล็อกถึง', 'สร้างเมื่อ', 'เข้าล่าสุด', 'รุ่นโทเคน'], text: ['username', 'pass'] },
   audit: { name: '_บันทึกการใช้งาน', app: true, cols: ['at', 'username', 'action', 'entity', 'entity_id', 'detail'], headers: ['เวลา', 'ผู้ใช้', 'การกระทำ', 'ประเภท', 'รายการ', 'รายละเอียด'] },
   portfolio: { name: '_ผลงานหน้าเว็บ', app: true, cols: ['id', 'service', 'title', 'caption', 'place', 'file_id', 'published', 'created_at'], headers: ['รหัส', 'บริการ', 'ชื่อผลงาน', 'คำอธิบาย', 'สถานที่', 'ไฟล์ใน Drive', 'แสดงบนเว็บ', 'เพิ่มเมื่อ'] },
+  notices: { name: '_แจ้งเตือน', app: true, cols: ['id', 'at', 'user_id', 'kind', 'title', 'body', 'link', 'read_at', 'emailed'],
+    headers: ['รหัส', 'เวลา', 'ถึงบัญชี', 'ประเภท', 'หัวข้อ', 'รายละเอียด', 'ลิงก์ในแอป', 'อ่านเมื่อ', 'ส่งอีเมลเมื่อ'], text: ['title', 'body', 'link'] },
+  updates: { name: '_อัปเดตงาน', app: true, cols: ['id', 'at', 'project_id', 'employee_id', 'user_id', 'status_from', 'status_to', 'note'],
+    headers: ['รหัส', 'เวลา', 'รหัสโครงการ', 'รหัสพนักงาน', 'บัญชี', 'สถานะเดิม', 'สถานะใหม่', 'บันทึก'], text: ['note'] },
   settings: { name: '_ตั้งค่า', app: true, cols: ['key', 'value'], headers: ['ค่า', 'ข้อมูล'], text: ['value'] }
 };
 
@@ -77,7 +81,8 @@ const TABS = {
 const DEFAULT_SETTINGS = {
   company_name: 'IN IDEA NETWORK', company_legal: '', company_address: '', company_tax_id: '', company_phone: '', company_email: '', company_line: '', service_area: '',
   vat_rate: '0.07', quote_valid_days: '30', payment_terms: 'ชำระ 50% เมื่ออนุมัติ ส่วนที่เหลือเมื่อส่งมอบงาน',
-  quote_footer: 'ราคานี้รวมการติดตั้งและทดสอบตามรายการ ไม่รวมงานโยธาหรือรายการที่ไม่ได้ระบุ'
+  quote_footer: 'ราคานี้รวมการติดตั้งและทดสอบตามรายการ ไม่รวมงานโยธาหรือรายการที่ไม่ได้ระบุ',
+  notify_email: '1' // '1' = also e-mail each notification to the person's work e-mail (ทีมงาน E); '0' = in the app only
 };
 
 /* ---------- roles → permissions (same as the Node version) ---------- */

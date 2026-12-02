@@ -13,10 +13,14 @@ function appHome_(a) {
     today: D.today,
     web_url: webUrl_(),
     dash: dashboard_(a),
-    my: myWork_(D, a, can)
+    my: myWork_(D, a, can),
+    notices: (tell_(dailyNotices_), myNotices_(a, 0))
   };
-  if (exec) out.exec = execView_(D, can);
-  if (a.isHead && a.employeeId) { try { out.team = teamView_(D, a.employeeId, a, can); } catch (e) { /* not a head any more */ } }
+  const ups = updatesOut_(800), latest = {};
+  ups.forEach(u => { if (!latest[u.project_id]) latest[u.project_id] = u; });
+  withLastUpdate_(out.my.jobs, latest);
+  if (exec) { out.exec = execView_(D, can); withLastUpdate_(out.exec.overdue, latest); out.exec.updates = ups.slice(0, 8); }
+  if (a.isHead && a.employeeId) { try { out.team = teamView_(D, a.employeeId, a, can); withLastUpdate_(out.team.jobs, latest); } catch (e) { /* not a head any more */ } }
   if (exec || a.perms.has('req:approve')) out.approvals = approvalInbox_(D, a);
   else if (a.isHead && out.team) out.approvals = out.team.pending.filter(r => r.can_approve);
   return iniStrip_(out, a.perms);
@@ -29,22 +33,5 @@ function approvalInbox_(D, a) {
     .map(r => Object.assign(teamReqOut_(D, r), { can_approve: Number(r.requester_user) !== own || a.role === 'owner' }));
 }
 
-/** Field progress on a job, for the person who looks after it (or their หัวหน้า, or anyone with crm:edit).
- *  Only one step forward along รอติดตั้ง → กำลังติดตั้ง → ส่งมอบ; other changes stay in the back office. */
+/** Field progress on a job (Notify.gs jobUpdate_): one step forward only; other changes stay in the back office. */
 const FIELD_FLOW_ = { 'รอติดตั้ง': 'กำลังติดตั้ง', 'กำลังติดตั้ง': 'ส่งมอบ' };
-function projectProgress_(a, id, input) {
-  const status = oneOf_(input && input.status, INI.PROJECT, 'สถานะโครงการ');
-  return withLock_(() => {
-    const p = find_('projects', 'id', id) || fail_('ไม่พบโครงการ ' + id, 404);
-    const D = teamData_(false), owner = p.owner_id ? D.emps.find(e => e.id === p.owner_id) : null;
-    const mine = !!a.employeeId && p.owner_id === a.employeeId, myTeam = !!owner && a.isHead && owner.lead_id === a.employeeId;
-    if (!mine && !myTeam && !a.perms.has('crm:edit')) fail_('อัปเดตได้เฉพาะงานที่คุณหรือลูกทีมของคุณดูแล', 403);
-    const was = p.status || 'สำรวจ';
-    if (FIELD_FLOW_[was] !== status) fail_('เปลี่ยนสถานะจาก "' + was + '" เป็น "' + status + '" ในแอปไม่ได้ — ใช้หลังบ้าน', 409);
-    p.status = status;
-    if (status === 'กำลังติดตั้ง' && !p.start_date) p.start_date = bkkDate_();
-    update_('projects', p);
-    audit_(a, 'อัปเดตงาน (แอป)', 'project', id, was + ' → ' + status);
-    return { id: id, status: status };
-  });
-}

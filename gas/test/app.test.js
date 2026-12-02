@@ -62,3 +62,91 @@ test('field progress: one step at a time, only by the person on the job, their �
   assert.equal(move(head, 'กำลังติดตั้ง').status, 409, 'no going back from the app');
   assert.ok(g.call('rows_', 'audit').some(a => a.action === 'อัปเดตงาน (แอป)' && a.detail === 'กำลังติดตั้ง → ส่งมอบ'), 'audited');
 });
+
+test('ระบบแจ้งงาน: who hears about what, never the doer, never money; e-mail when switched on', () => {
+  const { g, api, login } = boot();
+  const t = { owner: login('owner'), manager: login('manager'), sales: login('sales'), stock: login('stock'), head: login('tech'), tech2: login('tech2') };
+  const inbox = u => api(t[u], 'GET', '/api/app/notices').data;
+  const titles = u => inbox(u).items.map(n => n.title);
+  const before = Object.fromEntries(Object.keys(t).map(u => [u, inbox(u).items.length]));
+  const fresh = u => inbox(u).items.slice(0, inbox(u).items.length - before[u]).map(n => n.title);
+  // ลูกน้อง asks → only their หัวหน้า is told
+  const rq = api(t.tech2, 'POST', '/api/admin/requisitions', { project_id: 'P-0001', location_id: 'W-01', lines: [{ product_id: 'LAN-0002', qty: 5 }] }).data.id;
+  assert.ok(fresh('head').some(x => x.includes(rq) && x.includes('รอคุณอนุมัติ')), 'head told');
+  assert.ok(!fresh('manager').some(x => x.includes(rq)) && !fresh('tech2').some(x => x.includes(rq)), 'manager and the asker are not');
+  // head approves → asker + คลัง
+  assert.equal(api(t.head, 'POST', '/api/admin/requisitions/' + rq + '/approve').status, 200);
+  assert.ok(fresh('tech2').some(x => x.includes(rq) && x.includes('อนุมัติแล้ว')), 'asker told');
+  assert.ok(fresh('stock').some(x => x.includes(rq) && x.includes('รอจ่ายของ')), 'stock told');
+  assert.ok(!fresh('head').some(x => x.includes('อนุมัติแล้ว')), 'the approver is not told about their own approval');
+  api(t.stock, 'POST', '/api/admin/requisitions/' + rq + '/issue', {});
+  assert.ok(fresh('tech2').some(x => x.includes('จ่ายของตามใบเบิก ' + rq)), 'asker told when issued');
+  // a stock keeper's own requisition has no หัวหน้า → everyone with req:approve
+  const rq2 = api(t.stock, 'POST', '/api/admin/requisitions', { project_id: 'P-0001', location_id: 'W-01', lines: [{ product_id: 'LAN-0002', qty: 1 }] }).data.id;
+  assert.ok(fresh('owner').some(x => x.includes(rq2)) && fresh('manager').some(x => x.includes(rq2)), 'no head → approvers');
+  api(t.manager, 'POST', '/api/admin/requisitions/' + rq2 + '/reject', { reason: 'ใช้ของรถช่าง' });
+  assert.ok(inbox('stock').items.some(n => n.title.includes(rq2 + ' ไม่อนุมัติ') && n.body.includes('ใช้ของรถช่าง')), 'reason in the notice');
+  // job update from the field → head + executives, not the doer
+  assert.equal(api(t.tech2, 'POST', '/api/app/jobs/P-0001/update', { note: 'เดินสายชั้น 1 เสร็จ 60%' }).status, 200);
+  assert.ok(fresh('head').some(x => x.startsWith('อัปเดตงาน:')) && fresh('owner').some(x => x.startsWith('อัปเดตงาน:')) && fresh('manager').some(x => x.startsWith('อัปเดตงาน:')));
+  assert.ok(!fresh('tech2').some(x => x.startsWith('อัปเดตงาน:')) && !fresh('sales').some(x => x.startsWith('อัปเดตงาน:')));
+  assert.equal(api(t.tech2, 'POST', '/api/app/jobs/P-0001/update', { note: '' }).status, 400, 'an empty update is refused');
+  assert.equal(api(t.stock, 'POST', '/api/app/jobs/P-0001/update', { note: 'x' }).status, 403, 'not their job');
+  const job = api(t.tech2, 'GET', '/api/app/jobs/P-0001').data;
+  assert.equal(job.updates[0].note, 'เดินสายชั้น 1 เสร็จ 60%');
+  assert.equal(api(t.stock, 'GET', '/api/app/jobs/P-0001').status, 404, 'someone else\'s job stays hidden');
+  const home = api(t.tech2, 'GET', '/api/app/home').data;
+  assert.equal(home.my.jobs.find(j => j.id === 'P-0001').last_update.note, 'เดินสายชั้น 1 เสร็จ 60%', 'last update on the job');
+  assert.ok(api(t.owner, 'GET', '/api/app/home').data.exec.updates.length >= 1, 'executive feed');
+  // back office assigns a job and a lead → that person
+  api(t.owner, 'PUT', '/api/admin/projects/P-0002', Object.assign(g.call('getProject_', 'P-0002'), { owner_id: 'E-0006' }));
+  assert.ok(fresh('tech2').some(x => x.startsWith('งานใหม่ถึงคุณ')), 'job assigned');
+  const lead = g.call('listLeads_', '')[0].id;
+  api(t.owner, 'PUT', '/api/admin/leads/' + lead, { assigned_to: 'E-0003' });
+  assert.ok(fresh('sales').some(x => x.includes('คำขอสำรวจ ' + lead + ' ถึงคุณ')), 'lead assigned');
+  // the website form → everyone with leads:edit
+  const sr = g.call('publicSurvey', { name: 'คุณทดสอบ', phone: '0811112222', area: 'อ.เมือง', services: ['wifi'], consent: true, elapsed: 5000 }).id;
+  assert.ok(fresh('sales').some(x => x.includes(sr)) && fresh('owner').some(x => x.includes(sr)) && !fresh('tech2').some(x => x.includes(sr)));
+  // never money in any notice
+  const all = Object.keys(t).map(u => JSON.stringify(inbox(u))).join();
+  assert.doesNotMatch(all, /฿|บาท|\d+\.\d\d\b|cost|price|net/i, 'no money');
+  // read
+  const n = inbox('tech2');
+  assert.ok(n.unread > 0);
+  assert.equal(api(t.tech2, 'POST', '/api/app/notices/read', { ids: [n.items[0].id] }).data.unread, n.unread - 1);
+  assert.equal(api(t.tech2, 'POST', '/api/app/notices/read', { all: true }).data.unread, 0);
+  assert.equal(api(t.head, 'GET', '/api/app/notices?count=1').data.items, undefined, 'count only');
+  // e-mail: only to people with a work e-mail, never stops the work
+  const mail = { get sent() { return g.eval('MailApp.sent'); } };
+  assert.ok(mail.sent.length === 0, 'demo team has no e-mail addresses');
+  api(t.owner, 'PUT', '/api/admin/employees/E-0005', Object.assign({}, g.call('find_', 'employees', 'id', 'E-0005'), { email: 'head@example.com' }));
+  api(t.tech2, 'POST', '/api/app/jobs/P-0001/update', { note: 'ทดสอบอีเมล' });
+  assert.equal(mail.sent.length, 1);
+  assert.equal(mail.sent[0].to, 'head@example.com');
+  assert.match(mail.sent[0].subject, /อัปเดตงาน/);
+  assert.match(mail.sent[0].body, /\?page=admin#\/job\/P-0001/, 'a link straight to the job');
+  api(t.owner, 'PUT', '/api/admin/settings', { notify_email: '0' });
+  api(t.tech2, 'POST', '/api/app/jobs/P-0001/update', { note: 'ปิดอีเมลแล้ว' });
+  assert.equal(mail.sent.length, 1, 'switched off → in the app only');
+});
+
+test('daily reminders: once a day — overdue, due soon, no update for 3 days, requisitions waiting over a day', () => {
+  const { g, api, login } = boot();
+  const t = { tech2: login('tech2'), head: login('tech'), owner: login('owner') };
+  g.advance(26 * 3600000); // the demo requisitions are now over a day old
+  api(t.owner, 'GET', '/api/app/home');
+  const ti = u => api(t[u], 'GET', '/api/app/notices').data.items.map(n => n.title);
+  assert.ok(ti('tech2').some(x => x.startsWith('งานเกินกำหนด')), 'overdue → person on the job');
+  assert.ok(ti('head').some(x => x.startsWith('งานเกินกำหนด')), '… and their head');
+  assert.ok(ti('head').some(x => x.startsWith('ใบเบิกค้างอนุมัติเกิน 1 วัน')), 'waiting requisitions → head');
+  const n = ti('tech2').length;
+  api(t.tech2, 'GET', '/api/app/home');
+  assert.equal(ti('tech2').length, n, 'only once a day');
+  // a job being installed with no update for 3 days
+  api(t.tech2, 'POST', '/api/app/projects/P-0001/progress', { status: 'กำลังติดตั้ง' });
+  api(t.owner, 'PUT', '/api/admin/projects/P-0001', Object.assign(g.call('getProject_', 'P-0001'), { due_date: '' }));
+  g.advance(4 * 86400000);
+  Object.keys(t).forEach(u => { t[u] = login(u === 'head' ? 'tech' : u); }); // sign-ins last 3 days
+  api(t.owner, 'GET', '/api/app/home');
+  assert.ok(ti('tech2').some(x => x.startsWith('อัปเดตงานหน่อย')), 'reminded to update');
+});

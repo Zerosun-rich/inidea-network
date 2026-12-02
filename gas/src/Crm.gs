@@ -167,6 +167,7 @@ function saveSettings_(actor, input) {
     if (k === 'company_phone' && v) v = phone_(v, { required: false });
     if (k === 'company_tax_id' && v && !/^\d{13}$/.test(v.replace(/[\s-]/g, ''))) fail_('เลขผู้เสียภาษีต้องมี 13 หลัก');
     if (k === 'vat_rate') v = String(num_(v, { max: 0.2, label: 'อัตรา VAT' }));
+    if (k === 'notify_email') v = v === '0' ? '0' : '1';
     if (k === 'quote_valid_days') v = String(Math.floor(num_(v, { min: 1, max: 365, label: 'จำนวนวันยืนราคา' })));
     out[k] = v;
   });

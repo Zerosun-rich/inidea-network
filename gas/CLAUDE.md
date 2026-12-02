@@ -6,6 +6,9 @@ two HTML files by hand; change `../app/public` or a patch in `build.mjs`. `src/A
 (ภาพรวมผู้บริหาร · แดชบอร์ดกลาง · งานของฉัน), served for `?page=admin|app|staff|exec|dashboard`; the generated back office is `?page=backoffice`.
 `src/App.gs` = its two routes (`/api/app/home`, `/api/app/projects/:id/progress`); reuse the people-page functions, never fork the numbers.
 App.html puts data on the page with `textContent` only.
+`src/Notify.gs` = ระบบแจ้งงาน (hidden tabs `_แจ้งเตือน`, `_อัปเดตงาน`): routes call `onReq*_ / onProjectSaved_ / onLeadSaved_ / onQuoteStatus_ / onPublicLead_`
+inside `tell_` (a failed notice never stops the work); `notify_` skips the actor, carries no money, e-mails via MailApp when `notify_email` ≠ '0'
+(scope script.send_mail). `dailyNotices_` runs once per Bangkok day from `appHome_`.
 
 ## Rules that must stay true
 - **Callable surface.** Every top-level function without a trailing `_` can be called by any visitor via google.script.run.

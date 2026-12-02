@@ -65,7 +65,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .btn.block { width: 100%; }
 .btn.sm { min-height: 34px; padding: 4px 12px; font-size: 14px; }
 .btn[disabled] { opacity: .55; cursor: default; }
-.icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.icon-btn { position: relative; text-decoration: none; color: var(--ink); width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
 
 /* ---------- shell ---------- */
 .shell { min-height: 100vh; }
@@ -184,6 +184,25 @@ dialog .dh { padding: 16px 18px 0; font-weight: 700; font-size: 17px; }
 dialog .db { padding: 12px 18px; }
 dialog .df { padding: 0 18px 16px; display: flex; gap: 8px; justify-content: flex-end; }
 .muted { color: var(--ink-3); }
+.icon-btn .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; }
+.row .u { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .u b { color: var(--brand); font-weight: 600; }
+.notice { display: flex; gap: 10px; padding: 12px 14px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
+.notice:hover { background: var(--surface-2); }
+.notice .ndot { width: 9px; height: 9px; border-radius: 50%; margin-top: 7px; flex: none; background: transparent; }
+.notice.unread .ndot { background: var(--brand); }
+.notice.unread .t { font-weight: 700; }
+.notice .t { font-weight: 500; }
+.notice .d { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.timeline { list-style: none; margin: 0; padding: 4px 14px 8px; }
+.timeline li { position: relative; padding: 8px 0 12px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--series-1); }
+.timeline li.st::before { background: var(--series-1); }
+.timeline .when { font-size: 12.5px; color: var(--ink-3); }
+.timeline .what { overflow-wrap: anywhere; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 0 0 12px; }
+.check input { width: 20px; height: 20px; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .money { font-variant-numeric: tabular-nums; }
 .legend-note { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
 .right { text-align: right; }
@@ -268,6 +287,9 @@ const ICONS = {
   settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
   file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5',
   back: 'M15 18l-6-6 6-6',
+  bell: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  pin: 'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
   external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
   phone: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z'
@@ -294,7 +316,11 @@ function bahtShort(n) {
   if (a >= 1e4) return '฿' + (n / 1e3).toLocaleString('th-TH', { maximumFractionDigits: 1 }) + 'K';
   return baht(n);
 }
-const ago = iso => { const d = Math.floor((Date.now() - Date.parse(iso)) / 86400000); return isNaN(d) ? '' : d <= 0 ? 'วันนี้' : d === 1 ? 'เมื่อวาน' : d + ' วันก่อน'; };
+const ago = iso => {
+  const ms = Date.now() - Date.parse(iso); if (isNaN(ms)) return '';
+  const m = Math.floor(ms / 60000), hr = Math.floor(m / 60), d = Math.floor(hr / 24);
+  return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีก่อน' : hr < 24 ? hr + ' ชม.ก่อน' : d === 1 ? 'เมื่อวาน' : d + ' วันก่อน';
+};
 const has = p => !!(S.me && S.me.perms.indexOf(p) >= 0);
 const initial = name => String(name || '?').replace(/^(คุณ|ช่าง|ขาย|คลัง|ผจก\.)\s*/, '').trim().charAt(0) || '?';
 const STATUS_TONE = {
@@ -326,7 +352,7 @@ function list(items, render, emptyText) { return items && items.length ? h('ul',
 function row(opt) {
   return h(opt.href ? 'a' : 'div', { class: 'row', href: opt.href || null },
     opt.lead || null,
-    h('div', { class: 'main-t' }, h('div', { class: 't', text: opt.t }), opt.d ? h('div', { class: 'd', text: opt.d }) : null),
+    h('div', { class: 'main-t' }, h('div', { class: 't', text: opt.t }), opt.d ? h('div', { class: 'd', text: opt.d }) : null, opt.u || null),
     opt.r != null ? h('div', { class: 'r' }, opt.r) : null,
     opt.actions ? h('div', { class: 'actions' }, opt.actions) : null);
 }
@@ -359,7 +385,7 @@ async function busy(btn, fn) {
 function pageParam() {
   return new Promise(resolve => {
     const fallback = () => { try { resolve(new URLSearchParams(location.search).get('page') || ''); } catch (e) { resolve(''); } };
-    try { if (google.script.url && google.script.url.getLocation) { google.script.url.getLocation(l => resolve((l && l.parameter && l.parameter.page) || '')); setTimeout(fallback, 1500); return; } } catch (e) { /* not in Apps Script */ }
+    try { if (google.script.url && google.script.url.getLocation) { google.script.url.getLocation(l => { S.startHash = l && l.hash ? '#/' + String(l.hash).replace(/^[#/]+/, '') : ''; resolve((l && l.parameter && l.parameter.page) || ''); }); setTimeout(fallback, 1500); return; } } catch (e) { /* not in Apps Script */ }
     fallback();
   });
 }
@@ -433,6 +459,7 @@ function showChangePassword(forced) {
 }
 function sessionEnded(mustChange) {
   if (!S.me) return;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   document.querySelectorAll('dialog').forEach(d => d.close());
   if (mustChange) return showChangePassword(true);
   S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
@@ -440,6 +467,7 @@ function sessionEnded(mustChange) {
 }
 async function logout() {
   try { await api('POST', '/api/auth/logout'); } catch (e) { /* the token is dropped anyway */ }
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
   history.replaceState(null, '', location.pathname + location.search);
   showLogin();
@@ -459,6 +487,7 @@ function navItems() {
   items.push({ h: '#/me', t: 'งานของฉัน', i: 'home', group: 'พนักงาน' });
   if (has('req:create')) items.push({ h: '#/req/new', t: 'ขอเบิกของ', i: 'plus', group: 'พนักงาน' });
   if (has('stock:view')) items.push({ h: '#/stock', t: 'เช็กสต็อก', i: 'box', group: 'พนักงาน' });
+  items.push({ h: '#/inbox', t: 'การแจ้งเตือน', i: 'bell', badge: unreadCount(), group: 'บัญชี' });
   items.push({ h: '#/account', t: 'บัญชี', i: 'settings', group: 'บัญชี' });
   return items;
 }
@@ -481,7 +510,12 @@ function enter() {
   root.appendChild(h('div', { class: 'shell' }, side, h('div', null, top, main), tabs));
   shell = { side, top, main, tabs };
   window.onhashchange = route;
-  if (!location.hash || location.hash === '#' || location.hash === '#/') location.hash = homeRoute(); else route();
+  // a link from an e-mail (…?page=admin#/job/P-0001) opens that screen
+  const start = /^#\/[\w\/-]{1,60}$/.test(S.startHash || '') ? S.startHash : '';
+  S.startHash = '';
+  if (start && start !== location.hash) location.hash = start;
+  else if (!location.hash || location.hash === '#' || location.hash === '#/') location.hash = homeRoute(); else route();
+  startPolling();
 }
 function drawNav(current) {
   const u = S.me.user, items = navItems();
@@ -502,6 +536,8 @@ function setTop(title, sub, opt) {
   clear(shell.top);
   if (opt.back) shell.top.appendChild(h('a', { class: 'icon-btn', href: opt.back, 'aria-label': 'ย้อนกลับ' }, icon('back')));
   shell.top.appendChild(h('div', { class: 'title' }, h('b', { text: title }), sub ? h('span', { text: sub }) : null));
+  const n = unreadCount();
+  shell.top.appendChild(h('a', { class: 'icon-btn', id: 'bell', href: '#/inbox', 'aria-label': 'การแจ้งเตือน' + (n ? ' ยังไม่อ่าน ' + n : ''), title: 'การแจ้งเตือน' }, icon('bell'), n ? h('span', { class: 'badge', text: n > 99 ? '99+' : n }) : null));
   shell.top.appendChild(h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'โหลดข้อมูลใหม่', title: 'โหลดข้อมูลใหม่', onclick: () => refresh() }, icon('refresh')));
 }
 function loadingView() { clear(shell.main).appendChild(h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังโหลดข้อมูลจากชีต…')); }
@@ -510,7 +546,7 @@ function errorView(e, retry) {
     h('div', { class: 'alert', role: 'alert', text: e.message }), h('button', { class: 'btn', type: 'button', onclick: retry, text: 'ลองใหม่' }))));
 }
 async function getHome(force) {
-  if (S.home && !force) return S.home;
+  if (S.home && !S.home.stale && !force) return S.home;
   if (!S.loadingHome || force) S.loadingHome = api('GET', '/api/app/home').then(d => { S.home = d; S.me = Object.assign({}, S.me, d.me); return d; }).finally(() => { S.loadingHome = null; });
   return S.loadingHome;
 }
@@ -520,11 +556,11 @@ let routeSeq = 0;
 async function route() {
   const seq = ++routeSeq, hash = location.hash || homeRoute(), parts = hash.replace(/^#\//, '').split('/');
   const R = {
-    exec: viewExec, dash: viewDash, me: viewMe, approve: viewApprove, team: viewTeam, teams: viewTeams, stock: viewStock, account: viewAccount,
+    exec: viewExec, dash: viewDash, me: viewMe, approve: viewApprove, team: viewTeam, teams: viewTeams, stock: viewStock, account: viewAccount, inbox: viewInbox, job: viewJob,
     req: parts[1] === 'new' ? viewReqNew : viewReq
   };
   const fn = R[parts[0]] || viewMe;
-  const navKey = parts[0] === 'req' ? (parts[1] === 'new' ? '#/req/new' : '#/me') : parts[0] === 'team' && parts[1] ? '#/teams' : '#/' + parts[0];
+  const navKey = parts[0] === 'req' ? (parts[1] === 'new' ? '#/req/new' : '#/me') : parts[0] === 'job' ? '#/me' : parts[0] === 'team' && parts[1] ? '#/teams' : '#/' + parts[0];
   drawNav(navKey);
   window.scrollTo(0, 0);
   try {
@@ -539,6 +575,24 @@ async function route() {
     if (e.data && e.data.must_change) return showChangePassword(true);
     errorView(e, route);
   }
+}
+function unreadCount() { return S.home && S.home.notices ? Number(S.home.notices.unread) || 0 : 0; }
+function setUnread(n) {
+  if (!S.home) return;
+  S.home.notices = Object.assign({}, S.home.notices, { unread: n });
+  const b = document.getElementById('bell');
+  if (b) { const old = b.querySelector('.badge'); if (old) old.remove(); if (n) b.appendChild(h('span', { class: 'badge', text: n > 99 ? '99+' : n })); b.setAttribute('aria-label', 'การแจ้งเตือน' + (n ? ' ยังไม่อ่าน ' + n : '')); }
+  document.querySelectorAll('a[href="#/inbox"] .dot').forEach(x => x.remove());
+  if (n) document.querySelectorAll('.nav a[href="#/inbox"]').forEach(a => a.appendChild(h('span', { class: 'dot', text: n })));
+}
+let pollTimer = null;
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  // a light check every 2 minutes while the app is on screen (one small read of _แจ้งเตือน)
+  pollTimer = setInterval(async () => {
+    if (!S.me || document.visibilityState !== 'visible') return;
+    try { const r = await api('GET', '/api/app/notices?count=1'); if (r.unread !== unreadCount()) { const more = r.unread > unreadCount(); setUnread(r.unread); if (more) { S.home.stale = true; toast('มีการแจ้งเตือนใหม่ ' + r.unread + ' รายการ'); } } } catch (e) { /* next time */ }
+  }, 120000);
 }
 const refresh = async () => { S.home = null; S.lookups = null; await route(); };
 
@@ -611,13 +665,20 @@ async function viewExec() {
     card('งานตามขั้นตอน', null, h('div', { class: 'card-b' }, funnel(E.pipeline)))));
   m.appendChild(h('div', { class: 'section-t', text: 'ต้องดูแล' }));
   m.appendChild(h('div', { class: 'cols two' },
-    card('งานเกินกำหนดส่ง', E.overdue.length + ' งาน', list(E.overdue, j => row({ t: j.name, d: j.id + ' · ' + (j.customer_name || '-') + ' · ' + (j.owner_name || 'ยังไม่มีผู้ดูแล'), r: h('div', null, pill('ช้า ' + j.days_late + ' วัน', 'bad'), h('div', { class: 'd', text: 'ส่ง ' + thDate(j.due_date) })) }), 'ไม่มีงานเกินกำหนด')),
+    card('งานเกินกำหนดส่ง', E.overdue.length + ' งาน', list(E.overdue, j => row({ href: '#/job/' + encodeURIComponent(j.id), t: j.name, d: j.id + ' · ' + (j.customer_name || '-') + ' · ' + (j.owner_name || 'ยังไม่มีผู้ดูแล'), u: lastLine(j), r: h('div', null, pill('ช้า ' + j.days_late + ' วัน', 'bad'), h('div', { class: 'd', text: 'ส่ง ' + thDate(j.due_date) })) }), 'ไม่มีงานเกินกำหนด')),
     approvalsCard(5)));
   if (money) m.appendChild(h('div', { class: 'cols two', style: { marginTop: '14px' } },
     card('ใบเสนอราคามูลค่าสูงที่รอลูกค้า', null, list(E.big_waiting, q => row({ t: q.customer_name, d: q.id + (q.project_name ? ' · ' + q.project_name : '') + ' · ส่งมา ' + q.days + ' วัน', r: h('b', { class: 'money', text: baht(q.net) }) }), 'ไม่มีใบเสนอราคาที่รอ')),
     card('ลูกค้าหลักปีนี้', null, list(E.top_customers, x => row({ lead: h('div', { class: 'avatar', text: initial(x.name) }), t: x.name, d: x.count + ' งานที่อนุมัติ', r: h('b', { class: 'money', text: baht(x.value) }) }), 'ยังไม่มียอดขายปีนี้'))));
+  m.appendChild(h('div', { class: 'section-t', text: 'ความคืบหน้าจากหน้างาน' }));
+  m.appendChild(card('อัปเดตงานล่าสุด', (E.updates || []).length + '', list(E.updates, feedRow, 'ยังไม่มีการอัปเดตงาน — ช่างอัปเดตได้จากหน้า งานของฉัน')));
   m.appendChild(h('div', { class: 'section-t', text: 'ทีม' }));
   m.appendChild(card('ภาระงานแต่ละทีม', E.teams.length + ' ทีม', E.teams.length ? teamRows(E.teams) : empty('ยังไม่ได้จัดทีม — ตั้งหัวหน้า/ลูกน้องได้ที่หลังบ้าน → ทีมงาน & บัญชี')));
+}
+
+function feedRow(u) {
+  return row({ href: '#/job/' + encodeURIComponent(u.project_id), lead: h('div', { class: 'avatar', text: initial(u.by) }), t: u.project_name,
+    d: (u.by || '-') + ' · ' + ago(u.at), u: h('div', { class: 'u' }, u.status_to ? h('b', { text: u.status_from + ' → ' + u.status_to }) : null, u.status_to && u.note ? ' · ' : '', u.note) });
 }
 
 /* ---------- อนุมัติใบเบิก (ผู้บริหาร / ผู้จัดการ / หัวหน้าทีม) ---------- */
@@ -739,16 +800,25 @@ function jobRow(j, team) {
   const next = { 'รอติดตั้ง': 'กำลังติดตั้ง', 'กำลังติดตั้ง': 'ส่งมอบ' }[j.status];
   const mine = j.owner_id && j.owner_id === S.me.user.employee_id;
   const canMove = next && (mine || (team && S.me.user.is_head) || has('crm:edit'));
+  const canUpdate = mine || (team && S.me.user.is_head) || has('crm:edit');
+  const acts = [];
+  if (canUpdate) acts.push(h('a', { class: 'btn sm', href: '#/job/' + encodeURIComponent(j.id), 'data-act': 'update', 'data-id': j.id }, icon('edit'), 'อัปเดต'));
+  if (canMove) acts.push(h('button', { class: 'btn sm', type: 'button', 'data-act': 'progress', 'data-id': j.id, onclick: ev => progress(ev.currentTarget, j, next), text: next === 'ส่งมอบ' ? 'ส่งมอบแล้ว' : 'เริ่มติดตั้ง' }));
   return row({
     t: j.name, d: j.id + ' · ' + (j.customer_name || '-') + (team && j.owner_name ? ' · ' + j.owner_name : '') + (j.due_date ? ' · ส่ง ' + thDate(j.due_date) : ''),
+    u: lastLine(j),
     r: h('div', null, j.overdue ? pill('ช้า ' + j.days_late + ' วัน', 'bad') : pill(j.status)),
-    actions: canMove ? [h('button', { class: 'btn sm', type: 'button', 'data-act': 'progress', 'data-id': j.id, onclick: ev => progress(ev.currentTarget, j, next), text: next === 'ส่งมอบ' ? 'ส่งมอบแล้ว' : 'เริ่มติดตั้ง' })] : null
+    actions: acts.length ? acts : (has('exec:view') || S.me.user.is_head ? [h('a', { class: 'btn sm', href: '#/job/' + encodeURIComponent(j.id), text: 'ดู' })] : null)
   });
 }
+function lastLine(j) {
+  const u = j.last_update;
+  return u ? h('div', { class: 'u' }, h('b', { text: 'อัปเดต ' + ago(u.at) }), ' · ' + (u.by ? u.by + ': ' : '') + u.note) : h('div', { class: 'u', text: 'ยังไม่มีการอัปเดต' });
+}
 async function progress(btn, j, next) {
-  const okd = await ask(next === 'ส่งมอบ' ? 'ยืนยันส่งมอบงาน' : 'เริ่มติดตั้ง', { text: j.id + ' ' + j.name + ' : "' + j.status + '" → "' + next + '"', ok: 'ยืนยัน' });
-  if (!okd) return;
-  try { await busy(btn, () => api('POST', '/api/app/projects/' + encodeURIComponent(j.id) + '/progress', { status: next })); toast(j.id + ' → ' + next); await refresh(); }
+  const note = await ask(next === 'ส่งมอบ' ? 'ยืนยันส่งมอบงาน' : 'เริ่มติดตั้ง', { text: j.id + ' ' + j.name + ' : "' + j.status + '" → "' + next + '"', input: 'บันทึกถึงหัวหน้า (ถ้ามี)', ok: 'ยืนยัน', placeholder: next === 'ส่งมอบ' ? 'เช่น ทดสอบครบทุกจุด ลูกค้าเซ็นรับแล้ว' : 'เช่น ถึงหน้างานแล้ว เริ่มเดินสาย' });
+  if (note === null) return;
+  try { await busy(btn, () => api('POST', '/api/app/projects/' + encodeURIComponent(j.id) + '/progress', { status: next, note: note === true ? '' : note })); toast(j.id + ' → ' + next + ' · แจ้งหัวหน้าแล้ว'); await refresh(); }
   catch (e) { toast(e.message); }
 }
 async function viewMe() {
@@ -917,6 +987,67 @@ async function viewStock(args, alive) {
   draw();
 }
 
+/* ---------- การแจ้งเตือน ---------- */
+const KIND = { req: 'ใบเบิก', job: 'งาน', update: 'อัปเดตงาน', lead: 'คำขอสำรวจ', quote: 'ใบเสนอราคา', remind: 'เตือน' };
+async function viewInbox(args, alive) {
+  setTop('การแจ้งเตือน', 'งานที่ต้องรู้และต้องทำ');
+  const N = await api('GET', '/api/app/notices');
+  if (!alive()) return;
+  setUnread(N.unread);
+  S.home.stale = true; // what the notices are about (new jobs, decisions) shows on the next screen
+  const m = clear(shell.main);
+  const readAll = N.unread ? h('button', { class: 'btn sm', type: 'button', 'data-act': 'read-all', onclick: async ev => {
+    try { const r = await busy(ev.currentTarget, () => api('POST', '/api/app/notices/read', { all: true })); setUnread(r.unread); route(); } catch (e) { toast(e.message); }
+  }, text: 'อ่านทั้งหมด' }) : null;
+  m.appendChild(card('ล่าสุด', N.unread ? 'ยังไม่อ่าน ' + N.unread : 'อ่านครบแล้ว', N.items.length ? h('ul', { class: 'list' }, N.items.map(n => h('li', null,
+    h('button', { class: 'notice' + (n.read ? '' : ' unread'), type: 'button', 'data-id': n.id, onclick: async () => {
+      if (!n.read) { try { const r = await api('POST', '/api/app/notices/read', { ids: [n.id] }); setUnread(r.unread); } catch (e) { /* still open it */ } }
+      if (n.link) location.hash = n.link; else route();
+    } }, h('span', { class: 'ndot', 'aria-hidden': 'true' }),
+      h('div', { class: 'main-t' }, h('div', { class: 't', text: n.title }), n.body ? h('div', { class: 'd', text: n.body }) : null,
+        h('div', { class: 'd', text: (KIND[n.kind] || 'แจ้งเตือน') + ' · ' + ago(n.at) })))))) : empty('ยังไม่มีการแจ้งเตือน — เมื่อมีใบเบิก งานใหม่ หรือการอัปเดตที่เกี่ยวกับคุณ จะขึ้นที่นี่'), readAll));
+}
+
+/* ---------- งาน: รายละเอียด + อัปเดตงาน ---------- */
+async function viewJob(args, alive) {
+  const id = args[0];
+  setTop('งาน ' + id, 'กำลังโหลด…', { back: '#/me' });
+  const J = await api('GET', '/api/app/jobs/' + encodeURIComponent(id));
+  if (!alive()) return;
+  const p = J.project;
+  setTop(p.name, p.id + ' · ' + p.status, { back: has('exec:view') ? '#/exec' : '#/me' });
+  const m = clear(shell.main);
+  const info = card('รายละเอียดงาน', null, h('div', { class: 'card-b' },
+    h('div', { style: { marginBottom: '10px' } }, pill(p.status)),
+    h('dl', { class: 'dl' },
+      h('dt', { text: 'ลูกค้า' }), h('dd', { text: p.customer_name || '-' }),
+      h('dt', { text: 'ที่อยู่' }), h('dd', null, p.address || '-', p.map_link && /^https:\/\//.test(p.map_link) ? [' ', h('a', { href: p.map_link, target: '_top', rel: 'noopener' }, 'แผนที่')] : null),
+      h('dt', { text: 'ผู้ประสานงาน' }), h('dd', null, (p.coordinator || '-') + (p.site_phone ? ' · ' : ''), p.site_phone ? h('a', { href: 'tel:' + p.site_phone.replace(/[^\d+]/g, ''), target: '_top', text: p.site_phone }) : null),
+      h('dt', { text: 'ผู้ดูแล' }), h('dd', { text: p.owner_name || '-' }),
+      h('dt', { text: 'เริ่ม / ส่ง' }), h('dd', { text: thDate(p.start_date) + ' → ' + thDate(p.due_date) }))));
+  let form = null;
+  if (J.can_update) {
+    const err = h('div', { class: 'alert hidden', role: 'alert' });
+    const note = h('textarea', { name: 'note', id: 'job-note', maxlength: '500', rows: '3', placeholder: 'เช่น เดินสายชั้น 2 เสร็จแล้ว 70% · รอลูกค้าเปิดห้อง server พรุ่งนี้' });
+    const step = J.next_status ? h('input', { type: 'checkbox', name: 'step', id: 'job-step' }) : null;
+    const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'ส่งอัปเดต' });
+    form = h('form', { class: 'card', onsubmit: async ev => {
+      ev.preventDefault(); err.classList.add('hidden');
+      const body = { note: note.value.trim() }; if (step && step.checked) body.status = J.next_status;
+      if (!body.note && !body.status) { err.textContent = 'พิมพ์ความคืบหน้า หรือเลือกเปลี่ยนสถานะ'; err.classList.remove('hidden'); return; }
+      try { await busy(btn, () => api('POST', '/api/app/jobs/' + encodeURIComponent(p.id) + '/update', body)); toast('ส่งอัปเดตแล้ว · แจ้งหัวหน้าและผู้บริหาร'); S.home = null; route(); }
+      catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+    } }, h('div', { class: 'card-h' }, h('h3', { text: 'อัปเดตงาน' })), h('div', { class: 'card-b' }, err,
+      h('label', { class: 'f', for: 'job-note' }, 'ความคืบหน้า / ปัญหาที่หน้างาน', note),
+      step ? h('label', { class: 'check', for: 'job-step' }, step, 'เปลี่ยนสถานะเป็น "' + J.next_status + '"') : null,
+      btn, h('p', { class: 'muted', style: { fontSize: '13px', margin: '10px 0 0' }, text: 'หัวหน้าทีมและผู้บริหารจะได้รับการแจ้งเตือน' })));
+  }
+  const tl = J.updates.length ? h('ul', { class: 'timeline' }, J.updates.map(u => h('li', { class: u.status_to ? 'st' : null },
+    h('div', { class: 'when', text: (u.by || '-') + ' · ' + thDate(u.at) + ' · ' + ago(u.at) }),
+    u.status_to ? h('div', null, pill(u.status_from + ' → ' + u.status_to, 'info')) : null, u.note ? h('div', { class: 'what', text: u.note }) : null))) : empty('ยังไม่มีการอัปเดต');
+  m.appendChild(h('div', { class: 'cols two' }, h('div', { class: 'grid' }, form, info), card('ความคืบหน้า', J.updates.length + ' ครั้ง', tl)));
+}
+
 /* ---------- บัญชี ---------- */
 function backofficeParts() {
   const parts = [[has('quotes:view'), 'ใบเสนอราคา'], [has('leads:view'), 'คำขอสำรวจ'], [has('crm:view'), 'ลูกค้า/โครงการ'], [has('stock:receive'), 'รับของเข้า'],
@@ -937,6 +1068,18 @@ async function viewAccount() {
         h('button', { class: 'btn danger', type: 'button', 'data-act': 'logout', onclick: logout, text: 'ออกจากระบบ' }),
         h('button', { class: 'btn', type: 'button', onclick: () => { const r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches); r.setAttribute('data-theme', dark ? 'light' : 'dark'); store.set('ini-theme', r.getAttribute('data-theme')); }, text: 'สลับโหมดสว่าง/มืด' })))),
     card('เปลี่ยนรหัสผ่าน', null, h('div', { class: 'card-b' }, passwordForm(false, () => { toast('เปลี่ยนรหัสผ่านแล้ว'); route(); })))));
+  if (has('settings:edit')) {
+    const st = await api('GET', '/api/admin/settings').catch(() => null);
+    if (st) {
+      const on = st.notify_email !== '0';
+      m.appendChild(h('div', { class: 'section-t', text: 'การแจ้งเตือน (เจ้าของ / ผู้จัดการ)' }));
+      m.appendChild(card('อีเมลแจ้งเตือน', null, h('div', { class: 'card-b switch' },
+        h('div', null, h('b', { text: on ? 'เปิดอยู่' : 'ปิดอยู่' }), h('div', { class: 'muted', style: { fontSize: '13px' }, text: 'ส่งการแจ้งเตือนทุกรายการไปที่อีเมลงานของแต่ละคนด้วย (ใส่อีเมลที่หลังบ้าน → ทีมงาน) · Gmail ส่งได้ประมาณ 100 ฉบับต่อวัน' })),
+        h('button', { class: 'btn' + (on ? '' : ' primary'), type: 'button', 'data-act': 'mail-toggle', onclick: async ev => {
+          try { await busy(ev.currentTarget, () => api('PUT', '/api/admin/settings', { notify_email: on ? '0' : '1' })); toast(on ? 'ปิดอีเมลแจ้งเตือนแล้ว' : 'เปิดอีเมลแจ้งเตือนแล้ว'); route(); } catch (e) { toast(e.message); }
+        }, text: on ? 'ปิดอีเมล' : 'เปิดอีเมล' }))));
+    }
+  }
   m.appendChild(h('div', { class: 'section-t', text: 'งานเอกสารเต็มรูปแบบ' }));
   m.appendChild(card('หลังบ้านเต็มรูปแบบ', null, h('div', { class: 'card-b' },
     h('p', { style: { margin: '0 0 12px' }, class: 'muted', text: backofficeParts() + ' — ใช้บัญชีเดียวกัน' }),

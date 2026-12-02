@@ -33,6 +33,7 @@ function publicSurvey(body) {
     const again = cache.get(phoneKey);
     if (again) return { ok: true, id: again };                            // same phone within 10 minutes = the same request
     const id = createLead_(body);
+    tell_(() => onPublicLead_(id));
     cache.put(hour, String(n + 1), 3700); cache.put(phoneKey, id, 600);
     return { ok: true, id: id };
   } catch (e) { return { error: e.expose ? e.message : 'ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง' }; }
@@ -62,10 +63,17 @@ function mayApprove_(a, id) {
   if (!leadsRequisition_(teamData_(false), a, getRequisition_(id))) fail_('อนุมัติได้เฉพาะใบเบิกของลูกทีมของคุณ', 403);
 }
 const canFn_ = a => p => a.perms.has(p);
+/** Notifications never stop the work they report on. */
+const tell_ = f => { try { f(); } catch (e) { console.warn('notify', e && e.message); } };
+const copyOf_ = (key, id) => { const r = find_(key, 'id', id); return r ? Object.assign({}, r) : null; };
 const ROUTES_ = [
   // the new web app (App.gs / App.html)
   route_('GET', '/api/app/home', 'dash:view', x => appHome_(x.a)),
-  route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => projectProgress_(x.a, x.p.id, x.b)),
+  route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => jobUpdate_(x.a, x.p.id, { status: x.b.status, note: x.b.note })),
+  route_('GET', '/api/app/jobs/:id', 'dash:view', x => jobUpdates_(x.a, x.p.id)),
+  route_('POST', '/api/app/jobs/:id/update', 'dash:view', x => jobUpdate_(x.a, x.p.id, x.b)),
+  route_('GET', '/api/app/notices', 'dash:view', x => myNotices_(x.a, x.q.count === '1' ? 0 : 50)),
+  route_('POST', '/api/app/notices/read', 'dash:view', x => readNotices_(x.a, x.b)),
   route_('GET', '/api/admin/dashboard', 'dash:view', x => iniStrip_(dashboard_(x.a), x.a.perms)),
   // people pages: ภาพรวมผู้บริหาร · ทีมของฉัน (a หัวหน้า; an executive may open any team with ?lead=E-…) · งานของฉัน
   route_('GET', '/api/admin/exec', 'exec:view', x => iniStrip_(execView_(teamData_(true), canFn_(x.a)), x.a.perms)),
@@ -73,7 +81,10 @@ const ROUTES_ = [
     const lead = text_(x.q.lead, { max: 12 });
     if (lead && lead !== x.a.employeeId && !x.a.perms.has('exec:view')) fail_('ไม่มีสิทธิ์ดูทีมนี้', 403);
     const id = lead || (x.a.isHead ? x.a.employeeId : '') || fail_('บัญชีนี้ไม่ได้เป็นหัวหน้าทีม', 404);
-    return iniStrip_(teamView_(teamData_(false), id, x.a, canFn_(x.a)), x.a.perms);
+    const T = teamView_(teamData_(false), id, x.a, canFn_(x.a)), latest = {};
+    updatesOut_(800).forEach(u => { if (!latest[u.project_id]) latest[u.project_id] = u; });
+    withLastUpdate_(T.jobs, latest);
+    return iniStrip_(T, x.a.perms);
   }),
   route_('GET', '/api/admin/my', 'dash:view', x => iniStrip_(myWork_(teamData_(false), x.a, canFn_(x.a)), x.a.perms)),
   route_('GET', '/api/admin/lookups', 'dash:view', x => lookups_(x.a)),
@@ -97,22 +108,22 @@ const ROUTES_ = [
     r.can_approve = r.status === 'รออนุมัติ' && (x.a.perms.has('req:approve') ? r.requester_user !== x.a.userId || x.a.role === 'owner' : leadsRequisition_(teamData_(false), x.a, r));
     return iniStrip_(r, x.a.perms);
   }),
-  route_('POST', '/api/admin/requisitions', 'req:create', x => createRequisition_(x.a, x.b)),
-  route_('POST', '/api/admin/requisitions/:id/approve', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); return approveRequisition_(x.a, x.p.id); }),
-  route_('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); return rejectRequisition_(x.a, x.p.id, x.b.reason); }),
-  route_('POST', '/api/admin/requisitions/:id/issue', 'req:issue', x => issueRequisition_(x.a, x.p.id, x.b)),
-  route_('POST', '/api/admin/requisitions/:id/cancel', 'req:create', x => cancelRequisition_(x.a, x.p.id, x.b.reason)),
+  route_('POST', '/api/admin/requisitions', 'req:create', x => { const r = createRequisition_(x.a, x.b); if (!r.replay) tell_(() => onReqCreated_(x.a, r.id)); return r; }),
+  route_('POST', '/api/admin/requisitions/:id/approve', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); const r = approveRequisition_(x.a, x.p.id); tell_(() => onReqDecided_(x.a, x.p.id, true)); return r; }),
+  route_('POST', '/api/admin/requisitions/:id/reject', ['req:approve', 'team:lead'], x => { mayApprove_(x.a, x.p.id); const r = rejectRequisition_(x.a, x.p.id, x.b.reason); tell_(() => onReqDecided_(x.a, x.p.id, false)); return r; }),
+  route_('POST', '/api/admin/requisitions/:id/issue', 'req:issue', x => { const r = issueRequisition_(x.a, x.p.id, x.b); tell_(() => onReqIssued_(x.a, x.p.id)); return r; }),
+  route_('POST', '/api/admin/requisitions/:id/cancel', 'req:create', x => { const r = cancelRequisition_(x.a, x.p.id, x.b.reason); tell_(() => onReqCancelled_(x.a, x.p.id)); return r; }),
   route_('GET', '/api/admin/quotes', 'quotes:view', x => listQuotes_({ status: x.q.status, q: x.q.q, project: x.q.project })),
   route_('GET', '/api/admin/quotes/:id', 'quotes:view', x => iniStrip_(getQuote_(x.p.id, x.a.perms), x.a.perms)),
   route_('POST', '/api/admin/quotes', 'quotes:edit', x => createQuote_(x.a, x.b)),
   route_('PUT', '/api/admin/quotes/:id', 'quotes:edit', x => iniStrip_(updateQuote_(x.a, x.p.id, x.b), x.a.perms)),
-  route_('POST', '/api/admin/quotes/:id/status', 'quotes:edit', x => iniStrip_(setQuoteStatus_(x.a, x.p.id, x.b.status), x.a.perms)),
+  route_('POST', '/api/admin/quotes/:id/status', 'quotes:edit', x => { const r = setQuoteStatus_(x.a, x.p.id, x.b.status); tell_(() => onQuoteStatus_(x.a, x.p.id)); return iniStrip_(r, x.a.perms); }),
   route_('POST', '/api/admin/quotes/:id/copy', 'quotes:edit', x => ({ id: copyQuote_(x.a, x.p.id) })),
   route_('GET', '/api/admin/quotes/:id/print', 'quotes:view', x => ({ html: quoteHtml_(getQuote_(x.p.id, null), false) })),
   route_('POST', '/api/admin/quotes/:id/pdf', 'quotes:edit', x => quotePdf_(x.a, x.p.id)),
   route_('GET', '/api/admin/leads', 'leads:view', x => listLeads_(x.q.status)),
-  route_('PUT', '/api/admin/leads/:id', 'leads:edit', x => updateLead_(x.a, x.p.id, x.b)),
-  route_('POST', '/api/admin/leads/:id/convert', 'leads:edit', x => { if (!x.a.perms.has('crm:edit')) fail_('ไม่มีสิทธิ์', 403); return convertLead_(x.a, x.p.id, x.b); }),
+  route_('PUT', '/api/admin/leads/:id', 'leads:edit', x => { const before = copyOf_('leads', x.p.id); const r = updateLead_(x.a, x.p.id, x.b); tell_(() => onLeadSaved_(x.a, x.p.id, before)); return r; }),
+  route_('POST', '/api/admin/leads/:id/convert', 'leads:edit', x => { if (!x.a.perms.has('crm:edit')) fail_('ไม่มีสิทธิ์', 403); const r = convertLead_(x.a, x.p.id, x.b); tell_(() => onProjectSaved_(x.a, r.project_id, null)); return r; }),
   route_('GET', '/api/admin/customers', 'crm:view', x => listCustomers_({ q: x.q.q })),
   route_('POST', '/api/admin/customers', 'crm:edit', x => ({ id: saveCustomer_(x.a, x.b) })),
   route_('PUT', '/api/admin/customers/:id', 'crm:edit', x => ({ id: saveCustomer_(x.a, x.b, x.p.id) })),
@@ -121,8 +132,8 @@ const ROUTES_ = [
     const p = getProject_(x.p.id), c = find_('customers', 'id', p.customer_id);
     return iniStrip_(Object.assign(p, { customer: c ? listCustomers_().find(y => y.id === c.id) : null, quotes: listQuotes_({ project: p.id }), requisitions: listRequisitions_({ project: p.id }), movements: listMovements_({ project: p.id, limit: 200 }) }), x.a.perms);
   }),
-  route_('POST', '/api/admin/projects', 'crm:edit', x => ({ id: saveProject_(x.a, x.b) })),
-  route_('PUT', '/api/admin/projects/:id', 'crm:edit', x => ({ id: saveProject_(x.a, x.b, x.p.id) })),
+  route_('POST', '/api/admin/projects', 'crm:edit', x => { const id = saveProject_(x.a, x.b); tell_(() => onProjectSaved_(x.a, id, null)); return { id: id }; }),
+  route_('PUT', '/api/admin/projects/:id', 'crm:edit', x => { const before = copyOf_('projects', x.p.id); const id = saveProject_(x.a, x.b, x.p.id); tell_(() => onProjectSaved_(x.a, id, before)); return { id: id }; }),
   route_('GET', '/api/admin/suppliers', ['products:edit', 'stock:receive'], () => listSuppliers_()),
   route_('POST', '/api/admin/suppliers', 'products:edit', x => ({ id: saveSupplier_(x.a, x.b) })),
   route_('PUT', '/api/admin/suppliers/:id', 'products:edit', x => ({ id: saveSupplier_(x.a, x.b, x.p.id) })),

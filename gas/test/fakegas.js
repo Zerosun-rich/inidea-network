@@ -189,6 +189,7 @@ function createFakeGas(opts = {}) {
       setProperties: o => { Object.keys(o).forEach(k => props.set(k, String(o[k]))); }, deleteProperty: k => { props.delete(k); } }) },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: 'text/plain', setMimeType: m => { o.mime = m; return o; }, getContent: () => o.text }; return o; } },
     Session: { getActiveUser: () => ({ getEmail: () => activeEmail }), getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
+    MailApp: { sent: [], quota: 100, getRemainingDailyQuota() { return this.quota - this.sent.length; }, sendEmail(o) { if (opts.mailFails) throw new Error('mail failed'); this.sent.push(o); } },
     ScriptApp: { getService: () => ({ getUrl: () => opts.execUrl || 'https://script.google.com/macros/s/FAKE/exec' }) },
     // Advanced Drive service (v3): import HTML as a Google Doc, remove it again
     Drive: opts.noDriveService ? undefined : { Files: {

@@ -309,6 +309,61 @@ const DESK = { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch
       ok('password reset by the owner: the open app goes back to sign-in', (await p.textContent('.auth .alert')).includes('เข้าสู่ระบบอีกครั้ง'));
       await ctx.close();
     }
+    { // ระบบแจ้งงาน: head hears about the new requisition, tech posts a job update, owner reads it; e-mail switch; link from an e-mail
+      const { p: hp, ctx: hc } = await signIn('head2', 'head', PW.head);
+      const badge = Number(await hp.textContent('#bell .badge'));
+      ok('head: bell shows unread notices', badge >= 1, String(badge));
+      await go(hp, '#/inbox');
+      ok('head: inbox has "รอคุณอนุมัติ" for the ลูกน้อง requisition', (await mainText(hp)).includes(rq1 + ' รอคุณอนุมัติ'));
+      await hp.click('button.notice[data-id] >> nth=-1'); await hp.waitForFunction(() => /^#\/(req|job|approve|me|dash)/.test(location.hash)); await settle(hp);
+      ok('head: tapping a notice opens what it is about and marks it read', (await hp.textContent('#bell')).trim() === '' || Number(await hp.textContent('#bell .badge')) < badge);
+      await go(hp, '#/inbox');
+      if (await hp.locator('button[data-act=read-all]').count()) { await hp.click('button[data-act=read-all]'); await settle(hp); }
+      ok('head: read all clears the bell', (await hp.locator('#bell .badge').count()) === 0);
+      await hc.close();
+
+      const again = must(api(ownerTok, 'POST', '/api/admin/users/' + g.call('find_', 'users', 'username', 'tech').id + '/reset'), 'reset tech').password; // reset earlier → new one-time password
+      const { p, ctx } = await firstSignIn('tech-update', 'tech', again, PW.tech + 'b');
+      await go(p, '#/job/' + pj2);
+      ok('tech: someone else\'s job is not shown', (await p.locator('#main .alert').count()) === 1);
+      must(api(ownerTok, 'PUT', '/api/admin/projects/' + pj2, Object.assign(g.call('getProject_', pj2), { owner_id: eTech, status: 'รอติดตั้ง' })), 'assign pj2 to tech');
+      await go(p, '#/inbox');
+      ok('tech: told about the job given to them', (await mainText(p)).includes('งานใหม่ถึงคุณ: ห้องประชุม'));
+      await go(p, '#/me');
+      await p.click('a[data-act=update][data-id="' + pj2 + '"]'); await p.waitForSelector('#job-note'); await settle(p);
+      await p.click('form button[type=submit]');
+      ok('job update: empty update is stopped', (await p.textContent('form .alert')).includes('พิมพ์ความคืบหน้า'));
+      await p.fill('#job-note', 'ถึงหน้างานแล้ว ห้องประชุมยังไม่ว่าง <b>รอ</b> 1 ชม.'); await p.check('#job-step');
+      await p.click('form button[type=submit]'); await toast(p); await settle(p);
+      ok('job update saved with the status step', g.call('getProject_', pj2).status === 'กำลังติดตั้ง' && g.call('rows_', 'updates').some(u => u.project_id === pj2 && u.note.includes('รอ</b>')));
+      ok('job page shows the update in the timeline, as text', (await mainText(p)).includes('<b>รอ</b>'));
+      await go(p, '#/me');
+      ok('my work shows the last update under the job', /อัปเดต (เมื่อสักครู่|\d+ (นาที|ชม\.)ก่อน) · ช่างน้อย/.test(await mainText(p)), (await mainText(p)).slice(0, 400));
+      await ctx.close();
+
+      const { p: op, ctx: oc } = await signIn('owner-feed', 'owner', OWNER_PW, DESK);
+      ok('owner: feed "อัปเดตงานล่าสุด" has the update', (await mainText(op)).includes('ถึงหน้างานแล้ว'));
+      await go(op, '#/inbox');
+      ok('owner: inbox has "เริ่มติดตั้ง: ห้องประชุม"', (await mainText(op)).includes('เริ่มติดตั้ง: ห้องประชุม'));
+      await go(op, '#/account');
+      await op.click('button[data-act=mail-toggle]'); await toast(op); await settle(op);
+      ok('owner switches e-mail off and on from the app', g.call('settings_').notify_email === '0');
+      await op.click('button[data-act=mail-toggle]'); await toast(op);
+      ok('… back on', g.call('settings_').notify_email === '1');
+      await oc.close();
+
+      // a link in an e-mail: …?page=admin#/job/P-… opens the job after sign-in (Apps Script passes the hash through getLocation)
+      const ctx2 = await browser.newContext(DESK);
+      await ctx2.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
+      await ctx2.exposeFunction('__gas', (fn, args) => g.call(fn, ...args));
+      await ctx2.addInitScript(BRIDGE);
+      await ctx2.addInitScript(h => { window.google.script.url = { getLocation: cb => setTimeout(() => cb({ parameter: { page: 'admin' }, hash: h }), 10) }; }, 'job/' + pj2);
+      const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push('deeplink: ' + e.message));
+      await p2.goto(BASE + '/admin'); await login(p2, 'owner', OWNER_PW);
+      await p2.waitForFunction(id => location.hash === '#/job/' + id, pj2); await settle(p2);
+      ok('e-mail link opens the job straight away', (await p2.textContent('.top .title b')) === 'ห้องประชุม');
+      await ctx2.close();
+    }
     { // executive sees the day
       const { p, ctx } = await signIn('owner', 'owner', OWNER_PW, DESK);
       ok('overview: one job handed over, one open', (await p.textContent('[data-kpi=jobs] .v')) === '1');

@@ -34,7 +34,7 @@ const DESK = { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, col
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
     await ctx.exposeFunction('__gas', (fn, args) => { if (fn !== 'api') throw new Error('not callable'); return g.call(fn, ...args); });
     await ctx.addInitScript(BRIDGE);
-    await ctx.clock.setFixedTime(new Date(g.eval('Date.now()') + 2 * 3600000)); // the page's clock = the fake sheet's clock
+    await ctx.clock.setFixedTime(new Date(g.eval('Date.now()') + 5 * 60000)); // the page's clock = the fake sheet's clock
     const p = await ctx.newPage();
     await p.goto(BASE + '/admin' + (q || ''));
     await p.waitForSelector('input[name=username]');
@@ -65,6 +65,11 @@ const DESK = { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, col
       await p.click('button[data-act=progress][data-id="P-0001"]'); await p.waitForTimeout(200);
       await snap(p, 'progress');
       await p.click('dialog button[data-ok]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3300);
+      await go(p, '#/job/P-0001');
+      await p.fill('#job-note', 'เดินสายชั้น 1 ครบ 24 จุดแล้ว พรุ่งนี้เข้าหัวและทดสอบ');
+      await snap(p, 'job-update');
+      await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3600);
+      await snap(p, 'job-timeline', true);
       await go(p, '#/stock'); await p.fill('.search input', 'Cat6'); await p.waitForTimeout(150);
       await snap(p, 'stock');
       await go(p, '#/account'); await snap(p, 'account');
@@ -73,6 +78,7 @@ const DESK = { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, col
     { // หัวหน้า
       const { p, ctx } = await signIn('tech', PHONE);
       await snap(p, 'head-me');
+      await go(p, '#/inbox'); await snap(p, 'inbox');
       await go(p, '#/team'); await snap(p, 'team');
       await go(p, '#/approve'); await snap(p, 'approve');
       await p.click('button[data-act=reject][data-id="' + reqId + '"]'); await p.waitForTimeout(200);
