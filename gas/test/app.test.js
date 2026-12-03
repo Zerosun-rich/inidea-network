@@ -294,3 +294,35 @@ test('เควส + รูป: the person sends photos when a quest is done; th
   const f = g.call('rows_', 'photos').find(x => x.update_id === tool.id);
   assert.ok(f && g.eval(`DriveApp.getFileById(${JSON.stringify(f.file_id)}).getName()`).startsWith(tool.id + ' เควส '), 'named after the quest');
 });
+
+test('รูปเควสทุกทีม: executives see every team\'s quest photos by day, 7 days or team; nobody else', () => {
+  const { g, api, login } = boot();
+  const t = { head: login('tech'), tech2: login('tech2'), owner: login('owner'), manager: login('manager'), stock: login('stock') };
+  const today = g.call('bkkDate_');
+  // a quest in ช่างต้น's team (ช่างเอก) and one for a person with no team (วิชัย, คลัง) given by the owner
+  api(t.head, 'POST', '/api/app/tasks', { date: today, employees: ['E-0006'], title: 'ถ่ายรูปตู้ Rack' });
+  api(t.owner, 'POST', '/api/app/tasks', { date: today, employees: ['E-0004'], title: 'ถ่ายรูปชั้นวางคลัง' });
+  const q1 = api(t.tech2, 'GET', '/api/app/tasks/mine').data[0], q2 = api(t.stock, 'GET', '/api/app/tasks/mine').data[0];
+  api(t.tech2, 'POST', '/api/app/tasks/' + q1.id, { status: 'เสร็จ', note: 'จัดสายแล้ว', photos: [photo('x'), photo('x')] });
+  api(t.stock, 'POST', '/api/app/tasks/' + q2.id, { status: 'เสร็จ', photos: [photo('x')] });
+  // who
+  assert.equal(api(t.head, 'GET', '/api/app/quest-photos').status, 403, 'a head sees their team on their own board, not every team');
+  assert.equal(api(t.tech2, 'GET', '/api/app/quest-photos').status, 403);
+  const W = api(t.manager, 'GET', '/api/app/quest-photos').data;
+  assert.equal(W.total, 3); assert.equal(W.items.length, 2);
+  const rack = W.items.find(i => i.title === 'ถ่ายรูปตู้ Rack');
+  assert.equal(rack.team_name, 'ทีมช่างต้น (ตัวอย่าง)'); assert.equal(rack.employee_name, 'ช่างเอก (ตัวอย่าง)'); assert.equal(rack.note, 'จัดสายแล้ว');
+  assert.equal(rack.photos.length, 2); assert.match(rack.photos[0].thumb, /^data:image\/jpeg;base64,/);
+  assert.equal(W.items.find(i => i.title === 'ถ่ายรูปชั้นวางคลัง').team_name, 'ยังไม่มีทีม');
+  assert.deepEqual(W.teams.map(x => [x.id, x.photos]), [['E-0005', 2], ['none', 1]]);
+  // filters
+  assert.deepEqual(api(t.owner, 'GET', '/api/app/quest-photos?team=E-0005').data.items.map(i => i.title), ['ถ่ายรูปตู้ Rack']);
+  assert.deepEqual(api(t.owner, 'GET', '/api/app/quest-photos?team=none').data.items.map(i => i.title), ['ถ่ายรูปชั้นวางคลัง']);
+  const tomorrow = g.call('addDays_', today, 1), yesterday = g.call('addDays_', today, -1);
+  assert.equal(api(t.owner, 'GET', '/api/app/quest-photos?date=' + yesterday).data.total, 0, 'another day');
+  assert.equal(api(t.owner, 'GET', '/api/app/quest-photos?date=' + tomorrow + '&range=7d').data.total, 3, 'last 7 days');
+  // executives open any full photo; the overview counts today's per team
+  assert.match(api(t.owner, 'GET', '/api/app/photos/' + rack.photos[0].id).data.image, /^data:image\/jpeg/);
+  assert.deepEqual(api(t.owner, 'GET', '/api/app/home').data.exec.quest_photos, { today: 3, teams: { 'E-0005': 2, none: 1 } });
+  assert.equal(api(t.head, 'GET', '/api/app/home').data.exec, undefined, 'no executive data for a head');
+});

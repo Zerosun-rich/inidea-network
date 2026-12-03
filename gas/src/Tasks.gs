@@ -182,3 +182,41 @@ function lateTasksByEmp_() {
   rows_('tasks').filter(t => t.date < today && taskOpen_(t)).forEach(t => { (out[t.employee_id] = out[t.employee_id] || []).push(t.title); });
   return out;
 }
+
+/* ---------- รูปเควสทุกทีม (executives) ---------- */
+/** The team a person belongs to: a หัวหน้า's own team, a ลูกน้อง's head's team, or none. */
+function teamKeyOf_(e) { return !e ? '' : e.level === 'หัวหน้า' ? e.id : e.lead_id || ''; }
+/** Every quest photo of one day (or the last 7 days), by team, newest first; thumbnails for at most `PHOTO_WALL_MAX_` photos. */
+const PHOTO_WALL_MAX_ = 60;
+function questPhotoWall_(a, q) {
+  if (!a.perms.has('exec:view')) fail_('หน้านี้สำหรับผู้บริหาร', 403);
+  q = q || {};
+  const today = bkkDate_(), week = q.range === '7d', day = ymd_(q.date, { label: 'วันที่' }) || today, from = week ? addDays_(day, -6) : day;
+  const team = text_(q.team, { max: 12 });
+  const emps = {}; rows_('employees').forEach(e => { emps[e.id] = e; });
+  const heads = rows_('employees').filter(e => e.level === 'หัวหน้า' && e.status !== 'พ้นสภาพ').map(e => ({ id: e.id, name: e.name }));
+  const tasks = {}; rows_('tasks').forEach(t => { tasks[t.id] = t; });
+  const shots = rows_('photos').filter(x => x.kind === QUEST_KIND_ && tasks[x.update_id]).filter(x => {
+    const t = tasks[x.update_id]; return t.date >= from && t.date <= day && (!team || (team === 'none' ? !teamKeyOf_(emps[t.employee_id]) : teamKeyOf_(emps[t.employee_id]) === team));
+  }).reverse();
+  const groups = {}, order = [];
+  shots.forEach(x => { if (!groups[x.update_id]) { groups[x.update_id] = []; order.push(x.update_id); } groups[x.update_id].push(x); });
+  let budget = PHOTO_WALL_MAX_;
+  const items = order.map(id => {
+    const t = tasks[id], e = emps[t.employee_id] || {}, key = teamKeyOf_(e), h = key ? emps[key] : null;
+    return { task_id: id, title: t.title, date: t.date, status: t.status, note: t.note || '', done_at: t.done_at || '', employee_name: e.name || t.employee_id,
+      team_id: key, team_name: h ? 'ทีม' + h.name : 'ยังไม่มีทีม', given_by: (emps[t.giver_emp] || {}).name || t.giver_name || '', project_id: t.project_id || '',
+      photos: groups[id].map(x => { let thumb = ''; if (budget > 0) { budget--; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (err) { /* removed */ } } return { id: x.id, at: x.at, kind: x.kind, thumb: thumb }; }) };
+  });
+  const byTeam = {}; items.forEach(i => { const k = i.team_id || 'none'; byTeam[k] = (byTeam[k] || 0) + i.photos.length; });
+  return { date: day, from: from, range: week ? '7d' : '1d', team: team, today: today, total: shots.length, shown: Math.min(shots.length, PHOTO_WALL_MAX_),
+    teams: heads.map(h => ({ id: h.id, name: 'ทีม' + h.name, photos: byTeam[h.id] || 0 })).concat(byTeam.none ? [{ id: 'none', name: 'ยังไม่มีทีม', photos: byTeam.none }] : []), items: items };
+}
+/** For the executive overview: how many quest photos came in today, per team (no thumbnails). */
+function questPhotoCounts_() {
+  const today = bkkDate_(), emps = {}; rows_('employees').forEach(e => { emps[e.id] = e; });
+  const tasks = {}; rows_('tasks').forEach(t => { if (t.date === today) tasks[t.id] = t; });
+  const out = { today: 0, teams: {} };
+  rows_('photos').forEach(x => { const t = x.kind === QUEST_KIND_ && tasks[x.update_id]; if (!t) return; out.today++; const k = teamKeyOf_(emps[t.employee_id]) || 'none'; out.teams[k] = (out.teams[k] || 0) + 1; });
+  return out;
+}

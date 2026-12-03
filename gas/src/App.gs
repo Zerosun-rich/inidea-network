@@ -24,7 +24,7 @@ function appHome_(a) {
     const ids = assignable_(a).map(e => e.id), day = rows_('tasks').filter(t => ids.indexOf(t.employee_id) >= 0 && t.date === D.today && t.status !== 'ยกเลิก');
     out.task_summary = { total: day.length, done: day.filter(t => t.status === 'เสร็จ').length, people: ids.length };
   }
-  if (exec) { out.exec = execView_(D, can); withLastUpdate_(out.exec.overdue, latest); out.exec.updates = ups.slice(0, 8); }
+  if (exec) { out.exec = execView_(D, can); withLastUpdate_(out.exec.overdue, latest); out.exec.updates = ups.slice(0, 8); out.exec.quest_photos = questPhotoCounts_(); }
   if (a.isHead && a.employeeId) { try { out.team = teamView_(D, a.employeeId, a, can); withLastUpdate_(out.team.jobs, latest); } catch (e) { /* not a head any more */ } }
   if (exec || a.perms.has('req:approve')) out.approvals = approvalInbox_(D, a);
   else if (a.isHead && out.team) out.approvals = out.team.pending.filter(r => r.can_approve);

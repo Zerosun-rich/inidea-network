@@ -65,6 +65,18 @@ for (const [mode, m] of Object.entries(MODES)) {
     createTasks_(head, { date: day, employees: [me], save_template: true, title: 'เดินสาย LAN ชั้น 2 ฝั่งทิศเหนือ', detail: 'ร้อยท่อ 12 จุด ติดป้ายหมายเลขทุกเส้น' });
     createTasks_(head, { date: day, employees: [me, head.employeeId], title: 'ส่งรูปหน้างานก่อน 16:00', detail: 'ถ่ายรูปจุดที่เดินสายเสร็จวันนี้', need_photo: true });
   }.toString() + ')()');
+  // a finished quest with photos (the head's own), so รูปเควสทุกทีม has something to show
+  (function () {
+    var pic = function (bg, fg, label) { var c = document.createElement('canvas'); c.width = 960; c.height = 720; var x = c.getContext('2d');
+      x.fillStyle = bg; x.fillRect(0, 0, 960, 720); x.fillStyle = fg; x.fillRect(120, 160, 720, 400); x.fillStyle = '#fff'; x.font = 'bold 54px sans-serif'; x.fillText(label, 150, 380); return c.toDataURL('image/jpeg', 0.8); };
+    var shots = [pic('#123a5c', '#2f6fd6', 'ตู้ Rack ชั้น 1'), pic('#0b3b2e', '#12805c', 'Patch panel 24 จุด')].map(function (u) { return { image: u, thumb: u }; });
+    g.eval('(' + function (shots) {
+      memoReset_();
+      const u = find_('users', 'username', 'tech'), head = { userId: Number(u.id), username: 'tech', employeeId: u.employee_id, employeeName: 'ช่างต้น (ตัวอย่าง)', isHead: true, role: 'tech', perms: new Set(ROLE_PERMS.tech.concat(['team:lead'])) };
+      const t = rows_('tasks').find(x => x.employee_id === u.employee_id && x.title === 'ส่งรูปหน้างานก่อน 16:00');
+      setTask_(head, t.id, { status: 'เสร็จ', note: 'ส่งรูปจุดที่เดินสายเสร็จแล้ว', photos: shots });
+    }.toString() + ')(' + JSON.stringify(shots) + ')');
+  })();
   try { localStorage.removeItem('ini-token'); } catch (e) { /* private mode */ }
   var call = function (fn, args) {
     return new Promise(function (ok, bad) {

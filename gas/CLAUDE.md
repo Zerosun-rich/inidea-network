@@ -14,7 +14,8 @@ already resized on the phone, checked by `decodeImage_`; moving to กำลั�
 `job_photos` = '0'. Photos are served only through `/api/app/photos/:id` to people who can see the job.
 `src/Tasks.gs` = งานประจำวัน (hidden tabs `_งานประจำวัน`, `_แบบงาน`): `assignable_` decides who may give quests to whom (executive → everyone,
 หัวหน้า → themself + ลูกทีม); only the person moves their quest (รอทำ/กำลังทำ/เสร็จ), only the giver cancels or edits it. Quest photos (kind 'เควส', `update_id` = quest id) are sent only by the person, required when `need_photo`,
-and seen only by the person, their หัวหน้า and executives (`seesTask_`); they never show in the job gallery.
+and seen only by the person, their หัวหน้า and executives (`seesTask_`); they never show in the job gallery. Executives get every team's quest photos
+on one page (`questPhotoWall_`, `/api/app/quest-photos`, exec:view; at most 60 thumbnails per call).
 
 ## Rules that must stay true
 - **Callable surface.** Every top-level function without a trailing `_` can be called by any visitor via google.script.run.

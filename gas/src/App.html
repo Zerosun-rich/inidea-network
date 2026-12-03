@@ -218,6 +218,8 @@ dialog .df { padding: 0 18px 16px; display: flex; gap: 8px; justify-content: fle
 .qhead .qbar { flex: 1; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px; background: var(--surface); font-size: 13.5px; cursor: pointer; }
+.chip.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.wall { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .chip .x { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 15px; padding: 0 0 0 4px; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 0 0 12px; }
 .people label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font-size: 14px; cursor: pointer; background: var(--surface); }
@@ -527,6 +529,7 @@ function navItems() {
   if (exec) items.push({ h: '#/exec', t: 'ภาพรวมผู้บริหาร', st: 'ผู้บริหาร', i: 'chart', group: 'ผู้บริหาร' });
   if (exec && approve) items.push({ h: '#/approve', t: 'อนุมัติ', i: 'check', badge: n, group: 'ผู้บริหาร' });
   if (exec) items.push({ h: '#/teams', t: 'ทีมทั้งหมด', i: 'users', group: 'ผู้บริหาร' });
+  if (exec) items.push({ h: '#/photos', t: 'รูปเควสทุกทีม', i: 'image', group: 'ผู้บริหาร' });
   items.push({ h: '#/dash', t: 'แดชบอร์ดกลาง', st: 'แดชบอร์ด', i: 'grid', group: 'ภาพรวม' });
   if (!exec && approve) items.push({ h: '#/approve', t: 'อนุมัติ', i: 'check', badge: n, group: 'ทีม' });
   if (head || exec) items.push({ h: '#/tasks', t: 'งานประจำวัน', i: 'list', group: exec ? 'ผู้บริหาร' : 'ทีม' });
@@ -603,7 +606,7 @@ let routeSeq = 0;
 async function route() {
   const seq = ++routeSeq, hash = location.hash || homeRoute(), parts = hash.replace(/^#\//, '').split('/');
   const R = {
-    exec: viewExec, dash: viewDash, me: viewMe, approve: viewApprove, team: viewTeam, teams: viewTeams, stock: viewStock, account: viewAccount, inbox: viewInbox, job: viewJob, tasks: viewTasks,
+    exec: viewExec, dash: viewDash, me: viewMe, approve: viewApprove, team: viewTeam, teams: viewTeams, stock: viewStock, account: viewAccount, inbox: viewInbox, job: viewJob, tasks: viewTasks, photos: viewQuestPhotos,
     req: parts[1] === 'new' ? viewReqNew : viewReq
   };
   const fn = R[parts[0]] || viewMe;
@@ -718,11 +721,21 @@ async function viewExec() {
     card('ใบเสนอราคามูลค่าสูงที่รอลูกค้า', null, list(E.big_waiting, q => row({ t: q.customer_name, d: q.id + (q.project_name ? ' · ' + q.project_name : '') + ' · ส่งมา ' + q.days + ' วัน', r: h('b', { class: 'money', text: baht(q.net) }) }), 'ไม่มีใบเสนอราคาที่รอ')),
     card('ลูกค้าหลักปีนี้', null, list(E.top_customers, x => row({ lead: h('div', { class: 'avatar', text: initial(x.name) }), t: x.name, d: x.count + ' งานที่อนุมัติ', r: h('b', { class: 'money', text: baht(x.value) }) }), 'ยังไม่มียอดขายปีนี้'))));
   m.appendChild(h('div', { class: 'section-t', text: 'ความคืบหน้าจากหน้างาน' }));
-  m.appendChild(card('อัปเดตงานล่าสุด', (E.updates || []).length + '', list(E.updates, feedRow, 'ยังไม่มีการอัปเดตงาน — ช่างอัปเดตได้จากหน้า งานของฉัน')));
+  m.appendChild(h('div', { class: 'cols two' },
+    card('อัปเดตงานล่าสุด', (E.updates || []).length + '', list(E.updates, feedRow, 'ยังไม่มีการอัปเดตงาน — ช่างอัปเดตได้จากหน้า งานของฉัน')),
+    questPhotoCard(E.quest_photos || { today: 0, teams: {} }, E.teams || [])));
   m.appendChild(h('div', { class: 'section-t', text: 'ทีม' }));
   m.appendChild(card('ภาระงานแต่ละทีม', E.teams.length + ' ทีม', E.teams.length ? teamRows(E.teams) : empty('ยังไม่ได้จัดทีม — ตั้งหัวหน้า/ลูกน้องได้ที่หลังบ้าน → ทีมงาน & บัญชี')));
 }
 
+function questPhotoCard(Q, teams) {
+  const name = id => { const t = teams.find(x => x.head && x.head.id === id); return t ? 'ทีม' + t.head.name : 'ยังไม่มีทีม'; };
+  const rows = Object.keys(Q.teams).sort((a, b) => Q.teams[b] - Q.teams[a]);
+  return card('รูปเควสวันนี้', Q.today + ' รูป', h('div', null,
+    rows.length ? h('ul', { class: 'list' }, rows.map(k => h('li', null, row({ href: '#/photos/' + S.home.today + '/1d/' + k, lead: h('div', { class: 'avatar' }, icon('image')), t: name(k), r: h('b', { text: Q.teams[k] + ' รูป' }) }))))
+      : empty('วันนี้ยังไม่มีรูปจากเควส'),
+    h('div', { class: 'card-b' }, h('a', { class: 'btn sm', href: '#/photos', 'data-act': 'photo-wall' }, icon('image'), 'ดูรูปเควสทุกทีม'))));
+}
 function feedRow(u) {
   return row({ href: '#/job/' + encodeURIComponent(u.project_id), lead: h('div', { class: 'avatar', text: initial(u.by) }), t: u.project_name,
     d: (u.by || '-') + ' · ' + ago(u.at), u: h('div', { class: 'u' }, u.status_to ? h('b', { text: u.status_from + ' → ' + u.status_to }) : null, u.status_to && u.note ? ' · ' : '', u.note) });
@@ -976,6 +989,34 @@ async function setTaskStatus(btn, t, status) {
     finally { btn.disabled = false; btn.textContent = was; }
     toast(status === 'เสร็จ' ? 'เยี่ยม! แจ้งหัวหน้าแล้ว' + (photos.length ? ' พร้อมรูป ' + photos.length + ' รูป' : '') : status === 'ยกเลิก' ? 'ยกเลิกงานแล้ว' : 'เริ่มทำแล้ว'); await refresh();
   } catch (e) { toast(e.message); }
+}
+
+/* ---------- รูปเควสทุกทีม (ผู้บริหาร) ---------- */
+async function viewQuestPhotos(args, alive) {
+  if (!has('exec:view')) { location.hash = '#/me'; return; }
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : S.home.today, range = args[1] === '7d' ? '7d' : '1d', team = /^[\w-]{1,12}$/.test(args[2] || '') ? args[2] : '';
+  const go = (d, r, t) => { location.hash = '#/photos/' + (d || day) + '/' + (r || range) + (t ? '/' + t : ''); };
+  setTop('รูปเควสทุกทีม', 'กำลังโหลด…');
+  const W = await api('GET', '/api/app/quest-photos?date=' + day + '&range=' + range + (team ? '&team=' + encodeURIComponent(team) : ''));
+  if (!alive()) return;
+  setTop('รูปเควสทุกทีม', range === '7d' ? thDate(W.from) + ' – ' + thDate(W.date) : thDate(W.date));
+  const m = clear(shell.main), shift = n => go(new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10), range, team);
+  m.appendChild(h('div', { class: 'daynav' },
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'วันก่อน', onclick: () => shift(range === '7d' ? -7 : -1), text: '‹' }),
+    h('input', { type: 'date', value: day, 'aria-label': 'วันที่', onchange: ev => { if (ev.currentTarget.value) go(ev.currentTarget.value, range, team); } }),
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'วันถัดไป', onclick: () => shift(range === '7d' ? 7 : 1), text: '›' }),
+    h('div', { class: 'seg', style: { margin: '0' }, role: 'group' }, [['1d', 'วันเดียว'], ['7d', '7 วัน']].map(([k, t]) => h('button', { type: 'button', class: k === range ? 'on' : null, 'data-range': k, onclick: () => go(day, k, team), text: t })))));
+  m.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'ทีม' },
+    h('button', { class: 'chip' + (team ? '' : ' on'), type: 'button', 'data-team': '', onclick: () => go(day, range, ''), text: 'ทุกทีม' }),
+    W.teams.map(t => h('button', { class: 'chip' + (team === t.id ? ' on' : ''), type: 'button', 'data-team': t.id, onclick: () => go(day, range, t.id), text: t.name + ' · ' + t.photos }))));
+  if (W.total > W.shown) m.appendChild(h('div', { class: 'alert', style: { background: 'var(--warn-soft)', color: 'var(--warn)' }, text: 'มีรูป ' + W.total + ' รูป แสดงรูปย่อ ' + W.shown + ' รูปแรก — เลือกทีมหรือวันเดียวเพื่อดูครบ' }));
+  if (!W.items.length) { m.appendChild(card('รูปเควส', '0 รูป', empty('ยังไม่มีรูปจากเควสในช่วงนี้ — รูปมาจากลูกทีมตอนกด "เสร็จแล้ว" ในเควส'))); return; }
+  m.appendChild(h('div', { class: 'wall' }, W.items.map(i => h('section', { class: 'card', 'data-quest': i.task_id },
+    h('div', { class: 'card-h' }, h('h3', { text: i.title }), h('span', { class: 'count', text: i.photos.length + ' รูป' })),
+    h('div', { class: 'card-b' },
+      h('div', { class: 'qm', style: { margin: '0 0 8px', fontSize: '13px', color: 'var(--ink-3)' }, text: [i.employee_name, i.team_name, range === '7d' ? thDate(i.date) : '', i.status === 'เสร็จ' && i.done_at ? 'เสร็จ ' + ago(i.done_at) : i.status, i.given_by ? 'มอบโดย ' + i.given_by : ''].filter(Boolean).join(' · ') }),
+      i.note ? h('div', { class: 'qd', style: { margin: '0 0 8px' }, text: '✎ ' + i.note }) : null,
+      h('div', { class: 'ph-grid' }, i.photos.map(ph => ph.thumb ? thumbBtn(ph) : h('button', { class: 'ph', type: 'button', 'data-photo': ph.id, onclick: () => showPhoto(ph) }, h('span', { class: 'muted', style: { fontSize: '12px' }, text: 'แตะเพื่อดู' })))))))));
 }
 
 /* ---------- งานประจำวัน: หัวหน้ามอบ Job Description ให้ลูกทีม ---------- */

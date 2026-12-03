@@ -127,6 +127,7 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await snap(p, 'exec', true);
       await go(p, '#/team/E-0005'); await snap(p, 'exec-team', true);
       await go(p, '#/dash'); await snap(p, 'dash', true);
+      await go(p, '#/photos'); await p.waitForSelector('.wall .ph img'); await snap(p, 'photo-wall', true);
       await ctx.close();
     }
     { const { p, ctx } = await signIn('manager', PHONE); await snap(p, 'exec-phone'); await ctx.close(); }

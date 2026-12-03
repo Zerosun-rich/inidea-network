@@ -454,7 +454,26 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       ok('head cancels a quest', g.call('find_', 'tasks', 'id', third).status === 'ยกเลิก');
       await hp2.screenshot({ path: path.join(SHOTS, 'golive-quests-head.png'), fullPage: true });
       ok('quest page: no sideways scroll on a phone', await noSideScroll(hp2));
+      await hp2.evaluate(() => { location.hash = '#/photos'; }); await hp2.waitForFunction(() => location.hash === '#/me', null, { timeout: 8000 }).catch(() => {});
+      ok('a head cannot open the every-team photo page (sent to งานของฉัน)', (await hp2.evaluate(() => location.hash)) === '#/me');
       await hc2.close();
+
+      // ผู้บริหาร: รูปเควสทุกทีม
+      const { p: ep, ctx: ec } = await signIn('owner-photos', 'owner', OWNER_PW);
+      ok('executive overview: "รูปเควสวันนี้" counts the team\'s photo', (await mainText(ep)).includes('รูปเควสวันนี้') && (await mainText(ep)).includes('ทีมช่างใหญ่ หัวหน้า'));
+      await ep.click('a[data-act=photo-wall]'); await ep.waitForFunction(() => location.hash === '#/photos'); await settle(ep);
+      ok('every-team page: the quest, the person, the team, the photo', (await mainText(ep)).includes('ส่งรูปหน้างานก่อนเที่ยง') && (await mainText(ep)).includes('ช่างน้อย ลูกน้อง · ทีมช่างใหญ่ หัวหน้า')
+        && (await ep.locator('.wall .ph img').count()) === 1);
+      await ep.click('.chips [data-team="' + eHead + '"]'); await ep.waitForFunction(h => location.hash.endsWith(h), '/' + eHead); await settle(ep);
+      ok('team filter keeps the team\'s photo', (await ep.locator('.wall .ph img').count()) === 1 && (await ep.getAttribute('.chips [data-team="' + eHead + '"]', 'class')).includes('on'));
+      await ep.click('[data-range="7d"]'); await settle(ep);
+      ok('7-day view', (await ep.evaluate(() => location.hash)).includes('/7d/'));
+      await ep.click('.wall .ph'); await ep.waitForSelector('dialog .ph-full img');
+      ok('executive opens any team\'s quest photo full size', true);
+      await ep.click('dialog button:has-text("ปิด")');
+      await ep.screenshot({ path: path.join(SHOTS, 'golive-photo-wall.png'), fullPage: true });
+      ok('photo page: no sideways scroll on a phone', await noSideScroll(ep));
+      await ec.close();
     }
     { // executive sees the day
       const { p, ctx } = await signIn('owner', 'owner', OWNER_PW, DESK);
