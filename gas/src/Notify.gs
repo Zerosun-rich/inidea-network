@@ -146,12 +146,12 @@ function jobUpdate_(a, id, input) {
 const PHOTO_KINDS_ = ['ก่อนเริ่ม', 'ระหว่างทำ', 'หลังเสร็จ'], PHOTO_FOR_ = { 'กำลังติดตั้ง': 'ก่อนเริ่ม', 'ส่งมอบ': 'หลังเสร็จ' }, PHOTO_MAX_ = 6;
 const photoCount_ = list => { if (!list.length) return ''; const c = {}; list.forEach(x => { c[x.kind] = (c[x.kind] || 0) + 1; }); return ' · รูป ' + Object.keys(c).map(k => k + ' ' + c[k]).join(', '); };
 /** Photos as the page sends them: { kind, image: data URL (≤1600 px, re-encoded on the phone), thumb: data URL (≤360 px) }. */
-function cleanPhotos_(list) {
+function cleanPhotos_(list, forceKind) {
   if (list == null) return [];
   if (!Array.isArray(list)) fail_('รูปไม่ถูกต้อง');
   if (list.length > PHOTO_MAX_) fail_('แนบรูปได้ครั้งละไม่เกิน ' + PHOTO_MAX_ + ' รูป');
   return list.map((x, i) => {
-    const kind = oneOf_(x && x.kind, PHOTO_KINDS_, 'ประเภทรูป (รูปที่ ' + (i + 1) + ')');
+    const kind = forceKind || oneOf_(x && x.kind, PHOTO_KINDS_, 'ประเภทรูป (รูปที่ ' + (i + 1) + ')');
     const img = decodeImage_(x.image), thumb = decodeImage_(x.thumb || x.image);
     return { kind: kind, img: img, thumb: thumb };
   });
@@ -161,12 +161,12 @@ function photoFolder_(projectId) {
   return it.hasNext() ? it.next() : root.createFolder(projectId);
 }
 const extOf_ = mime => mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
-function savePhotos_(a, projectId, updateId, shots) {
+function savePhotos_(a, projectId, updateId, shots, folderIn) {
   if (!shots.length) return [];
-  const folder = photoFolder_(projectId), day = bkkDate_(), at = nowIso_(), out = [];
+  const folder = folderIn || photoFolder_(projectId), day = bkkDate_(), at = nowIso_(), out = [];
   try {
     shots.forEach((s, i) => {
-      const pid = 'PH' + Date.now().toString(36) + i.toString(36) + Math.floor(Math.random() * 1296).toString(36), name = projectId + ' ' + s.kind + ' ' + day + ' ' + pid;
+      const pid = 'PH' + Date.now().toString(36) + i.toString(36) + Math.floor(Math.random() * 1296).toString(36), name = (projectId || updateId) + ' ' + s.kind + ' ' + day + ' ' + pid;
       const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(s.img.b64), s.img.mime, name + extOf_(s.img.mime)));
       const th = folder.createFile(Utilities.newBlob(Utilities.base64Decode(s.thumb.b64), s.thumb.mime, name + ' (ย่อ)' + extOf_(s.thumb.mime)));
       out.push({ id: pid, at: at, project_id: projectId, update_id: updateId, kind: s.kind, file_id: file.getId(), thumb_id: th.getId(), user_id: a.userId, employee_id: a.employeeId || '' });
@@ -178,7 +178,8 @@ const dataUrlOf_ = fileId => { const b = DriveApp.getFileById(fileId).getBlob();
 /** The full photo, for whoever may see the job. */
 function jobPhoto_(a, photoId) {
   const ph = find_('photos', 'id', photoId) || fail_('ไม่พบรูป', 404);
-  jobUpdates_(a, ph.project_id, true); // same visibility as the job
+  if (ph.kind === QUEST_KIND_) seesTask_(a, find_('tasks', 'id', ph.update_id) || fail_('ไม่พบรูป', 404)); // the person and their หัวหน้า / executives
+  else jobUpdates_(a, ph.project_id, true); // same visibility as the job
   try { return { id: ph.id, kind: ph.kind, image: dataUrlOf_(ph.file_id) }; } catch (e) { fail_('รูปนี้ถูกลบออกจาก Drive แล้ว', 404); }
 }
 const mine_ = (a, empId) => !!a.employeeId && a.employeeId === empId;
@@ -204,7 +205,7 @@ function jobUpdates_(a, id, checkOnly) {
     owner_id: p.owner_id || '', owner_name: owner ? owner.name : '', coordinator: p.coordinator || '', site_phone: String(p.site_phone || ''), map_link: p.map_link || '' },
     updates: updatesOut_(5000).filter(u => u.project_id === id).slice(0, 50),
     photo_rule: settings_().job_photos !== '0',
-    photos: rows_('photos').filter(x => x.project_id === id).slice(-30).reverse().map(x => {
+    photos: rows_('photos').filter(x => x.project_id === id && x.kind !== QUEST_KIND_).slice(-30).reverse().map(x => {
       let thumb = ''; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (e) { /* removed from Drive */ }
       return { id: x.id, at: x.at, kind: x.kind, update_id: x.update_id, thumb: thumb };
     }) };

@@ -242,6 +242,7 @@ dialog .df { padding: 0 18px 16px; display: flex; gap: 8px; justify-content: fle
 .ba-t { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
 .ba .ph { aspect-ratio: 4 / 3; width: 100%; }
 .ba-empty { aspect-ratio: 4 / 3; border: 1px dashed var(--line-strong); border-radius: 10px; display: grid; place-items: center; color: var(--ink-3); font-size: 13px; }
+dialog.quest-dialog .ph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 0; }
 dialog.ph-dialog { width: min(720px, calc(100% - 24px)); }
 .ph-full img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 8px; display: block; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -901,11 +902,12 @@ function questItem(t, opt) {
     if (t.status === 'รอทำ') acts.push(h('button', { class: 'btn sm', type: 'button', 'data-act': 'task-start', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'กำลังทำ'), text: 'เริ่มทำ' }));
     acts.push(h('button', { class: 'btn sm good', type: 'button', 'data-act': 'task-done', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'เสร็จ'), text: 'เสร็จแล้ว' }));
   }
+  if (t.photos) acts.push(h('button', { class: 'btn sm', type: 'button', 'data-act': 'task-photos', 'data-id': t.id, onclick: () => showTaskPhotos(t) }, icon('image'), 'ดูรูป (' + t.photos + ')'));
   if (opt.giver && !done) acts.push(h('button', { class: 'btn sm danger', type: 'button', 'data-act': 'task-cancel', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'ยกเลิก'), text: 'ยกเลิก' }));
   return h('div', { class: 'quest' + (done ? ' done' : t.status === 'กำลังทำ' ? ' doing' : ''), 'data-task': t.id },
     h('div', { class: 'qbox', 'aria-hidden': 'true', text: done ? '✓' : '' }),
     h('div', { style: { minWidth: '0' } },
-      h('div', { class: 'qt' }, t.priority === 'ด่วน' ? [pill('ด่วน', 'bad'), ' '] : null, t.title),
+      h('div', { class: 'qt' }, t.priority === 'ด่วน' ? [pill('ด่วน', 'bad'), ' '] : null, t.need_photo && !done ? [pill('ต้องแนบรูป', 'warn'), ' '] : null, t.title),
       t.detail ? h('div', { class: 'qd', text: t.detail }) : null,
       h('div', { class: 'qm', text: [opt.mine ? (t.given_by ? 'จาก ' + t.given_by : '') : '', t.project_id ? t.project_id + ' ' + t.project_name : '', late ? 'ค้างจาก ' + thDate(t.date) : '',
         t.status === 'กำลังทำ' ? 'กำลังทำ' : '', done && t.done_at ? 'เสร็จ ' + ago(t.done_at) : ''].filter(Boolean).join(' · ') }),
@@ -920,13 +922,59 @@ function questCard(tasks) {
   const today = tasks.filter(t => t.date === S.home.today), done = today.filter(t => t.status === 'เสร็จ').length;
   return card('เควสวันนี้', null, h('div', null, questBar(done, today.length), h('div', { class: 'list' }, tasks.map(t => questItem(t, { mine: true })))));
 }
+/** "เสร็จแล้ว": a note to the head and photos from the camera or the album (resized on the phone), sent together. */
+function questDoneDialog(t) {
+  return new Promise(resolve => {
+    const attached = [], MAX = 4;
+    const err = h('div', { class: 'alert hidden', role: 'alert' }), grid = h('div', { class: 'ph-grid' }), working = h('div', { class: 'muted hidden', style: { fontSize: '13px' }, text: 'กำลังย่อรูป…' });
+    const note = h('textarea', { name: 'answer', id: 'quest-note', rows: '3', maxlength: '500', placeholder: 'เช่น ครบตามใบเบิก / เปลี่ยนหัว RJ45 ไป 4 ตัว' });
+    const draw = () => { clear(grid); attached.forEach((a, i) => grid.appendChild(h('div', { class: 'ph' }, h('img', { src: a.thumb, alt: 'รูปที่ ' + (i + 1) }),
+      h('button', { class: 'ph-x', type: 'button', 'aria-label': 'เอารูปนี้ออก', onclick: () => { attached.splice(i, 1); draw(); }, text: '×' })))); };
+    const pickF = async input => {
+      const files = Array.from(input.files || []).slice(0, Math.max(0, MAX - attached.length)); input.value = '';
+      if (!files.length) { if (attached.length >= MAX) toast('แนบรูปได้ไม่เกิน ' + MAX + ' รูป'); return; }
+      working.classList.remove('hidden'); okBtn.disabled = true;
+      try { for (const f of files) attached.push({ image: await shrink(f, 1600, 0.82), thumb: await shrink(f, 360, 0.7) }); }
+      catch (e) { toast(e.message); } finally { working.classList.add('hidden'); okBtn.disabled = false; draw(); }
+    };
+    const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'visually-hidden', id: 'quest-camera', onchange: ev => pickF(ev.currentTarget) });
+    const alb = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'visually-hidden', id: 'quest-album', onchange: ev => pickF(ev.currentTarget) });
+    const okBtn = h('button', { class: 'btn good', type: 'button', 'data-ok': '1', onclick: () => {
+      if (t.need_photo && !attached.length && !t.photos) { err.textContent = 'หัวหน้าขอให้แนบรูปงานนี้ — ถ่ายรูปอย่างน้อย 1 รูป'; err.classList.remove('hidden'); return; }
+      d.close(); resolve({ note: note.value.trim(), photos: attached.slice() });
+    }, text: 'เสร็จแล้ว' });
+    const d = h('dialog', { class: 'quest-dialog' },
+      h('div', { class: 'dh', text: 'เสร็จแล้ว: ' + t.title }),
+      h('div', { class: 'db' }, err,
+        h('label', { class: 'f', for: 'quest-note' }, 'บันทึกถึงหัวหน้า (ถ้ามี)', note),
+        h('div', { class: 'f-label', text: t.need_photo ? 'รูปงาน (ต้องแนบอย่างน้อย 1 รูป)' : 'รูปงาน (ถ้ามี · ไม่เกิน ' + MAX + ' รูป)' }),
+        h('div', { class: 'ph-actions' }, cam, alb, h('label', { class: 'btn sm', for: 'quest-camera', 'data-act': 'quest-camera' }, icon('camera'), 'ถ่ายรูป'),
+          h('label', { class: 'btn sm', for: 'quest-album' }, icon('image'), 'อัลบั้ม')),
+        working, grid),
+      h('div', { class: 'df' }, h('button', { class: 'btn', type: 'button', onclick: () => { d.close(); resolve(null); }, text: 'ยกเลิก' }), okBtn));
+    d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+    d.addEventListener('cancel', () => resolve(null));
+    document.body.appendChild(d); d.showModal(); note.focus();
+  });
+}
+async function showTaskPhotos(t) {
+  const box = h('div', { class: 'ph-grid' }, h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังโหลดรูป…'));
+  const d = h('dialog', null, h('div', { class: 'dh', text: 'รูปงาน: ' + t.title }), h('div', { class: 'db' }, box),
+    h('div', { class: 'df' }, h('button', { class: 'btn', type: 'button', onclick: () => d.close(), text: 'ปิด' })));
+  d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+  document.body.appendChild(d); d.showModal();
+  try { const list = await api('GET', '/api/app/tasks/' + encodeURIComponent(t.id) + '/photos'); clear(box); list.forEach(ph => box.appendChild(thumbBtn(ph))); if (!list.length) box.appendChild(empty('ไม่มีรูป')); }
+  catch (e) { clear(box).appendChild(h('div', { class: 'alert', text: e.message })); }
+}
 async function setTaskStatus(btn, t, status) {
-  let note;
-  if (status === 'เสร็จ') { note = await ask('เสร็จแล้ว: ' + t.title, { input: 'บันทึกถึงหัวหน้า (ถ้ามี)', ok: 'เสร็จแล้ว', placeholder: 'เช่น ครบตามใบเบิก / เปลี่ยนหัว RJ45 ไป 4 ตัว' }); if (note === null) return; }
+  let note, photos = [];
+  if (status === 'เสร็จ') { const r = await questDoneDialog(t); if (!r) return; note = r.note; photos = r.photos; }
   if (status === 'ยกเลิก' && !await ask('ยกเลิกงาน "' + t.title + '" ของ ' + t.employee_name + '?', { ok: 'ยกเลิกงาน', danger: true })) return;
   try {
-    await busy(btn, () => api('POST', '/api/app/tasks/' + encodeURIComponent(t.id), Object.assign({ status: status }, typeof note === 'string' && note ? { note: note } : {})));
-    toast(status === 'เสร็จ' ? 'เยี่ยม! แจ้งหัวหน้าแล้ว' : status === 'ยกเลิก' ? 'ยกเลิกงานแล้ว' : 'เริ่มทำแล้ว'); await refresh();
+    const was = btn.textContent; btn.disabled = true; btn.textContent = photos.length ? 'กำลังส่งรูป…' : 'กำลังบันทึก…';
+    try { await api('POST', '/api/app/tasks/' + encodeURIComponent(t.id), Object.assign({ status: status }, typeof note === 'string' && note ? { note: note } : {}, photos.length ? { photos: photos } : {})); }
+    finally { btn.disabled = false; btn.textContent = was; }
+    toast(status === 'เสร็จ' ? 'เยี่ยม! แจ้งหัวหน้าแล้ว' + (photos.length ? ' พร้อมรูป ' + photos.length + ' รูป' : '') : status === 'ยกเลิก' ? 'ยกเลิกงานแล้ว' : 'เริ่มทำแล้ว'); await refresh();
   } catch (e) { toast(e.message); }
 }
 
@@ -958,7 +1006,7 @@ async function viewTasks(args, alive) {
   // "เลือกทั้งทีม": every ลูกทีม (not oneself); again = clear
   const others = boxes.filter((b, i) => !B.people[i].is_me), pickAll = others.length ? others : boxes;
   const allBtn = h('button', { class: 'btn sm', type: 'button', 'data-act': 'all', onclick: () => { const on = !pickAll.every(b => b.checked); boxes.forEach(b => { b.checked = on && pickAll.indexOf(b) >= 0; }); }, text: 'เลือกทั้งทีม' });
-  const keep = h('input', { type: 'checkbox', id: 'task-keep' });
+  const keep = h('input', { type: 'checkbox', id: 'task-keep' }), needPhoto = h('input', { type: 'checkbox', id: 'task-photo' });
   const chips = h('div', { class: 'chips' }, B.templates.length ? B.templates.map(x => h('span', { class: 'chip', role: 'button', tabindex: '0', 'data-template': x.id, onclick: ev => { if (ev.target.classList.contains('x')) return; title.value = x.title; detail.value = x.detail; prio = x.priority; drawPrio(); title.focus(); } },
     x.title, x.mine || has('exec:view') ? h('button', { class: 'x', type: 'button', 'aria-label': 'ลบแบบงาน ' + x.title, onclick: async () => { if (!await ask('ลบแบบงาน "' + x.title + '"?', { ok: 'ลบ', danger: true })) return; try { await api('DELETE', '/api/app/task-templates/' + encodeURIComponent(x.id)); route(); } catch (e) { toast(e.message); } }, text: '×' }) : null))
     : h('span', { class: 'muted', style: { fontSize: '13px' }, text: 'ยังไม่มีแบบงาน — ติ๊ก "บันทึกเป็นแบบงาน" ตอนมอบงาน เพื่อใช้ซ้ำวันหลัง' }));
@@ -969,7 +1017,7 @@ async function viewTasks(args, alive) {
     if (!title.value.trim()) { err.textContent = 'พิมพ์ชื่องาน'; err.classList.remove('hidden'); return; }
     if (!emps.length) { err.textContent = 'เลือกคนที่จะทำงานนี้อย่างน้อย 1 คน'; err.classList.remove('hidden'); return; }
     try {
-      const r = await busy(btn, () => api('POST', '/api/app/tasks', { date: day, title: title.value, detail: detail.value, priority: prio, project_id: proj.value, employees: emps, save_template: keep.checked, token: token }));
+      const r = await busy(btn, () => api('POST', '/api/app/tasks', { date: day, title: title.value, detail: detail.value, priority: prio, project_id: proj.value, employees: emps, save_template: keep.checked, need_photo: needPhoto.checked, token: token }));
       toast('มอบงานให้ ' + r.count + ' คนแล้ว · แจ้งเตือนแล้ว'); S.home = null; route();
     } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
   } }, h('div', { class: 'card-h' }, h('h3', { text: 'มอบงาน (Job Description)' }), h('span', { class: 'count', text: thDate(day) })),
@@ -980,6 +1028,7 @@ async function viewTasks(args, alive) {
       h('div', { class: 'f-label', text: 'ความสำคัญ' }), prioSeg,
       h('label', { class: 'f', for: 'task-project' }, 'โครงการ (ถ้ามี)', proj),
       h('div', { class: 'switch', style: { marginBottom: '6px' } }, h('div', { class: 'f-label', style: { margin: '0' }, text: 'มอบให้' }), allBtn), people,
+      h('label', { class: 'check', for: 'task-photo' }, needPhoto, 'ต้องแนบรูปตอนเสร็จ'),
       h('label', { class: 'check', for: 'task-keep' }, keep, 'บันทึกเป็นแบบงาน ใช้ซ้ำวันหลัง'),
       btn));
   // the team's board

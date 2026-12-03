@@ -411,7 +411,7 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await hp.click('[data-template]'); 
       ok('a job description chip fills the form', (await hp.inputValue('#task-title')) === 'เช็กของบนรถช่างก่อนออกงาน');
       await hp.fill('#task-title', 'ส่งรูปหน้างานก่อนเที่ยง'); await hp.fill('#task-detail', '');
-      await hp.locator('.people input').nth(1).check();
+      await hp.locator('.people input').nth(1).check(); await hp.check('#task-photo');
       await hp.click('form button[type=submit]'); await toast(hp); await settle(hp);
       await hc.close();
 
@@ -425,15 +425,33 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await p.click('button[data-act=task-done][data-id="' + first + '"]'); await p.fill('dialog textarea', 'ครบตามใบเบิก'); await p.click('dialog button[data-ok]');
       await toast(p); await settle(p);
       ok('done with a note → 1/2', g.call('find_', 'tasks', 'id', first).status === 'เสร็จ' && (await p.textContent('.qhead .qn')) === 'สำเร็จ 1/2');
+      const second0 = g.call('rows_', 'tasks').find(t => t.title === 'ส่งรูปหน้างานก่อนเที่ยง').id;
+      ok('the quest that needs a photo says so', (await p.locator('[data-task="' + second0 + '"] .pill', { hasText: 'ต้องแนบรูป' }).count()) === 1);
+      await p.click('button[data-act=task-done][data-id="' + second0 + '"]'); await p.click('dialog button[data-ok]');
+      ok('done without the required photo is stopped in the box', (await p.textContent('dialog .alert')).includes('แนบรูป') && g.call('find_', 'tasks', 'id', second0).status === 'รอทำ');
+      await p.setInputFiles('#quest-camera', await photoFile(p, 'งานเสร็จ')); await p.waitForSelector('dialog .ph-grid .ph img');
+      await p.fill('dialog textarea', 'ส่งรูปแล้ว'); await p.click('dialog button[data-ok]'); await toast(p); await settle(p);
+      ok('done with a photo → 2/2, photo kept with the quest', g.call('find_', 'tasks', 'id', second0).status === 'เสร็จ' && (await p.textContent('.qhead .qn')) === 'ครบทุกงาน ✓'
+        && g.call('rows_', 'photos').filter(x => x.kind === 'เควส' && x.update_id === second0).length === 1);
+      await p.click('button[data-act=task-photos][data-id="' + second0 + '"]'); await p.waitForSelector('dialog .ph img');
+      ok('the person can look at the photo they sent', true);
+      await p.click('dialog button:has-text("ปิด")');
       await ctx.close();
 
       const { p: hp2, ctx: hc2 } = await signIn('head-quests2', 'head', PW.head);
       ok('head is told the quest is done, with the note and what is left', /งานเสร็จแล้ว: เช็กของบนรถช่าง/.test(JSON.stringify(api(await hp2.evaluate(() => localStorage.getItem('ini-token')), 'GET', '/api/app/notices').data)));
       await go(hp2, '#/tasks');
-      ok('head board shows ✓ and 1/2 for the ลูกน้อง', (await mainText(hp2)).includes('สำเร็จ 1/2') && (await hp2.locator('.quest.done').count()) === 1);
+      ok('head board shows ✓✓ and 2/2 for the ลูกน้อง', (await mainText(hp2)).includes('สำเร็จ 2/2') && (await hp2.locator('.quest.done').count()) === 2);
       const second = g.call('rows_', 'tasks').find(t => t.title === 'ส่งรูปหน้างานก่อนเที่ยง').id;
-      await hp2.click('button[data-act=task-cancel][data-id="' + second + '"]'); await hp2.click('dialog button[data-ok]'); await toast(hp2);
-      ok('head cancels a quest', g.call('find_', 'tasks', 'id', second).status === 'ยกเลิก');
+      await hp2.click('button[data-act=task-photos][data-id="' + second + '"]'); await hp2.waitForSelector('dialog .ph img');
+      await hp2.click('dialog .ph'); await hp2.waitForSelector('dialog .ph-full img');
+      ok('head opens the photo the ลูกน้อง sent, full size', true);
+      await hp2.click('dialog.ph-dialog button:has-text("ปิด")'); await hp2.click('dialog button:has-text("ปิด")');
+      await hp2.fill('#task-title', 'งานที่จะยกเลิก'); await hp2.locator('.people input').nth(1).check();
+      await hp2.click('form button[type=submit]'); await toast(hp2); await settle(hp2);
+      const third = g.call('rows_', 'tasks').find(t => t.title === 'งานที่จะยกเลิก').id;
+      await hp2.click('button[data-act=task-cancel][data-id="' + third + '"]'); await hp2.click('dialog button[data-ok]'); await toast(hp2);
+      ok('head cancels a quest', g.call('find_', 'tasks', 'id', third).status === 'ยกเลิก');
       await hp2.screenshot({ path: path.join(SHOTS, 'golive-quests-head.png'), fullPage: true });
       ok('quest page: no sideways scroll on a phone', await noSideScroll(hp2));
       await hc2.close();

@@ -77,6 +77,7 @@ const ROUTES_ = [
   route_('GET', '/api/app/tasks/mine', 'dash:view', x => myTasks_(x.a)),
   route_('POST', '/api/app/tasks', 'dash:view', x => createTasks_(x.a, x.b)),
   route_('POST', '/api/app/tasks/:id', 'dash:view', x => setTask_(x.a, x.p.id, x.b)),
+  route_('GET', '/api/app/tasks/:id/photos', 'dash:view', x => taskPhotos_(x.a, x.p.id)),
   route_('POST', '/api/app/task-templates', 'dash:view', x => saveTaskTemplate_(x.a, x.b)),
   route_('DELETE', '/api/app/task-templates/:id', 'dash:view', x => deleteTaskTemplate_(x.a, x.p.id)),
   route_('GET', '/api/app/notices', 'dash:view', x => myNotices_(x.a, x.q.count === '1' ? 0 : 50)),

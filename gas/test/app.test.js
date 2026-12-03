@@ -255,3 +255,42 @@ test('งานประจำวัน: a head gives the day\'s quests to their
   assert.ok(api(login('tech'), 'GET', '/api/app/notices').data.items.some(n => /^งานประจำวันค้าง 1 งาน/.test(n.title)), 'yesterday\'s open quest → reminder');
   assert.ok(g.call('rows_', 'audit').some(x => x.action === 'มอบงานประจำวัน'));
 });
+
+test('เควส + รูป: the person sends photos when a quest is done; the head may require one; only they two see them', () => {
+  const { g, api, login } = boot();
+  const t = { head: login('tech'), tech2: login('tech2'), stock: login('stock'), owner: login('owner'), sales: login('sales') };
+  const today = g.call('bkkDate_');
+  api(t.head, 'POST', '/api/app/tasks', { date: today, employees: ['E-0006'], title: 'ถ่ายรูปตู้ Rack หลังจัดสาย', need_photo: true, project_id: 'P-0001' });
+  api(t.head, 'POST', '/api/app/tasks', { date: today, employees: ['E-0006'], title: 'ล้างรถช่าง' });
+  const mine = api(t.tech2, 'GET', '/api/app/tasks/mine').data, rack = mine.find(x => x.title.startsWith('ถ่ายรูป')), wash = mine.find(x => x.title === 'ล้างรถช่าง');
+  assert.equal(rack.need_photo, true); assert.equal(wash.need_photo, false);
+  // required photo
+  let r = api(t.tech2, 'POST', '/api/app/tasks/' + rack.id, { status: 'เสร็จ', note: 'จัดสายแล้ว' });
+  assert.equal(r.status, 400); assert.match(r.data.error, /แนบรูป/);
+  assert.equal(g.call('find_', 'tasks', 'id', rack.id).status, 'รอทำ', 'not done without the photo');
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + rack.id, { status: 'เสร็จ', photos: Array(5).fill(photo('x')) }).status, 400, 'at most 4');
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + rack.id, { status: 'เสร็จ', photos: [{ image: 'data:image/jpeg;base64,AAAA' }] }).status, 400, 'real JPEG only');
+  assert.equal(api(t.head, 'POST', '/api/app/tasks/' + rack.id, { photos: [photo('x')] }).status, 403, 'only the person sends photos');
+  r = api(t.tech2, 'POST', '/api/app/tasks/' + rack.id, { status: 'เสร็จ', note: 'จัดสายแล้ว', photos: [photo('x'), photo('x')] });
+  assert.equal(r.status, 200); assert.equal(r.data.photos, 2);
+  // optional photo: done without, or with one
+  assert.equal(api(t.tech2, 'POST', '/api/app/tasks/' + wash.id, { status: 'เสร็จ' }).status, 200, 'no photo needed');
+  const rows = g.call('rows_', 'photos').filter(x => x.kind === 'เควส');
+  assert.equal(rows.length, 2); assert.equal(rows[0].update_id, rack.id); assert.equal(rows[0].project_id, 'P-0001');
+  // the head is told, with the count; the board shows it
+  assert.ok(api(t.head, 'GET', '/api/app/notices').data.items.some(n => n.title === 'งานเสร็จแล้ว: ถ่ายรูปตู้ Rack หลังจัดสาย' && /รูป 2 รูป/.test(n.body)));
+  assert.equal(api(t.head, 'GET', '/api/app/tasks').data.people.find(p => p.id === 'E-0006').tasks.find(x => x.id === rack.id).photos, 2);
+  // who sees them
+  assert.equal(api(t.head, 'GET', '/api/app/tasks/' + rack.id + '/photos').data.length, 2);
+  assert.match(api(t.tech2, 'GET', '/api/app/photos/' + rows[0].id).data.image, /^data:image\/jpeg/);
+  assert.equal(api(t.owner, 'GET', '/api/app/photos/' + rows[0].id).status, 200, 'executive');
+  assert.equal(api(t.stock, 'GET', '/api/app/tasks/' + rack.id + '/photos').status, 404, 'someone else: not found');
+  assert.equal(api(t.sales, 'GET', '/api/app/photos/' + rows[0].id).status, 404, 'seeing the project is not enough');
+  assert.ok(!api(t.owner, 'GET', '/api/app/jobs/P-0001').data.photos.some(x => x.kind === 'เควส'), 'quest photos stay with the quest, not in the job gallery');
+  // without a project: their own dated folder
+  api(t.head, 'POST', '/api/app/tasks', { date: today, employees: ['E-0006'], title: 'ส่งรูปเครื่องมือ' });
+  const tool = api(t.tech2, 'GET', '/api/app/tasks/mine').data.find(x => x.title === 'ส่งรูปเครื่องมือ');
+  api(t.tech2, 'POST', '/api/app/tasks/' + tool.id, { status: 'เสร็จ', photos: [photo('x')] });
+  const f = g.call('rows_', 'photos').find(x => x.update_id === tool.id);
+  assert.ok(f && g.eval(`DriveApp.getFileById(${JSON.stringify(f.file_id)}).getName()`).startsWith(tool.id + ' เควส '), 'named after the quest');
+});

@@ -88,7 +88,7 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       const { p, ctx } = await signIn('tech', PHONE);
       await snap(p, 'head-me');
       await go(p, '#/tasks');
-      await p.click('button[data-act=all]'); await p.fill('#task-title', 'เช็กของบนรถช่างก่อนออกงาน');
+      await p.click('button[data-act=all]'); await p.fill('#task-title', 'เช็กของบนรถช่างก่อนออกงาน'); await p.check('#task-photo');
       await p.fill('#task-detail', '1. นับหัว RJ45 และสาย LAN ให้ตรงใบเบิก\n2. ถ่ายรูปชั้นวางของส่งในอัปเดตงาน'); await p.click('[data-prio="ด่วน"]'); await p.check('#task-keep');
       await snap(p, 'tasks-give', true);
       await p.click('form button[type=submit]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
@@ -107,7 +107,9 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
     { // ลูกน้อง: today's quests
       const { p, ctx } = await signIn('tech2', PHONE);
       const t = await p.locator('button[data-act=task-start]').first(); await t.click(); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p);
-      await p.locator('button[data-act=task-done]').first().click(); await p.fill('dialog textarea', 'ครบตามใบเบิก ถ่ายรูปส่งแล้ว');
+      await p.locator('button[data-act=task-done]').first().click(); await p.fill('dialog textarea', 'ครบตามใบเบิก ถ่ายรูปชั้นวางแล้ว');
+      await p.setInputFiles('#quest-camera', await photoFile(p, 'ชั้นวางของบนรถ')); await p.waitForSelector('dialog .ph-grid .ph img');
+      await p.setInputFiles('#quest-camera', await photoFile(p, 'หัว RJ45 ครบ')); await p.waitForFunction(() => document.querySelectorAll('dialog .ph-grid .ph img').length === 2);
       await snap(p, 'quest-done');
       await p.click('dialog button[data-ok]'); await p.waitForFunction(() => document.querySelector('.toast')); await settle(p); await p.waitForTimeout(3600);
       await snap(p, 'quests');

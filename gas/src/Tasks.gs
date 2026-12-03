@@ -4,7 +4,7 @@
  * The person ticks them off (รอทำ → กำลังทำ → เสร็จ, with a note); the giver is told when a quest is done.
  * Unfinished quests from earlier days stay on the person's list until done or cancelled. Every function ends with "_".
  */
-const TASK_STATUS_ = ['รอทำ', 'กำลังทำ', 'เสร็จ', 'ยกเลิก'], TASK_PRIORITY_ = ['ปกติ', 'ด่วน'], TASK_MAX_PEOPLE_ = 30;
+const TASK_STATUS_ = ['รอทำ', 'กำลังทำ', 'เสร็จ', 'ยกเลิก'], TASK_PRIORITY_ = ['ปกติ', 'ด่วน'], TASK_MAX_PEOPLE_ = 30, QUEST_KIND_ = 'เควส', QUEST_PHOTO_MAX_ = 4;
 const taskOpen_ = t => t.status === 'รอทำ' || t.status === 'กำลังทำ';
 const empById_ = id => id ? find_('employees', 'id', id) : null;
 const activeEmp_ = id => { const e = empById_(id); return e && e.status !== 'พ้นสภาพ' ? e : null; };
@@ -19,15 +19,19 @@ function assignable_(a) {
 }
 const mayAssignTo_ = (a, empId) => assignable_(a).some(e => e.id === empId);
 
-function taskOut_(t, names, projects) {
+/** A quest is seen by its person and by whoever may give them quests (their หัวหน้า, executives); anyone else: not found. */
+function seesTask_(a, t) { if (!((a.employeeId && t.employee_id === a.employeeId) || mayAssignTo_(a, t.employee_id))) fail_('ไม่พบงาน', 404); return t; }
+const questShots_ = () => { const n = {}; rows_('photos').forEach(x => { if (x.kind === QUEST_KIND_) n[x.update_id] = (n[x.update_id] || 0) + 1; }); return n; };
+function taskOut_(t, names, projects, shots) {
   return { id: t.id, date: t.date, employee_id: t.employee_id, employee_name: names[t.employee_id] || t.employee_id, title: t.title, detail: t.detail || '',
     priority: t.priority || 'ปกติ', status: t.status || 'รอทำ', project_id: t.project_id || '', project_name: t.project_id ? projects[t.project_id] || t.project_id : '',
-    given_by: names[t.giver_emp] || t.giver_name || '', done_at: t.done_at || '', note: t.note || '', created_at: t.created_at };
+    given_by: names[t.giver_emp] || t.giver_name || '', done_at: t.done_at || '', note: t.note || '', created_at: t.created_at,
+    need_photo: isTrue_(t.need_photo), photos: shots ? shots[t.id] || 0 : 0 };
 }
 function nameMaps_() {
   const names = {}; rows_('employees').forEach(e => { names[e.id] = e.name; });
   const projects = {}; rows_('projects').forEach(p => { projects[p.id] = p.name; });
-  return { names: names, projects: projects };
+  return { names: names, projects: projects, shots: questShots_() };
 }
 const byTask_ = (x, y) => (y.priority === 'ด่วน') - (x.priority === 'ด่วน') || String(x.date).localeCompare(String(y.date)) || String(x.created_at).localeCompare(String(y.created_at));
 
@@ -36,7 +40,7 @@ function myTasks_(a) {
   if (!a.employeeId) return [];
   const today = bkkDate_(), M = nameMaps_();
   return rows_('tasks').filter(t => t.employee_id === a.employeeId && t.status !== 'ยกเลิก' && (t.date === today || (t.date < today && taskOpen_(t))))
-    .map(t => taskOut_(t, M.names, M.projects)).sort(byTask_);
+    .map(t => taskOut_(t, M.names, M.projects, M.shots)).sort(byTask_);
 }
 /** The giver's board for one day: everyone they may assign to, with their quests and a count. */
 function taskBoard_(a, date) {
@@ -48,7 +52,7 @@ function taskBoard_(a, date) {
   return {
     date: day, today: today,
     people: people.map(e => {
-      const mine = all.filter(t => t.employee_id === e.id).map(t => taskOut_(t, M.names, M.projects)).sort(byTask_);
+      const mine = all.filter(t => t.employee_id === e.id).map(t => taskOut_(t, M.names, M.projects, M.shots)).sort(byTask_);
       return { id: e.id, name: e.name, duty: e.duty || '', is_me: e.id === a.employeeId, lead_id: e.lead_id || '', tasks: mine,
         done: mine.filter(t => t.status === 'เสร็จ' && t.date === day).length, total: mine.filter(t => t.date === day).length, late: mine.filter(t => t.date < day).length };
     }).sort((x, y) => (y.id === head) - (x.id === head) || (y.lead_id === head) - (x.lead_id === head) || String(x.name).localeCompare(String(y.name), 'th')),
@@ -73,7 +77,7 @@ function createTasks_(a, input) {
     if (project_id && !find_('projects', 'id', project_id)) fail_('ไม่พบโครงการ ' + project_id);
     const now = nowIso_(), batch = tid_('B');
     append_('tasks', people.map((id, i) => ({ id: tid_('T') + i.toString(36), batch: batch, date: date, employee_id: id, giver_user: a.userId, giver_emp: a.employeeId || '', giver_name: a.employeeName || a.username,
-      title: title, detail: detail, priority: priority, project_id: project_id, status: 'รอทำ', done_at: '', note: '', created_at: now })));
+      title: title, detail: detail, priority: priority, project_id: project_id, status: 'รอทำ', done_at: '', note: '', created_at: now, need_photo: input.need_photo ? 1 : '' })));
     if (input.save_template) saveTaskTemplate_(a, { title: title, detail: detail, priority: priority });
     audit_(a, 'มอบงานประจำวัน', 'task', batch, date + ' · ' + title + ' → ' + people.join(', '));
     return batch;
@@ -86,6 +90,9 @@ function createTasks_(a, input) {
 /** The person moves their own quest; the giver (or an executive) may also cancel it or change its words. */
 function setTask_(a, id, input) {
   input = input || {};
+  const shots = cleanPhotos_(input.photos, QUEST_KIND_);
+  if (shots.length > QUEST_PHOTO_MAX_) fail_('แนบรูปได้ครั้งละไม่เกิน ' + QUEST_PHOTO_MAX_ + ' รูป');
+  let saved = [];
   const out = withLock_(() => {
     const t = find_('tasks', 'id', id) || fail_('ไม่พบงาน', 404);
     // giver = may assign to this person (their หัวหน้า or an executive); for one's own quest only if one gave it oneself
@@ -100,7 +107,14 @@ function setTask_(a, id, input) {
       if (was === 'ยกเลิก') fail_('งานนี้ถูกยกเลิกแล้ว', 409);
       t.status = st; t.done_at = st === 'เสร็จ' ? nowIso_() : '';
     }
+    if (shots.length && !mine) fail_('คนที่ได้รับงานเป็นคนส่งรูป', 403);
+    if (shots.length && t.status === 'ยกเลิก') fail_('งานนี้ถูกยกเลิกแล้ว', 409);
+    if (t.status === 'เสร็จ' && was !== 'เสร็จ' && isTrue_(t.need_photo) && !shots.length && !rows_('photos').some(x => x.kind === QUEST_KIND_ && x.update_id === id))
+      fail_('งานนี้หัวหน้าขอให้แนบรูปตอนเสร็จ — ถ่ายรูปอย่างน้อย 1 รูป');
     if (input.note !== undefined) t.note = text_(input.note, { max: 500, label: 'บันทึก' });
+    saved = savePhotos_(a, t.project_id || '', id, shots, shots.length && !t.project_id ? questFolder_(t.date) : null);
+    try { if (saved.length) append_('photos', saved); }
+    catch (e) { saved.forEach(x => { try { DriveApp.getFileById(x.file_id).setTrashed(true); DriveApp.getFileById(x.thumb_id).setTrashed(true); } catch (e2) { /* gone */ } }); throw e; }
     if (input.title !== undefined || input.detail !== undefined || input.priority !== undefined || input.date !== undefined) {
       if (!giver) fail_('แก้รายละเอียดได้เฉพาะคนที่มอบงาน', 403);
       if (input.title !== undefined) t.title = text_(input.title, { required: true, max: 120, label: 'ชื่องาน' });
@@ -109,14 +123,27 @@ function setTask_(a, id, input) {
       if (input.date !== undefined) t.date = ymd_(input.date, { required: true, label: 'วันที่' });
     }
     update_('tasks', t);
-    audit_(a, 'อัปเดตงานประจำวัน', 'task', id, t.title + (input.status && was !== t.status ? ' · ' + was + ' → ' + t.status : ''));
+    audit_(a, 'อัปเดตงานประจำวัน', 'task', id, t.title + (input.status && was !== t.status ? ' · ' + was + ' → ' + t.status : '') + (saved.length ? ' · รูป ' + saved.length : ''));
     return { t: Object.assign({}, t), was: was };
   });
   const t = out.t;
   if (t.status === 'เสร็จ' && out.was !== 'เสร็จ') tell_(() => notify_(a, [Number(t.giver_user)], { kind: 'task', title: 'งานเสร็จแล้ว: ' + t.title,
-    body: (a.employeeName || a.username) + (t.note ? ' · ' + t.note : '') + taskDayLeft_(t), link: '#/tasks' }));
+    body: (a.employeeName || a.username) + (t.note ? ' · ' + t.note : '') + (saved.length ? ' · รูป ' + saved.length + ' รูป' : '') + taskDayLeft_(t), link: '#/tasks' }));
   if (t.status === 'ยกเลิก' && out.was !== 'ยกเลิก') tell_(() => notify_(a, [accountOfEmp_(t.employee_id)], { kind: 'task', title: 'ยกเลิกงาน: ' + t.title, body: 'โดย ' + (a.employeeName || a.username), link: '#/me' }));
-  return { id: id, status: t.status };
+  return { id: id, status: t.status, photos: saved.length };
+}
+/** Quest photos without a project: IN IDEA NETWORK/รูปหน้างาน/งานประจำวัน/<วันที่> (private). */
+function questFolder_(date) {
+  const root = folder_('INI_QUEST_PHOTO_FOLDER', ['IN IDEA NETWORK', 'รูปหน้างาน', 'งานประจำวัน']), it = root.getFoldersByName(String(date));
+  return it.hasNext() ? it.next() : root.createFolder(String(date));
+}
+/** Thumbnails of a quest's photos (the full photo: /api/app/photos/:id). */
+function taskPhotos_(a, id) {
+  seesTask_(a, find_('tasks', 'id', id) || fail_('ไม่พบงาน', 404));
+  return rows_('photos').filter(x => x.kind === QUEST_KIND_ && x.update_id === id).map(x => {
+    let thumb = ''; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (e) { /* removed from Drive */ }
+    return { id: x.id, at: x.at, kind: x.kind, thumb: thumb };
+  });
 }
 /** "เหลืออีก 1 งานวันนี้" / "ครบทุกงานวันนี้" for the giver's notice. */
 function taskDayLeft_(t) {

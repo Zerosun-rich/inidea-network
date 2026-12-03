@@ -63,7 +63,7 @@ for (const [mode, m] of Object.entries(MODES)) {
     const me = find_('users', 'username', 'tech2').employee_id, day = bkkDate_();
     createTasks_(head, { date: day, employees: [me], priority: 'ด่วน', project_id: 'P-0001', save_template: true, title: 'เช็กของบนรถช่างก่อนออกงาน', detail: '1. นับหัว RJ45 และสาย LAN ให้ตรงใบเบิก\\n2. ถ่ายรูปชั้นวางของส่งในอัปเดตงาน' });
     createTasks_(head, { date: day, employees: [me], save_template: true, title: 'เดินสาย LAN ชั้น 2 ฝั่งทิศเหนือ', detail: 'ร้อยท่อ 12 จุด ติดป้ายหมายเลขทุกเส้น' });
-    createTasks_(head, { date: day, employees: [me, head.employeeId], title: 'ส่งรูปหน้างานก่อน 16:00', detail: '' });
+    createTasks_(head, { date: day, employees: [me, head.employeeId], title: 'ส่งรูปหน้างานก่อน 16:00', detail: 'ถ่ายรูปจุดที่เดินสายเสร็จวันนี้', need_photo: true });
   }.toString() + ')()');
   try { localStorage.removeItem('ini-token'); } catch (e) { /* private mode */ }
   var call = function (fn, args) {
