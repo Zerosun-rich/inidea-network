@@ -49,10 +49,13 @@ const EXEC = [['owner', 'เจ้าของ'], ['manager', 'ผู้จั�
 const ALL = [['owner', 'เจ้าของ'], ['manager', 'ผู้จัดการ'], ['sales', 'ฝ่ายขาย'], ['stock', 'คลังสินค้า'], ['tech', 'หัวหน้าช่าง'], ['tech2', 'ช่าง (ลูกน้อง)']];
 const copy = (f, dir) => fs.copyFileSync(path.join(f === 'demo-boot.js' ? HERE : OUT, f), path.join(dir, f));
 
-// 3a. two single-app pages (each published on its own)
+// 3a. one page per app, each published on its own (its own sample company)
 const app = read('App.html');
 fs.writeFileSync(path.join(OUT, 'staff.html'), contentPage(app, { page: 'staff', who: STAFF }, 'แอปพนักงาน IN IDEA'));
 fs.writeFileSync(path.join(OUT, 'exec.html'), contentPage(app, { page: 'exec', who: EXEC }, 'แอปผู้บริหาร IN IDEA'));
+fs.writeFileSync(path.join(OUT, 'dashboard.html'), contentPage(app, { page: 'dashboard', who: ALL }, 'แดชบอร์ดกลาง IN IDEA'));
+fs.writeFileSync(path.join(OUT, 'site.html'), contentPage(read('Site.html'), { page: '', who: [] }, 'IN IDEA NETWORK หน้าเว็บลูกค้า'));
+fs.writeFileSync(path.join(OUT, 'backoffice.html'), contentPage(read('Admin.html'), { page: 'backoffice', who: ALL }, 'หลังบ้าน IN IDEA'));
 copy('demo-boot.js', OUT);
 
 // 3b. the whole system: one launcher + five pages sharing one company (same origin → same IndexedDB)
