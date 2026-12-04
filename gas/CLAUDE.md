@@ -19,7 +19,7 @@ on one page (`questPhotoWall_`, `/api/app/quest-photos`, exec:view; at most 60 t
 
 ## Rules that must stay true
 - **Callable surface.** Every top-level function without a trailing `_` can be called by any visitor via google.script.run.
-  Allowed: `doGet api publicSite publicSurvey` + sheet menu `onOpen iniMenu*` (guarded by `menuGuard_`). `test/gas.test.js` checks the list.
+  Allowed: `doGet api publicSite publicSurvey` + sheet menu `onOpen iniMenu*` (guarded by `menuGuard_`) + `onEdit` (only marks the cache old). `test/gas.test.js` checks the list.
 - **api(method, path, body, token)** mirrors the Node routes; every route declares its permission; responses go through `iniStrip_`.
   Tokens: HMAC-signed `{u, v, e}`, secret in Script Properties; `tv` (token version) in `_บัญชีผู้ใช้` ends all sessions on change.
 - **The sheet is the database.** Column order = `TABS` in Config.gs = the company's row 1 (`headers`). `checkHead_` refuses to read
@@ -33,6 +33,14 @@ on one page (`questPhotoWall_`, `/api/app/quest-photos`, exec:view; at most 60 t
   errors from the sheet are turned into a clear message in `api()`.
 - **Writes** run inside `withLock_` (script lock, re-entrant); ids come from the sheet (`nextId_`); forms sent twice are
   answered once (`once_`, CacheService).
+- **Speed: the tab cache** (Store.gs). Outside a lock `rows_` serves tabs from CacheService (chunks of 30k chars, 5 min, one
+  version key `ini:v`); inside `withLock_` it ALWAYS reads the sheet, so every write works from live rows, row numbers and
+  headers. Every write primitive calls `cacheDirty_()` (new version at once, for all requests); `onEdit` does the same when
+  someone types in the sheet; hand-made structural changes reach readers within 5 min. Never write a tab outside the
+  primitives, or call `cacheDirty_()` yourself. `updateColumn_` = many rows' one field in one write; `thumbsOf_` = photo
+  previews from the cache in one call; `dailyNotices_` runs first in `appHome_` and appends its notices in one write.
+  App.html keeps the last home data per account in localStorage (`ini-home`, cleared on sign-out / session end) and shows
+  it at once, then fetches the fresh copy and redraws unless a form or dialog is open.
 - **PDF**: `pdfOf_` = HTML → temporary Google Doc (Drive advanced service) → PDF, checked visually 2026-11-29; falls back to
   `getAs('application/pdf')`. Keep `quoteHtml_` table-only with explicit borders on every cell.
 - **Linked mode** (`Link.gs`): `doPost` accepts only `pair` (one-time code from the menu, 15 min, 5 tries) and `sync`

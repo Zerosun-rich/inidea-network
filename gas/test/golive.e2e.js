@@ -52,9 +52,10 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
   async function open(label, opts, q) {
     const ctx = await browser.newContext(opts || PHONE);
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
-    await ctx.exposeFunction('__gas', (fn, args) => {
+    await ctx.exposeFunction('__gas', async (fn, args) => {
       if (fn !== 'api') throw new Error('not callable from the page: ' + fn);
       if (net.down) throw new Error('offline');
+      if (net.delay) await new Promise(r => setTimeout(r, net.delay));
       return g.call(fn, ...args);
     });
     await ctx.addInitScript(BRIDGE);
@@ -484,6 +485,43 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await go(p, '#/account');
       await p.click('button[data-act=logout]'); await p.waitForSelector('input[name=username]');
       ok('logout: token removed from the device', await p.evaluate(() => localStorage.getItem('ini-token') === null));
+      await ctx.close();
+    }
+    { // ความเร็ว: opening again on the same phone shows the last screen at once, then the fresh data
+      const { p, ctx } = await signIn('fast', 'stock', PW.stock);
+      ok('the home data is kept on the device after sign-in', await p.evaluate(() => !!localStorage.getItem('ini-home')));
+      const ownerNow = must(api('', 'POST', '/api/auth/login', { username: 'owner', password: OWNER_PW }), 'owner').token;
+      must(api(ownerNow, 'POST', '/api/admin/receipts', { source: 'purchase', location_id: w1, lines: [{ product_id: p2, qty: 5, unit_cost: 4 }] }), 'stock arrives meanwhile');
+      net.delay = 3000;
+      const t0 = Date.now();
+      await p.reload();
+      await p.waitForSelector('.top .title b', { timeout: 2500 });
+      ok('reopened: the screen is there before the server answers (< 2.5 s while every call takes 3 s)', Date.now() - t0 < 2500, (Date.now() - t0) + ' ms');
+      ok('… with the refresh button turning while the fresh copy loads', (await p.locator('.top button.spinning').count()) === 1);
+      await p.waitForFunction(() => !document.querySelector('.top button.spinning'), null, { timeout: 15000 });
+      net.delay = 0;
+      ok('… and then the fresh data replaces it', (await p.locator('.top button.spinning').count()) === 0);
+      await go(p, '#/req/new');
+      net.delay = 2000;
+      await p.reload();
+      await p.waitForSelector('input[name=qty]', { timeout: 15000 });
+      await p.fill('input[name=qty]', '7');
+      ok('the fresh copy is still loading while the person types', (await p.locator('.top button.spinning').count()) === 1);
+      await p.waitForFunction(() => !document.querySelector('.top button.spinning'), null, { timeout: 15000 });
+      net.delay = 0;
+      ok('a form being filled is never redrawn under the person', (await p.inputValue('input[name=qty]')) === '7');
+      await go(p, '#/account'); await p.click('button[data-act=logout]'); await p.waitForSelector('input[name=username]');
+      ok('sign-out removes the copy from the device', await p.evaluate(() => localStorage.getItem('ini-home') === null));
+      await ctx.close();
+    }
+    { // a saved copy never outlives the sign-in: password reset elsewhere → back to sign-in after the quiet check
+      const { p, ctx } = await signIn('fast2', 'sales', PW.sales);
+      const salesId = g.call('find_', 'users', 'username', 'sales').id;
+      const ownerTok2 = must(api('', 'POST', '/api/auth/login', { username: 'owner', password: OWNER_PW }), 'owner').token;
+      PW.sales = must(api(ownerTok2, 'POST', '/api/admin/users/' + salesId + '/reset'), 'reset sales').password;
+      await p.reload();
+      await p.waitForSelector('input[name=username]', { timeout: 15000 });
+      ok('reopened after a reset: the saved screen gives way to sign-in, and the copy is gone', await p.evaluate(() => localStorage.getItem('ini-home') === null));
       await ctx.close();
     }
     { // lockout after 5 wrong passwords

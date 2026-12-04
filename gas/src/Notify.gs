@@ -28,7 +28,8 @@ function notify_(actor, to, n) {
   const rows = ids.map((u, i) => ({ id: 'N' + base + i.toString(36) + Math.floor(Math.random() * 1296).toString(36), at: at, user_id: u, kind: n.kind,
     title: String(n.title || '').slice(0, 120), body: String(n.body || '').slice(0, 300), link: String(n.link || '').slice(0, 60), read_at: '', emailed: '' }));
   mailOut_(rows);
-  withLock_(() => append_('notices', rows));
+  if (INI_NOTICE_BATCH) INI_NOTICE_BATCH.push.apply(INI_NOTICE_BATCH, rows); // dailyNotices_: one append at the end
+  else withLock_(() => append_('notices', rows));
   return rows.length;
 }
 /** E-mail, best effort: a missing address, a full quota or a mail error never stops the work itself. */
@@ -60,8 +61,10 @@ function readNotices_(a, input) {
   const uid = Number(a.userId), all = !!(input && input.all), ids = Array.isArray(input && input.ids) ? input.ids.map(String).slice(0, 200) : [];
   return withLock_(() => {
     const now = nowIso_(); let n = 0;
-    rows_('notices').forEach(x => { if (Number(x.user_id) === uid && !x.read_at && (all || ids.indexOf(String(x.id)) >= 0)) { x.read_at = now; update_('notices', x); n++; } });
-    return { marked: n, unread: myNotices_(a, 0).unread };
+    const hit = rows_('notices').filter(x => Number(x.user_id) === uid && !x.read_at && (all || ids.indexOf(String(x.id)) >= 0));
+    hit.forEach(x => { x.read_at = now; });
+    updateColumn_('notices', 'read_at', hit); // one write, however many
+    return { marked: hit.length, unread: myNotices_(a, 0).unread };
   });
 }
 
@@ -170,11 +173,27 @@ function savePhotos_(a, projectId, updateId, shots, folderIn) {
       const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(s.img.b64), s.img.mime, name + extOf_(s.img.mime)));
       const th = folder.createFile(Utilities.newBlob(Utilities.base64Decode(s.thumb.b64), s.thumb.mime, name + ' (ย่อ)' + extOf_(s.thumb.mime)));
       out.push({ id: pid, at: at, project_id: projectId, update_id: updateId, kind: s.kind, file_id: file.getId(), thumb_id: th.getId(), user_id: a.userId, employee_id: a.employeeId || '' });
+      try { const url = 'data:' + s.thumb.mime + ';base64,' + s.thumb.b64; if (url.length < 90000) cache_().put('ini:th:' + th.getId(), url, 21600); } catch (e) { /* fine */ }
     });
   } catch (e) { out.forEach(x => { try { DriveApp.getFileById(x.file_id).setTrashed(true); DriveApp.getFileById(x.thumb_id).setTrashed(true); } catch (e2) { /* gone */ } }); throw e; }
   return out;
 }
 const dataUrlOf_ = fileId => { const b = DriveApp.getFileById(fileId).getBlob(); return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()); };
+/** Small previews (≤ ~40 KB each): from the script cache in ONE call, Drive only for the ones not there (then cached 6 h). */
+function thumbsOf_(fileIds) {
+  const ids = fileIds.filter(Boolean), out = {};
+  if (!ids.length) return out;
+  let hit = {};
+  try { hit = cache_().getAll(ids.map(id => 'ini:th:' + id)); } catch (e) { /* cache down */ }
+  const fresh = {};
+  ids.forEach(id => {
+    const c = hit['ini:th:' + id];
+    if (c) { out[id] = c; return; }
+    try { out[id] = dataUrlOf_(id); if (out[id].length < 90000) fresh['ini:th:' + id] = out[id]; } catch (e) { out[id] = ''; }
+  });
+  try { if (Object.keys(fresh).length) cache_().putAll(fresh, 21600); } catch (e) { /* fine */ }
+  return out;
+}
 /** The full photo, for whoever may see the job. */
 function jobPhoto_(a, photoId) {
   const ph = find_('photos', 'id', photoId) || fail_('ไม่พบรูป', 404);
@@ -205,10 +224,9 @@ function jobUpdates_(a, id, checkOnly) {
     owner_id: p.owner_id || '', owner_name: owner ? owner.name : '', coordinator: p.coordinator || '', site_phone: String(p.site_phone || ''), map_link: p.map_link || '' },
     updates: updatesOut_(5000).filter(u => u.project_id === id).slice(0, 50),
     photo_rule: settings_().job_photos !== '0',
-    photos: rows_('photos').filter(x => x.project_id === id && x.kind !== QUEST_KIND_).slice(-30).reverse().map(x => {
-      let thumb = ''; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (e) { /* removed from Drive */ }
-      return { id: x.id, at: x.at, kind: x.kind, update_id: x.update_id, thumb: thumb };
-    }) };
+    photos: (list => { const th = thumbsOf_(list.map(x => x.thumb_id || x.file_id));
+      return list.map(x => ({ id: x.id, at: x.at, kind: x.kind, update_id: x.update_id, thumb: th[x.thumb_id || x.file_id] || '' })); })(
+      rows_('photos').filter(x => x.project_id === id && x.kind !== QUEST_KIND_).slice(-30).reverse()) };
 }
 /** Put the latest update on each job of a list (in place). */
 function withLastUpdate_(jobs, latest) { (jobs || []).forEach(j => { const u = latest[j.id]; if (u) j.last_update = { at: u.at, by: u.by, note: u.note || (u.status_to ? u.status_from + ' → ' + u.status_to : '') }; }); return jobs; }
@@ -229,10 +247,16 @@ function onQuoteStatus_(a, id) {
 }
 
 /* ---------- daily reminders: once per Bangkok day, on the first app open ---------- */
+let INI_NOTICE_BATCH = null;
 function dailyNotices_() {
   const today = bkkDate_(), props = PropertiesService.getScriptProperties();
   if (props.getProperty('INI_DAILY_NOTICE') === today) return 0;
   props.setProperty('INI_DAILY_NOTICE', today);
+  INI_NOTICE_BATCH = [];
+  try { return dailyNoticesRun_(today); }
+  finally { const rows = INI_NOTICE_BATCH; INI_NOTICE_BATCH = null; if (rows.length) withLock_(() => append_('notices', rows)); }
+}
+function dailyNoticesRun_(today) {
   let n = 0;
   const tomorrow = addDays_(today, 1), sys = { userId: null };
   const last = {}; rows_('updates').forEach(u => { last[u.project_id] = u.at; });

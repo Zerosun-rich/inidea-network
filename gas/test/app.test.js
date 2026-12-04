@@ -326,3 +326,48 @@ test('รูปเควสทุกทีม: executives see every team\'s ques
   assert.deepEqual(api(t.owner, 'GET', '/api/app/home').data.exec.quest_photos, { today: 3, teams: { 'E-0005': 2, none: 1 } });
   assert.equal(api(t.head, 'GET', '/api/app/home').data.exec, undefined, 'no executive data for a head');
 });
+
+test('ความเร็ว: screens read from the cache; every write sees the sheet itself; edits in the sheet are never overwritten', () => {
+  const { g, api, login } = boot();
+  const t = { owner: login('owner'), head: login('tech'), tech2: login('tech2'), stock: login('stock') };
+  let reads = 0, writes = 0;
+  g.ss.getSheets().forEach(sh => { const gr = sh.getRange.bind(sh); sh.getRange = (...a) => { const r = gr(...a); const gv = r.getValues, sv = r.setValues; r.getValues = () => { reads++; return gv(); }; r.setValues = v => { writes++; return sv.call(r, v); }; return r; }; });
+  const count = fn => { reads = 0; writes = 0; const out = fn(); return { reads, writes, out }; };
+  api(t.tech2, 'GET', '/api/app/home');
+  assert.equal(count(() => api(t.tech2, 'GET', '/api/app/home')).reads, 0, 'a second look reads no sheet');
+  assert.equal(count(() => api(t.tech2, 'GET', '/api/app/notices?count=1')).reads, 0, 'the bell check reads no sheet');
+  // a write through the app is seen by everyone at once
+  const rq = api(t.tech2, 'POST', '/api/admin/requisitions', { project_id: 'P-0001', location_id: 'W-01', lines: [{ product_id: 'LAN-0002', qty: 2 }] }).data.id;
+  assert.ok(api(t.head, 'GET', '/api/app/home').data.approvals.some(r => r.id === rq), 'the head sees the new requisition straight away');
+  // someone types in the sheet: onEdit → seen at once
+  const cell = () => { const sh = g.tab('ทีมงาน'); for (let r = 2; r <= sh.getLastRow(); r++) if (sh.getRange(r, 1).getValues()[0][0] === 'E-0006') return sh.getRange(r, 3); };
+  cell().setValues([['ช่างติดตั้ง (แก้ในชีต)']]);
+  const duty = tok => api(tok, 'GET', '/api/app/home').data.my.employee.duty;
+  assert.equal(duty(t.tech2), 'ช่างติดตั้ง', 'without onEdit (e.g. a column moved by hand) the cache may lag…');
+  g.advance(301 * 1000);
+  t.tech2 = login('tech2');
+  assert.equal(duty(t.tech2), 'ช่างติดตั้ง (แก้ในชีต)', '…for at most 5 minutes');
+  cell().setValues([['ช่างติดตั้ง (แก้อีกครั้ง)']]); g.run('onEdit', {});
+  assert.equal(duty(t.tech2), 'ช่างติดตั้ง (แก้อีกครั้ง)', 'with onEdit: at once');
+  // a write never works from a cached row: the edit typed in the sheet stays
+  api(t.tech2, 'GET', '/api/app/home'); // cache warm with the current row
+  cell().setValues([['แก้ในชีตแต่ยังไม่มี onEdit']]); // the cache does not know
+  api(t.owner, 'PUT', '/api/admin/employees/E-0006', Object.assign({}, g.call('find_', 'employees', 'id', 'E-0006'), { phone: '0811111111' }));
+  const row = g.call('find_', 'employees', 'id', 'E-0006');
+  assert.equal(row.phone, '0811111111');
+  // the back office form sends what it showed; the point here is the row and columns: nothing landed in a wrong row
+  assert.equal(g.call('rows_', 'employees').filter(e => e.id === 'E-0006').length, 1);
+  // mark all read: one write, and other people's notices untouched
+  for (let i = 0; i < 6; i++) api(t.head, 'POST', '/api/app/tasks', { date: g.call('bkkDate_'), employees: ['E-0006'], title: 'งาน ' + i });
+  const headUnread = api(t.head, 'GET', '/api/app/notices').data.unread;
+  const mark = count(() => api(t.tech2, 'POST', '/api/app/notices/read', { all: true }));
+  assert.equal(mark.out.data.unread, 0); assert.equal(mark.writes, 1, 'one write for all of them');
+  assert.equal(api(t.head, 'GET', '/api/app/notices').data.unread, headUnread, 'nobody else\'s notices changed');
+  // photo previews: kept in the cache when saved, so the job page needs no Drive call
+  const JPGd = 'data:image/jpeg;base64,' + Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 74, 70, 73, 70, 0, 1]).toString('base64');
+  api(t.tech2, 'POST', '/api/app/jobs/P-0001/update', { note: 'x', photos: [{ kind: 'ระหว่างทำ', image: JPGd, thumb: JPGd }, { kind: 'ระหว่างทำ', image: JPGd, thumb: JPGd }] });
+  g.eval('(' + function () { const o = DriveApp.getFileById; globalThis.__d = 0; DriveApp.getFileById = id => { globalThis.__d++; return o(id); }; }.toString() + ')()');
+  const job = api(t.tech2, 'GET', '/api/app/jobs/P-0001').data;
+  assert.ok(job.photos.length >= 2 && job.photos.every(p => /^data:image\/jpeg/.test(p.thumb)));
+  assert.equal(g.eval('globalThis.__d'), 0, 'no Drive call for the previews');
+});

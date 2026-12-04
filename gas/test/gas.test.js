@@ -204,7 +204,7 @@ test('the sheet menu only works for an editor with the sheet open; web visitors 
     assert.throws(() => g.run(fn), /เมนูในชีต|getUi/, fn);
   const src = fs.readdirSync(path.join(__dirname, '..', 'src')).filter(f => f.endsWith('.gs')).map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
   const callable = [...src.matchAll(/^(?:async\s+)?function\s+([\w$]+)/gm)].map(m => m[1]).filter(n => !n.endsWith('_')).sort();
-  assert.deepEqual(callable, ['api', 'doGet', 'doPost', 'iniMenuLink', 'iniMenuLinks', 'iniMenuOpenLimits', 'iniMenuResetOwner', 'iniMenuSetup', 'iniMenuUnlink', 'onOpen', 'publicSite', 'publicSurvey']);
+  assert.deepEqual(callable, ['api', 'doGet', 'doPost', 'iniMenuLink', 'iniMenuLinks', 'iniMenuOpenLimits', 'iniMenuResetOwner', 'iniMenuSetup', 'iniMenuUnlink', 'onEdit', 'onOpen', 'publicSite', 'publicSurvey']);
   assert.equal(g.run('doGet', { parameter: { page: 'admin' } }).file, 'App');
   for (const page of ['app', 'staff', 'exec', 'dashboard']) assert.equal(g.run('doGet', { parameter: { page } }).file, 'App', page);
   assert.equal(g.run('doGet', { parameter: { page: 'backoffice' } }).file, 'Admin');

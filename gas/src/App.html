@@ -184,6 +184,9 @@ dialog .dh { padding: 16px 18px 0; font-weight: 700; font-size: 17px; }
 dialog .db { padding: 12px 18px; }
 dialog .df { padding: 0 18px 16px; display: flex; gap: 8px; justify-content: flex-end; }
 .muted { color: var(--ink-3); }
+@keyframes spinr { to { transform: rotate(360deg); } }
+.icon-btn.spinning svg { animation: spinr 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .icon-btn.spinning svg { animation: none; opacity: .5; } }
 .icon-btn .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; }
 .row .u { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .u b { color: var(--brand); font-weight: 600; }
@@ -440,14 +443,19 @@ function pageParam() {
 async function start() {
   S.page = await pageParam();
   if (!S.token) return showLogin();
+  // opened again on this device: show the last screen at once; the fresh data (and a check of the sign-in) follows
+  try {
+    const kept = JSON.parse(store.get(HOME_KEY) || 'null');
+    if (kept && kept.d && kept.d.me && kept.d.me.user && !kept.d.me.user.must_change && Date.now() - kept.at < HOME_MAX_AGE) { S.me = kept.d.me; return enter(); }
+  } catch (e) { /* no saved copy: sign-in check first */ }
   try {
     const me = await api('GET', '/api/auth/me');
-    if (!me || me.signed_in === false || !me.user) { store.set(TOKEN_KEY, null); S.token = null; return showLogin(); }
+    if (!me || me.signed_in === false || !me.user) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin(); }
     S.me = me;
     if (me.user.must_change) return showChangePassword(true);
     enter();
   } catch (e) {
-    if (e.status === 401) { store.set(TOKEN_KEY, null); S.token = null; return showLogin(); }
+    if (e.status === 401) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin(); }
     showLogin(e.status === 0 ? 'เชื่อมต่อไม่ได้ — กรุณาเข้าสู่ระบบอีกครั้ง' : e.message);
   }
 }
@@ -510,13 +518,13 @@ function sessionEnded(mustChange) {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   document.querySelectorAll('dialog').forEach(d => d.close());
   if (mustChange) return showChangePassword(true);
-  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
+  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null); store.set(HOME_KEY, null);
   showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง');
 }
 async function logout() {
   try { await api('POST', '/api/auth/logout'); } catch (e) { /* the token is dropped anyway */ }
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null);
+  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null); store.set(HOME_KEY, null);
   history.replaceState(null, '', location.pathname + location.search);
   showLogin();
 }
@@ -595,11 +603,37 @@ function errorView(e, retry) {
   clear(shell.main).appendChild(h('div', { class: 'card', style: { maxWidth: '520px', margin: '30px auto' } }, h('div', { class: 'card-b' },
     h('div', { class: 'alert', role: 'alert', text: e.message }), h('button', { class: 'btn', type: 'button', onclick: retry, text: 'ลองใหม่' }))));
 }
-async function getHome(force) {
-  if (S.home && !S.home.stale && !force) return S.home;
-  if (!S.loadingHome || force) S.loadingHome = api('GET', '/api/app/home').then(d => { S.home = d; S.me = Object.assign({}, S.me, d.me); return d; }).finally(() => { S.loadingHome = null; });
+/* The last home data is kept on this device (per account) so the app opens at once; the fresh copy follows. */
+const HOME_KEY = 'ini-home', HOME_MAX_AGE = 12 * 3600000;
+function savedHome() {
+  try { const o = JSON.parse(store.get(HOME_KEY) || 'null'); return o && S.me && o.u === S.me.user.username && Date.now() - o.at < HOME_MAX_AGE ? o.d : null; } catch (e) { return null; }
+}
+function saveHome(d) { try { store.set(HOME_KEY, JSON.stringify({ u: d.me.user.username, at: Date.now(), d: d })); } catch (e) { /* full or blocked: fine */ } }
+function fetchHome() {
+  if (!S.loadingHome) S.loadingHome = api('GET', '/api/app/home').then(d => { S.home = d; S.me = Object.assign({}, S.me, d.me); saveHome(d); return d; }).finally(() => { S.loadingHome = null; });
   return S.loadingHome;
 }
+async function getHome(force) {
+  if (S.home && !S.home.stale && !force) return S.home;
+  if (!S.home && !force) {
+    const kept = savedHome();
+    if (kept) { S.home = Object.assign(kept, { fromDevice: true }); return S.home; } // shown now; route() asks for the fresh copy
+  }
+  return fetchHome();
+}
+/** After showing the copy from this device: fetch the fresh one and redraw — but never under someone's typing. */
+function refreshInBackground(seq) {
+  const icon = document.querySelector('.top button[aria-label="โหลดข้อมูลใหม่"]');
+  if (icon) icon.classList.add('spinning');
+  const before = JSON.stringify(Object.assign({}, S.home, { fromDevice: undefined }));
+  fetchHome().then(d => {
+    if (seq !== routeSeq) return;
+    const typing = document.querySelector('#main form, dialog[open]');
+    if (!typing && JSON.stringify(d) !== before) route();
+    else { drawNav(currentNavKey); setUnread(unreadCount()); }
+  }).catch(e => { if (e.status === 401 || (e.data && e.data.must_change)) return; }).finally(() => { const b = document.querySelector('.top button.spinning'); if (b) b.classList.remove('spinning'); });
+}
+let currentNavKey = '';
 async function getLookups() { if (!S.lookups) S.lookups = await api('GET', '/api/admin/lookups'); return S.lookups; }
 
 let routeSeq = 0;
@@ -611,17 +645,20 @@ async function route() {
   };
   const fn = R[parts[0]] || viewMe;
   const navKey = parts[0] === 'req' ? (parts[1] === 'new' ? '#/req/new' : '#/me') : parts[0] === 'job' ? '#/me' : parts[0] === 'team' && parts[1] ? '#/teams' : '#/' + parts[0];
+  currentNavKey = navKey;
   drawNav(navKey);
   window.scrollTo(0, 0);
   try {
     loadingView();
     await getHome();
     if (seq !== routeSeq) return;
+    const fromDevice = S.home && S.home.fromDevice;
     drawNav(navKey);
     await fn(parts.slice(1), () => seq === routeSeq);
+    if (fromDevice && seq === routeSeq) refreshInBackground(seq);
   } catch (e) {
     if (seq !== routeSeq) return;
-    if (e.status === 401) { store.set(TOKEN_KEY, null); S.token = null; return showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง'); }
+    if (e.status === 401) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง'); }
     if (e.data && e.data.must_change) return showChangePassword(true);
     errorView(e, route);
   }

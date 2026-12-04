@@ -7,6 +7,7 @@
 /** Everything the home screens need in ONE round trip (each google.script.run call costs ~1 s). */
 function appHome_(a) {
   const can = canFn_(a), exec = a.perms.has('exec:view');
+  tell_(dailyNotices_); // first: it may write (once a day), and everything read after it then goes into the cache
   const D = teamData_(exec);
   const out = {
     me: meOut_(a),
@@ -14,7 +15,7 @@ function appHome_(a) {
     web_url: webUrl_(),
     dash: dashboard_(a),
     my: myWork_(D, a, can),
-    notices: (tell_(dailyNotices_), myNotices_(a, 0))
+    notices: myNotices_(a, 0)
   };
   const ups = updatesOut_(800), latest = {};
   ups.forEach(u => { if (!latest[u.project_id]) latest[u.project_id] = u; });

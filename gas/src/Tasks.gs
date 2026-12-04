@@ -140,10 +140,8 @@ function questFolder_(date) {
 /** Thumbnails of a quest's photos (the full photo: /api/app/photos/:id). */
 function taskPhotos_(a, id) {
   seesTask_(a, find_('tasks', 'id', id) || fail_('ไม่พบงาน', 404));
-  return rows_('photos').filter(x => x.kind === QUEST_KIND_ && x.update_id === id).map(x => {
-    let thumb = ''; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (e) { /* removed from Drive */ }
-    return { id: x.id, at: x.at, kind: x.kind, thumb: thumb };
-  });
+  const list = rows_('photos').filter(x => x.kind === QUEST_KIND_ && x.update_id === id), th = thumbsOf_(list.map(x => x.thumb_id || x.file_id));
+  return list.map(x => ({ id: x.id, at: x.at, kind: x.kind, thumb: th[x.thumb_id || x.file_id] || '' }));
 }
 /** "เหลืออีก 1 งานวันนี้" / "ครบทุกงานวันนี้" for the giver's notice. */
 function taskDayLeft_(t) {
@@ -206,8 +204,11 @@ function questPhotoWall_(a, q) {
     const t = tasks[id], e = emps[t.employee_id] || {}, key = teamKeyOf_(e), h = key ? emps[key] : null;
     return { task_id: id, title: t.title, date: t.date, status: t.status, note: t.note || '', done_at: t.done_at || '', employee_name: e.name || t.employee_id,
       team_id: key, team_name: h ? 'ทีม' + h.name : 'ยังไม่มีทีม', given_by: (emps[t.giver_emp] || {}).name || t.giver_name || '', project_id: t.project_id || '',
-      photos: groups[id].map(x => { let thumb = ''; if (budget > 0) { budget--; try { thumb = dataUrlOf_(x.thumb_id || x.file_id); } catch (err) { /* removed */ } } return { id: x.id, at: x.at, kind: x.kind, thumb: thumb }; }) };
+      photos: groups[id].map(x => { const want = budget > 0; if (want) budget--; return { id: x.id, at: x.at, kind: x.kind, thumb: want ? (x.thumb_id || x.file_id) : '' }; }) };
   });
+  // the previews of all quests on the page in one go (cache first, Drive for the rest)
+  const th = thumbsOf_([].concat.apply([], items.map(i => i.photos.map(p => p.thumb))));
+  items.forEach(i => i.photos.forEach(p => { p.thumb = p.thumb ? th[p.thumb] || '' : ''; }));
   const byTeam = {}; items.forEach(i => { const k = i.team_id || 'none'; byTeam[k] = (byTeam[k] || 0) + i.photos.length; });
   return { date: day, from: from, range: week ? '7d' : '1d', team: team, today: today, total: shots.length, shown: Math.min(shots.length, PHOTO_WALL_MAX_),
     teams: heads.map(h => ({ id: h.id, name: 'ทีม' + h.name, photos: byTeam[h.id] || 0 })).concat(byTeam.none ? [{ id: 'none', name: 'ยังไม่มีทีม', photos: byTeam.none }] : []), items: items };

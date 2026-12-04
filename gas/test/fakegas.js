@@ -77,6 +77,7 @@ function createFakeGas(opts = {}) {
   const sheets = [];
   const props = new Map(), cache = new Map(), files = new Map(), folders = new Map();
   let now = opts.now || Date.parse('2026-11-29T03:00:00Z'), uuid = 0;
+  const counts = { cacheOps: 0 };
   const ss = {
     writes: 0, deletes: [],
     tz: opts.tz || 'Asia/Bangkok',
@@ -187,7 +188,15 @@ function createFakeGas(opts = {}) {
       DataValidationCriteria: { VALUE_IN_RANGE: 'VALUE_IN_RANGE' }
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-    CacheService: { getScriptCache: () => ({ get: k => { const e = cache.get(k); return e && e.until > now ? e.v : null; }, put: (k, v, s) => { cache.set(k, { v: String(v), until: now + (s || 600) * 1000 }); } }) },
+    // like Apps Script's: values up to 100 KB, at most 6 hours; getAll / putAll / remove for batches; ops counted (cacheOps)
+    CacheService: { getScriptCache: () => {
+      const get = k => { const e = cache.get(k); return e && e.until > now ? e.v : null; };
+      const put = (k, v, s) => { v = String(v); if (Buffer.byteLength(v, 'utf8') > 100 * 1024) throw new Error('Argument too large: value'); cache.set(k, { v, until: now + Math.min(s || 600, 21600) * 1000 }); };
+      return { get: k => { counts.cacheOps++; return get(k); }, put: (k, v, s) => { counts.cacheOps++; put(k, v, s); },
+        getAll: keys => { counts.cacheOps++; const o = {}; keys.forEach(k => { const v = get(k); if (v != null) o[k] = v; }); return o; },
+        putAll: (obj, s) => { counts.cacheOps++; Object.keys(obj).forEach(k => put(k, obj[k], s)); },
+        remove: k => { counts.cacheOps++; cache.delete(k); }, removeAll: keys => { counts.cacheOps++; keys.forEach(k => cache.delete(k)); } };
+    } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.has(k) ? props.get(k) : null, setProperty: (k, v) => { props.set(k, String(v)); },
       setProperties: o => { Object.keys(o).forEach(k => props.set(k, String(o[k]))); }, deleteProperty: k => { props.delete(k); } }) },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: 'text/plain', setMimeType: m => { o.mime = m; return o; }, getContent: () => o.text }; return o; } },
@@ -232,7 +241,7 @@ function createFakeGas(opts = {}) {
   const fresh = () => vm.runInContext('memoReset_(); INI_LOCKED = 0; INI_TZ = "";', ctx);
   const call = (fn, ...args) => { fresh(); const out = vm.runInContext(fn, ctx)(...JSON.parse(JSON.stringify(args))); return out === undefined ? undefined : JSON.parse(JSON.stringify(out)); };
   return {
-    ctx, ss, ui, files, folders, props, cache,
+    ctx, ss, ui, files, folders, props, cache, counts,
     /** Everything the scripts can see (sheets, script properties, Drive), as plain JSON. */
     snapshot: () => ({ v: 1, now, uuid, sheets: sheets.map(x => x._state()), props: [...props], cache: [...cache],
       folders: [...folders.values()].map(d => ({ id: d.id, name: d.name, parent: d.parent ? d.parent.id : null })),
