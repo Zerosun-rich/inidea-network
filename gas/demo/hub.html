@@ -1,0 +1,195 @@
+<title>IN IDEA ทั้งระบบ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE work — the front door of the whole IN IDEA system, for the owner to try and to pass to the team
+   IDEA one job's route through the company, drawn as a transit line; every stop opens the screen used there
+   PICTURE the route band across the first screen, each station a link with the account to use
+   COLOUR white ground, ink #111318, brand blue #1663F0 leads, green #12805C for "saved in the sheet / done"
+   TYPE Anuphan 700 headings, IBM Plex Sans Thai text (the system's own fonts)
+   LAYOUT laptop: title + the five apps across the top, route under it, then the 5-minute tour; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e12);--ink:light-dark(#111318,#eef1f6);--mute:light-dark(#4a5262,#a9b1bf);--line:light-dark(#dfe3ea,#262b35);--soft:light-dark(#f3f5f8,#151922);--blue:light-dark(#1663f0,#5b93ff);--blue-soft:light-dark(#e8f0ff,#16233d);--green:light-dark(#12805c,#3fc28f);--green-soft:light-dark(#e6f6ef,#11281f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.15;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:6px}
+h3{font-size:18px}
+p{margin:0 0 10px}
+a{color:var(--blue)}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:16px}
+.brand svg{width:34px;height:34px}
+.lead{font-size:18px;color:var(--mute);margin-top:10px;max-width:64ch}
+.apps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:24px}
+.app{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);transition:border-color .15s}
+.app:hover,.app:focus-visible{border-color:var(--blue)}
+.app .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue)}
+.app .ic svg{width:22px;height:22px}
+.app b{font-family:Anuphan,sans-serif;font-size:17px}
+.app span{font-size:14px;color:var(--mute);line-height:1.45}
+.app em{font-style:normal;font-size:13px;font-weight:600;color:var(--blue);margin-top:auto}
+.app.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.app.main .ic{background:rgba(255,255,255,.18);color:#fff}
+.app.main span{color:rgba(255,255,255,.85)}
+.app.main em{color:#fff}
+.route{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 0 84%,var(--green) 84%)}
+.route li{position:relative;padding-top:42px}
+.route .dot{position:absolute;top:4px;left:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.route li:last-child .dot{border-color:var(--green)}
+.route a{text-decoration:none;color:var(--ink)}
+.route b{display:block;font-family:Anuphan,sans-serif;font-size:16px;line-height:1.3}
+.route small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:3px}
+.route em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:1px 9px;margin-top:6px}
+.route li:last-child em{color:var(--green);background:var(--green-soft)}
+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.tour{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:14px}
+.tour li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.tour li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:700 16px/34px Anuphan,sans-serif;text-align:center}
+.tour b a{font-weight:700}
+.who{font-size:13px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--soft)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "IBM Plex Sans Thai",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.app.main{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px}.route::before{left:11px;right:auto;top:6px;bottom:6px;width:6px;height:auto;background:linear-gradient(180deg,var(--blue) 0 88%,var(--green) 88%)}.route li{padding:0 0 16px 46px}.route .dot{top:0}}
+@media(max-width:420px){.apps{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0A4FD6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><circle cx="32" cy="15.5" r="5" fill="#fff"/><rect x="27.5" y="24" width="9" height="22" rx="4.5" fill="#fff"/><path d="M32 44 L18 51 M32 44 L46 51" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.5" cy="51.8" r="4" fill="#fff"/><circle cx="47.5" cy="51.8" r="4" fill="#fff"/></svg>IN IDEA NETWORK</div>
+    <h1>IN IDEA ทั้งระบบ</h1>
+    <p class="lead">ทุกอย่างในลิงก์เดียว: แอปทดลองทั้ง 5 · <a href="#manuals">คู่มือทุกบทบาท</a> · <a href="#live">ลิงก์ระบบจริง</a> — หน้าเว็บลูกค้า แอปพนักงาน แอปผู้บริหาร แดชบอร์ดกลาง และหลังบ้าน — โค้ดชุดเดียวกับที่จะขึ้นในชีตบริษัท ทุกหน้าใช้ข้อมูลบริษัทตัวอย่างชุดเดียวกัน ทำอะไรในหน้าหนึ่ง อีกหน้าเห็นทันที</p>
+    <nav class="apps" aria-label="แอปในระบบ">
+      <a class="app main" href="staff.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><b>แอปพนักงาน</b><span>เควสวันนี้ · งานของฉัน · อัปเดตงานพร้อมรูป · ขอเบิก · สต็อก · หัวหน้ามอบงาน</span><em>เปิด →</em></a>
+      <a class="app" href="exec.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></span><b>แอปผู้บริหาร</b><span>ยอดขาย งาน ทีม · อนุมัติ · รูปเควสทุกทีม</span><em>เปิด →</em></a>
+      <a class="app" href="dashboard.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></span><b>แดชบอร์ดกลาง</b><span>ใบเบิก สต็อก ใบเสนอราคา คำขอสำรวจ ตามสิทธิ์</span><em>เปิด →</em></a>
+      <a class="app" href="site.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><b>หน้าเว็บลูกค้า</b><span>บริการ 4 หมวด · ปุ่มขอสำรวจหน้างาน</span><em>เปิด →</em></a>
+      <a class="app" href="backoffice.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg></span><b>หลังบ้านเต็มรูปแบบ</b><span>ใบเสนอราคา PDF · รับของ · ลูกค้า/โครงการ · ทีมงาน &amp; บัญชี</span><em>เปิด →</em></a>
+    </nav>
+    <ol class="route" aria-label="เส้นทางของงานหนึ่งงาน">
+      <li><span class="dot"></span><a href="site.html"><b>ขอสำรวจหน้างาน</b><small>ลูกค้ากรอกฟอร์มบนเว็บ</small><em>หน้าเว็บลูกค้า</em></a></li>
+      <li><span class="dot"></span><a href="backoffice.html"><b>คำขอ → ใบเสนอราคา</b><small>เข้าเป็น sales</small><em>หลังบ้าน</em></a></li>
+      <li><span class="dot"></span><a href="staff.html"><b>มอบงานประจำวัน</b><small>กด "หัวหน้าช่าง"</small><em>แอปพนักงาน</em></a></li>
+      <li><span class="dot"></span><a href="staff.html"><b>เควส · ขอเบิก · รูปหน้างาน</b><small>กด "ช่าง (ลูกน้อง)"</small><em>แอปพนักงาน</em></a></li>
+      <li><span class="dot"></span><a href="staff.html"><b>อนุมัติ · จ่ายของ</b><small>หัวหน้าช่าง → คลังสินค้า</small><em>แอปพนักงาน</em></a></li>
+      <li><span class="dot"></span><a href="exec.html"><b>ดูภาพรวม</b><small>กด "เจ้าของ"</small><em>แอปผู้บริหาร</em></a></li>
+      <li><span class="dot"></span><a href="exec.html"><b>ชีตบริษัท</b><small>ทุกอย่างลงชีตทันที (ในตัวอย่างนี้: ในเบราว์เซอร์)</small><em>อัตโนมัติ</em></a></li>
+    </ol>
+  </div>
+</header>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>ลองครบทั้งระบบใน 5 นาที</h2>
+    <p class="who">ทุกแอปมีปุ่มเลือกบัญชีตัวอย่างที่หน้าเข้าสู่ระบบ · เปลี่ยนคน: บัญชี → ออกจากระบบ · แถบดำบนสุดของทุกหน้ามีลิงก์กลับมาหน้านี้</p>
+    <ol class="tour">
+      <li><div><b><a href="site.html">หน้าเว็บลูกค้า</a></b> → <b>ขอสำรวจหน้างาน</b> → กรอกชื่อ เบอร์ พื้นที่ เลือกบริการ → ส่ง (รอ 3 วินาทีก่อนส่ง ระบบกันบอท)</div></li>
+      <li><div><b><a href="dashboard.html">แดชบอร์ดกลาง</a></b> → เข้าเป็น <b>ผู้จัดการ</b> → การ์ด <b>คำขอสำรวจใหม่</b> มีคำขอที่เพิ่งส่ง และกระดิ่งเตือน</div></li>
+      <li><div><b><a href="staff.html">แอปพนักงาน</a></b> → <b>หัวหน้าช่าง</b> → เมนู <b>งานประจำวัน</b> → มอบงานให้ช่างเอก ติ๊ก "ต้องแนบรูปตอนเสร็จ" → ออกจากระบบ</div></li>
+      <li><div>เข้าเป็น <b>ช่าง (ลูกน้อง)</b> → เควสวันนี้ → <b>เสร็จแล้ว</b> + ถ่ายรูป · งานของฉัน → <b>เริ่มติดตั้ง</b> + รูปก่อนเริ่ม · <b>ขอเบิกของ</b></div></li>
+      <li><div>เข้าเป็น <b>หัวหน้าช่าง</b> → กระดิ่ง → <b>อนุมัติ</b> ใบเบิก · แล้ว <b>คลังสินค้า</b> → แดชบอร์ด → <b>จ่ายของครบ</b> สต็อกลด</div></li>
+      <li><div><b><a href="exec.html">แอปผู้บริหาร</a></b> → <b>เจ้าของ</b> → ภาพรวม อัปเดตงานล่าสุด และ <b>รูปเควสทุกทีม</b></div></li>
+      <li><div><b><a href="backoffice.html">หลังบ้าน</a></b> → เจ้าของ → ใบเสนอราคา → ตัวอย่าง PDF · ทีมงาน &amp; บัญชี · บันทึกการใช้งาน (เห็นทุกอย่างที่ทำมา)</div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>บัญชีตัวอย่าง</h3>
+    <p class="who">รหัสผ่านทุกบัญชี <code>Demo-INI-2569</code></p>
+    <div class="scroll"><table>
+      <thead><tr><th>ชื่อผู้ใช้</th><th>บทบาท</th></tr></thead>
+      <tbody>
+        <tr><td><code>owner</code></td><td>เจ้าของ (เห็นทุกอย่าง)</td></tr>
+        <tr><td><code>manager</code></td><td>ผู้จัดการ</td></tr>
+        <tr><td><code>sales</code></td><td>ฝ่ายขาย (ไม่เห็นต้นทุน)</td></tr>
+        <tr><td><code>stock</code></td><td>คลังสินค้า</td></tr>
+        <tr><td><code>tech</code></td><td>ช่าง ระดับหัวหน้า</td></tr>
+        <tr><td><code>tech2</code></td><td>ช่าง ระดับลูกน้อง</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">ข้อมูลทั้งหมดเป็นตัวอย่าง อยู่ในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปชีตบริษัท และไม่ส่งอีเมลจริง</p>
+    <button class="btn" type="button" id="reset">เริ่มข้อมูลตัวอย่างใหม่</button>
+    <a class="btn" href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua">คู่มือ</a>
+    <p class="note" id="reset-msg" hidden>เริ่มใหม่แล้ว — เปิดแอปไหนก็ได้</p>
+  </div>
+</div></section>
+
+<section class="band" id="manuals"><div class="wrap">
+  <h2>คู่มือ: ส่งให้แต่ละคนเฉพาะของตัวเอง</h2>
+  <p class="who">แต่ละเล่มมีวันทำงานของบทบาทนั้น ขั้นตอนพร้อมภาพหน้าจอจริง แจ้งเตือนที่จะได้รับ และวิธีแก้ปัญหา</p>
+  <nav class="apps" aria-label="คู่มือ">
+    <a class="app" href="https://claude.ai/artifact/37NMGzUKm4z7eZtxs3ZC2q"><b>ช่าง (ลูกน้อง)</b><span>เควสวันนี้ · รูปก่อน–หลัง · ขอเบิก · สต็อก</span><em>เปิดคู่มือ →</em></a>
+    <a class="app" href="https://claude.ai/artifact/RJFzGafSretddLGLQdTGcY"><b>หัวหน้าช่าง</b><span>มอบงานประจำวัน · อนุมัติใบเบิก · ทีมของฉัน</span><em>เปิดคู่มือ →</em></a>
+    <a class="app" href="https://claude.ai/artifact/7Zo1tprMZGgfLfGVqtisvc"><b>คลังสินค้า</b><span>จ่ายของ · ของใกล้หมด · รับของเข้า</span><em>เปิดคู่มือ →</em></a>
+    <a class="app" href="https://claude.ai/artifact/WvZuX8LdWnrFSxTfiJhSX7"><b>ฝ่ายขาย</b><span>คำขอสำรวจ · ใบเสนอราคา · ยอดขาย</span><em>เปิดคู่มือ →</em></a>
+    <a class="app" href="https://claude.ai/artifact/MAjB95TbffVGiDa6R9FX5n"><b>ผู้บริหาร</b><span>ภาพรวม · รูปเควสทุกทีม · อนุมัติ · ตั้งค่า</span><em>เปิดคู่มือ →</em></a>
+  </nav>
+  <p class="note"><a href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua"><b>ฉบับรวม (เจ้าของ)</b></a> — ทุกหน้าจอทุกบทบาท แผนเปิดใช้งานจริง รายการตรวจ 10 ข้อ วิธีย้อนเวอร์ชัน และผลการทดสอบ 311 ข้อ</p>
+</div></section>
+
+<section class="band" id="live"><div class="wrap two">
+  <div>
+    <h2>ลิงก์ระบบจริง (ชีตบริษัท)</h2>
+    <p class="who">ใช้ได้หลังอัปโหลดโค้ดใหม่เข้า Apps Script และกด "เวอร์ชันใหม่" · ก่อนหน้านั้นลิงก์เหล่านี้ยังเปิดระบบเวอร์ชันเดิม</p>
+    <div class="scroll"><table>
+      <thead><tr><th>หน้า</th><th>ต่อท้ายลิงก์ <code>…/exec</code></th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec?page=staff">แอปพนักงาน</a></td><td><code>?page=staff</code></td></tr>
+        <tr><td><a href="https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec?page=exec">แอปผู้บริหาร</a></td><td><code>?page=exec</code></td></tr>
+        <tr><td><a href="https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec?page=dashboard">แดชบอร์ดกลาง</a></td><td><code>?page=dashboard</code></td></tr>
+        <tr><td><a href="https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec?page=backoffice">หลังบ้าน</a></td><td><code>?page=backoffice</code></td></tr>
+        <tr><td><a href="https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec">หน้าเว็บลูกค้า</a></td><td>(ไม่ต้องต่อท้าย)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>อัปโหลดโค้ดใหม่ (เจ้าของ ~10 นาที)</h3>
+    <ol style="margin:8px 0 0;padding-left:20px">
+      <li>ชีต → ไฟล์ → <b>ทำสำเนา</b> (สำรอง)</li>
+      <li>ชีต → ส่วนขยาย → <b>Apps Script</b> → ⚙ ติ๊ก แสดง appsscript.json</li>
+      <li>ถ้าเคยสร้างไฟล์สคริปต์ <code>App.gs</code> สำหรับแอปทีมงานจากชุดก่อน ให้เปลี่ยนชื่อเป็น <code>AppHome.gs</code> ก่อนเพิ่มหน้า HTML</li>
+      <li>วางโค้ดจากชุดอัปเดตให้ตรงชื่อไฟล์ สคริปต์มี <code>Api</code> <code>Config</code> <code>Crm</code> <code>Setup</code> <code>Store</code> <code>AppHome</code> <code>Notify</code> และ <code>Tasks</code> (10 ไฟล์รวม HTML และ appsscript.json) ส่วนไฟล์ HTML ชื่อ <code>App</code> และไฟล์ตั้งค่าชื่อ <code>appsscript.json</code></li>
+      <li>💾 → ทำให้ใช้งานได้ → จัดการ → ✏️ แก้ไข → <b>เวอร์ชันใหม่</b> → อนุญาตสิทธิ์ส่งอีเมล</li>
+      <li>เปิด <code>?page=staff</code> เห็นหน้าเข้าสู่ระบบแบบใหม่ = สำเร็จ</li>
+    </ol>
+    <p class="note">หากต้องย้อนเวอร์ชัน ให้แก้ไขรายการที่เผยแพร่เดิมแล้วเลือกเวอร์ชันก่อนหน้า</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">ระบบจริงจะอยู่ที่ลิงก์เว็บแอปของชีตบริษัท: <code>…/exec</code> (หน้าเว็บลูกค้า) · <code>?page=staff</code> · <code>?page=exec</code> · <code>?page=dashboard</code> · <code>?page=backoffice</code> · <a href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua">คู่มือและแผนเปิดใช้งานจริง</a></div></footer>
+
+<script>window.__INI_DEMO = {home: 'index.html', hub: true};</script>
+<script src="demo-boot.js"></script>
+<script>
+{
+  const btn = document.getElementById('reset'), msg = document.getElementById('reset-msg');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      await window.__iniDemoReset();
+      msg.textContent = 'เริ่มใหม่แล้ว เปิดแอปทดลองได้เลย';
+    } catch (error) {
+      msg.textContent = 'ล้างข้อมูลตัวอย่างไม่สำเร็จ กรุณาลองอีกครั้ง';
+    } finally {
+      msg.hidden = false;
+      btn.disabled = false;
+    }
+  });
+}
+</script>

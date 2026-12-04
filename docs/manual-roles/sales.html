@@ -1,0 +1,133 @@
+<title>คู่มือฝ่ายขาย</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE work — one role's own manual, read on a phone at the start of the job
+   IDEA the role's day drawn as a line of stops, then one band per screen they use, with the real screenshot
+   PICTURE the day line across the first screen; screenshots beside every step
+   COLOUR white ground, ink #111318, brand blue #1663F0 leads, green #12805C for "done", red #C42B1C for "don't"
+   TYPE Anuphan 700 headings, IBM Plex Sans Thai text (the system's own fonts)
+   LAYOUT laptop: title + try-it box across the top, the day under it, then one band per task; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0e12);--ink:light-dark(#111318,#eef1f6);--mute:light-dark(#4a5262,#a9b1bf);--line:light-dark(#dfe3ea,#262b35);--soft:light-dark(#f3f5f8,#151922);--blue:light-dark(#1663f0,#5b93ff);--blue-soft:light-dark(#e8f0ff,#16233d);--green:light-dark(#12805c,#3fc28f);--green-soft:light-dark(#e6f6ef,#11281f);--red:light-dark(#c42b1c,#ff7a6b);--red-soft:light-dark(#fdecea,#2c1512)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:4px}
+p{margin:0 0 10px}
+a{color:var(--blue)}
+code,kbd{font:500 14px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+.lead{font-size:18px;color:var(--mute);margin-top:12px;max-width:62ch}
+.ask{background:var(--blue-soft);border-radius:14px;padding:18px 20px}
+.ask>b{display:block;font-family:Anuphan,sans-serif;font-size:18px;margin-bottom:4px}
+.ask ol{margin:6px 0 0;padding-left:20px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.route{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 0 84%,var(--green) 84%)}
+.route li{position:relative;padding-top:42px}
+.route .dot{position:absolute;top:4px;left:0;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.route li:last-child .dot{border-color:var(--green)}
+.route b{display:block;font-family:Anuphan,sans-serif;font-size:16px;line-height:1.3}
+.route small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:3px}
+.route em{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:1px 9px;margin-top:6px}
+.route li:last-child em{color:var(--green);background:var(--green-soft)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.toc a{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px}
+.toc a:hover{border-color:var(--blue);color:var(--blue)}
+section{border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin-bottom:22px;max-width:70ch}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:26px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:start}
+.steps>li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px/40px Anuphan,sans-serif;text-align:center}
+.steps ol,.steps ul{margin:6px 0 0;padding-left:20px}
+.steps li li{margin:2px 0}
+.who{font-size:13px;font-weight:600;color:var(--mute)}
+.phone{width:230px;border-radius:26px;border:7px solid light-dark(#111318,#2b313c);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.phone img,.desk img{display:block;width:100%;height:auto}
+.desk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.desk::before{content:"";display:block;height:22px;background:var(--soft);border-bottom:1px solid var(--line)}
+.fig{margin:0}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.shots{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.rule{border-left:4px solid var(--green);background:var(--green-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.dont{border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
+td.c,th.c{text-align:center;white-space:nowrap}
+.y{color:var(--green);font-weight:700}.n{color:var(--red);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card ul{margin:6px 0 0;padding-left:20px}
+footer{color:var(--mute);font-size:14px}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start;margin-top:22px}
+.screen.rev{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 10px;margin:0 6px 6px 0;background:var(--soft);border:1px solid var(--line)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}
+.flow span{font-size:14px;font-weight:600;border-radius:8px;padding:3px 10px;background:var(--blue-soft);color:var(--blue)}
+.flow i{font-style:normal;color:var(--mute)}
+.kv2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0}
+.kv2 b{white-space:nowrap}
+dl{margin:0}
+@media(max-width:900px){.head,.job,.two,.screen,.screen.rev{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:44px minmax(0,1fr)}.steps>li>.fig{grid-column:2}}
+@media(max-width:760px){
+.route{grid-template-columns:minmax(0,1fr);gap:0;margin-top:24px}
+.route::before{left:11px;right:auto;top:6px;bottom:6px;width:6px;height:auto;background:linear-gradient(180deg,var(--blue) 0 88%,var(--green) 88%)}
+.route li{padding:0 0 18px 46px}
+.route .dot{top:0}
+.phone{width:min(230px,70vw)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}}
+.shots .fig{flex:none}
+.desk img{max-height:none}
+@media(min-width:761px){.route.r5{grid-template-columns:repeat(5,minmax(0,1fr))}.route.r6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.shots .fig.wide{flex:1 1 320px;min-width:0;max-width:100%}
+.fig.wide img{max-width:100%}
+.others{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.others a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink)}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0A4FD6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><circle cx="32" cy="15.5" r="5" fill="#fff"/><rect x="27.5" y="24" width="9" height="22" rx="4.5" fill="#fff"/><path d="M32 44 L18 51 M32 44 L46 51" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="16.5" cy="51.8" r="4" fill="#fff"/><circle cx="47.5" cy="51.8" r="4" fill="#fff"/></svg>IN IDEA NETWORK</div>
+  <div class="head">
+    <div><h1>คู่มือฝ่ายขาย</h1><p class="lead">ฝ่ายขายดูคำขอสำรวจที่ได้รับมอบ ใบเสนอราคาของตัวเอง และยอดขายเดือนนี้ในแอป · ทำใบเสนอราคาในหลังบ้าน · เห็นราคาขาย ไม่เห็นต้นทุน</p></div>
+    <div class="ask"><b>ลองก่อนใช้จริง</b>
+      <p>เปิด <a href="https://claude.ai/artifact/PpRxjKzKhcRbDgANQUEi9Y">แอปพนักงาน (ตัวอย่าง)</a> → กดปุ่ม <b>ฝ่ายขาย</b> ที่หน้าเข้าสู่ระบบ · ข้อมูลสมมติ ทดลองกดได้ทุกปุ่ม</p>
+      <p style="margin:0">ใช้จริง: <code>…/exec?page=staff</code></p></div>
+  </div>
+  <ol class="route r5" aria-label="วันทำงานของฝ่ายขาย"><li><span class="dot"></span><b>คำขอสำรวจใหม่</b><small>เช้า</small><em>กระดิ่ง</em></li><li><span class="dot"></span><b>ติดต่อแล้ว → นัดสำรวจ</b><small>โทรหาลูกค้า</small><em>งานของฉัน</em></li><li><span class="dot"></span><b>สร้างโครงการ + ใบเสนอราคา</b><small>หลังสำรวจ</small><em>หลังบ้าน</em></li><li><span class="dot"></span><b>ใบเสนอราคารอตอบ</b><small>ติดตาม</small><em>แดชบอร์ด</em></li><li><span class="dot"></span><b>อนุมัติ → ยอดขาย</b><small>ลูกค้าตอบ</small><em>งานของฉัน</em></li></ol>
+  <div class="others"><span class="note" style="margin:4px 4px 0 0">คู่มือบทบาทอื่น:</span><a href="https://claude.ai/artifact/37NMGzUKm4z7eZtxs3ZC2q">ช่าง (ลูกน้อง)</a><a href="https://claude.ai/artifact/RJFzGafSretddLGLQdTGcY">หัวหน้าช่าง</a><a href="https://claude.ai/artifact/7Zo1tprMZGgfLfGVqtisvc">คลังสินค้า</a><a href="https://claude.ai/artifact/MAjB95TbffVGiDa6R9FX5n">ผู้บริหาร</a><a href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua">ฉบับรวม (เจ้าของ)</a></div>
+</div></header>
+<section class="band" id="signin"><div class="wrap">
+  <h2>เข้าสู่ระบบ และเปิดเป็นแอปบนมือถือ</h2><p class="sub">ใช้ชื่อผู้ใช้และรหัสผ่านที่ได้จากเจ้าของ ไม่ใช่บัญชี Google</p>
+  <div class="screen"><div><ol class="steps"><li><div><h3>เปิดลิงก์ของบริษัท</h3><p><code>…/exec?page=staff</code> (เจ้าของส่งให้ในกลุ่ม LINE)</p></div></li><li><div><h3>ครั้งแรก: ตั้งรหัสของคุณเอง</h3><p>ใส่รหัสที่ได้รับ (ใช้ครั้งเดียว) → ตั้งรหัสใหม่อย่างน้อย 10 ตัว ไม่มีชื่อผู้ใช้อยู่ในรหัส</p></div></li><li><div><h3>เพิ่มลงหน้าจอหลัก</h3><p><b>Android (Chrome):</b> เมนู ⋮ → <b>เพิ่มลงในหน้าจอหลัก</b> · <b>iPhone (Safari):</b> ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> · หรือใช้แอป Android <b>IN IDEA ทีมงาน</b></p></div></li><li><div><h3>อยู่ในระบบได้ 3 วันต่อเครื่อง</h3><p>ครบแล้วเข้าใหม่ · ใช้เครื่องร่วมกับคนอื่น: <b>บัญชี → ออกจากระบบ</b> ทุกครั้ง</p></div></li></ol></div><div class="shots"><figure class="fig"><div class="phone"><img src="shots/login.jpg" alt="หน้าเข้าสู่ระบบ" loading="lazy"></div><figcaption>หน้าเข้าสู่ระบบ</figcaption></figure></div></div>
+</div></section>
+<section class="band" id="leads"><div class="wrap">
+  <h2>คำขอสำรวจที่ได้รับมอบ</h2><p class="sub">ลูกค้ากด "ขอสำรวจหน้างาน" บนเว็บ → ฝ่ายขายและผู้บริหารได้รับแจ้งทันที → ผู้จัดการมอบให้คุณ → ขึ้นในงานของฉัน</p>
+  <div class="screen"><div><ol class="steps"><li><div><h3>โทรหาลูกค้า</h3><p>กดปุ่มที่คำขอเพื่อเลื่อนสถานะ: <b>ใหม่ → ติดต่อแล้ว → นัดสำรวจ</b></p></div></li><li><div><h3>เปลี่ยนเป็นโครงการ</h3><p>หลังสำรวจ: <a href="https://claude.ai/artifact/8yL4jnyKZRSwAjjX5Rf81S">หลังบ้าน</a> → คำขอสำรวจ → <b>สร้างโครงการ</b> (สร้างลูกค้าและโครงการให้)</p></div></li></ol></div><div class="shots"><figure class="fig"><div class="phone"><img src="shots/sales-me.jpg" alt="งานของฉัน (ฝ่ายขาย)" loading="lazy"></div><figcaption>งานของฉัน (ฝ่ายขาย)</figcaption></figure></div></div>
+</div></section>
+<section class="band" id="quotes"><div class="wrap">
+  <h2>ใบเสนอราคาและยอดขาย</h2><p class="sub">การ์ด <b>ใบเสนอราคารอลูกค้า</b> และ <b>ขายได้เดือนนี้</b> ในงานของฉัน · แดชบอร์ดกลางมีใบเสนอราคารอตอบและร่าง</p>
+  <div class="screen rev"><div class="shots"><figure class="fig"><div class="phone"><img src="shots/sales-dash.jpg" alt="แดชบอร์ด (ฝ่ายขาย)" loading="lazy"></div><figcaption>แดชบอร์ด (ฝ่ายขาย)</figcaption></figure></div><div><ol class="steps"><li><div><h3>ทำใบเสนอราคา</h3><p>หลังบ้าน → ใบเสนอราคา → ใหม่ → ใส่รายการ (ราคาขายอ้างอิงขึ้นให้) → ดูตัวอย่าง → สร้าง PDF ส่งลูกค้า → สถานะ <b>ส่งแล้ว</b></p></div></li><li><div><h3>ลูกค้าตอบ</h3><p>เปลี่ยนเป็น <b>อนุมัติ</b> → นับเป็นยอดขายเดือนนี้ ผู้บริหารได้รับแจ้ง</p></div></li></ol></div></div>
+</div></section>
+<section class="band" id="bell"><div class="wrap">
+  <h2>กระดิ่งแจ้งเตือน: ดูทุกเช้าและเมื่อมีตัวเลขแดง</h2><p class="sub">แอปตรวจเรื่องใหม่ทุก 2 นาทีขณะเปิดอยู่ · ถ้าเจ้าของเปิดอีเมลแจ้งเตือน เรื่องเดียวกันส่งไปที่อีเมลงานของคุณด้วย กดลิงก์ในอีเมลเพื่อเปิดเรื่องนั้นในแอป</p>
+  <div class="screen rev"><div class="shots"><figure class="fig"><div class="phone"><img src="shots/inbox.jpg" alt="การแจ้งเตือน" loading="lazy"></div><figcaption>การแจ้งเตือน</figcaption></figure></div><div><ol class="steps"><li><div><h3>กด 🔔 มุมขวาบน</h3><p>แตะรายการเพื่อเปิดเรื่องนั้น (ใบเบิก งาน เควส) รายการที่แตะแล้วถือว่าอ่าน · <b>อ่านทั้งหมด</b> ล้างตัวเลข</p></div></li><li><div><h3>เรื่องที่จะเจอ</h3><ul><li>คำขอสำรวจใหม่จากหน้าเว็บ</li><li>คำขอสำรวจที่ได้รับมอบ</li><li>งานใหม่ถึงคุณ</li></ul></div></li></ol></div></div>
+</div></section>
+<section class="band" id="account"><div class="wrap">
+  <h2>บัญชี: รหัสผ่าน โหมดมืด ออกจากระบบ</h2>
+  <div class="screen"><div><ol class="steps"><li><div><h3>เปลี่ยนรหัสผ่าน</h3><p>บัญชี → ใส่รหัสปัจจุบัน แล้วรหัสใหม่ 2 ครั้ง · เปลี่ยนแล้วเครื่องอื่นออกจากระบบทันที</p></div></li><li><div><h3>ลืมรหัส</h3><p>บอกเจ้าของ ให้รีเซ็ตในหลังบ้าน → ทีมงาน &amp; บัญชี แล้วตั้งรหัสใหม่ตอนเข้าครั้งถัดไป</p></div></li><li><div><h3>โหมดมืด</h3><p>ทำตามมือถือ หรือกด <b>สลับโหมดสว่าง/มืด</b></p></div></li></ol></div><div class="shots"><figure class="fig"><div class="phone"><img src="shots/account.jpg" alt="บัญชีของฉัน" loading="lazy"></div><figcaption>บัญชีของฉัน</figcaption></figure></div></div>
+</div></section>
+<section class="band" id="help"><div class="wrap"><h2>ติดขัด ทำอย่างไร</h2><div class="scroll"><table class="stack"><thead><tr><th>อาการ</th><th>ทำอย่างไร</th></tr></thead><tbody><tr><td data-l="อาการ">ไม่เห็นคำขอในงานของฉัน</td><td data-l="ทำอย่างไร">คำขอยังไม่ได้มอบให้คุณ ดูทุกคำขอได้ที่แดชบอร์ด หรือหลังบ้าน → คำขอสำรวจ</td></tr><tr><td data-l="อาการ">"เชื่อมต่อไม่ได้"</td><td data-l="ทำอย่างไร">ตรวจอินเทอร์เน็ต แล้วกด <b>ลองใหม่</b> · ข้อมูลที่พิมพ์ไว้ยังอยู่</td></tr><tr><td data-l="อาการ">ตัวเลขไม่อัปเดต</td><td data-l="ทำอย่างไร">กดปุ่ม ⟳ มุมขวาบน</td></tr><tr><td data-l="อาการ">"หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง"</td><td data-l="ทำอย่างไร">ครบ 3 วัน หรือมีการเปลี่ยนรหัส → เข้าสู่ระบบใหม่</td></tr><tr><td data-l="อาการ">"ลองเข้าสู่ระบบหลายครั้งเกินไป"</td><td data-l="ทำอย่างไร">รอ 15 นาที แล้วใช้รหัสที่ถูก หรือให้เจ้าของรีเซ็ต</td></tr></tbody></table></div></div></section>
+<footer class="band"><div class="wrap">IN IDEA NETWORK · คู่มือฝ่ายขาย · ภาพหน้าจอจากแอปจริง ข้อมูลตัวอย่าง · ลิงก์คู่มือบทบาทอื่นอยู่ด้านบน · ฉบับรวมพร้อมแผนเปิดใช้งานจริง: <a href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua">คู่มือเว็บแอปทีมงาน</a></div></footer>

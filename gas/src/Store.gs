@@ -1,6 +1,51 @@
 /** The sheet as a database: read a tab as objects, append / update / delete rows, document numbers, settings, audit. */
 let INI_MEMO = {};
-function memoReset_() { INI_MEMO = {}; }
+function memoReset_() { INI_MEMO = {}; INI_CV = null; }
+
+/* ---------- a short-lived copy of each tab in CacheService (reads only) ----------
+ * Reading a tab costs one call to the sheet (0.1–0.5 s); the same data from the script cache costs ~20 ms. So screens
+ * read tabs from the cache, under one version number that every write through this script changes (and onEdit, when
+ * someone types in the sheet). Everything that writes runs inside withLock_, where tabs are ALWAYS read from the
+ * sheet itself (fresh rows, row numbers and headers), so a write never relies on a cached copy. A change the script
+ * cannot see (a column moved by hand) reaches the cache within CACHE_TTL_ seconds. */
+const CACHE_TTL_ = 300, CACHE_CHUNK_ = 30000, CACHE_MAX_CHUNKS_ = 40;
+let INI_CV = null, INI_DIRTY = false;
+const cache_ = () => CacheService.getScriptCache();
+/** The current version (created when missing), after any write of this request has bumped it. */
+function cacheVersion_() {
+  if (INI_DIRTY) { INI_DIRTY = false; INI_CV = null; try { cache_().put('ini:v', Utilities.getUuid().slice(0, 8), 21600); } catch (e) { /* cache down: reads go to the sheet */ } }
+  if (INI_CV) return INI_CV;
+  try { INI_CV = cache_().get('ini:v'); if (!INI_CV) { INI_CV = Utilities.getUuid().slice(0, 8); cache_().put('ini:v', INI_CV, 21600); } } catch (e) { INI_CV = ''; }
+  return INI_CV;
+}
+/** Something was written: every cached tab is out of date from now on, for this request and all others (one cache put). */
+function cacheDirty_() { INI_DIRTY = true; INI_CV = null; cacheVersion_(); }
+const cacheBump_ = cacheDirty_;
+function cacheGet_(key) {
+  const v = cacheVersion_();
+  if (!v) return null;
+  try {
+    const base = 'ini:t:' + v + ':' + key + ':', first = cache_().getAll([0, 1, 2, 3, 4, 5, 6, 7].map(i => base + i));
+    const head = first[base + 0];
+    if (!head) return null;
+    const n = Number(head.slice(0, head.indexOf('|')));
+    let parts = [head.slice(head.indexOf('|') + 1)];
+    const more = n > 8 ? cache_().getAll(Array.from({ length: n - 8 }, (_, i) => base + (i + 8))) : {};
+    for (let i = 1; i < n; i++) { const p = i < 8 ? first[base + i] : more[base + i]; if (p == null) return null; parts.push(p); }
+    return JSON.parse(parts.join(''));
+  } catch (e) { return null; }
+}
+function cachePut_(key, rows) {
+  const v = cacheVersion_();
+  if (!v) return;
+  try {
+    const text = JSON.stringify(rows), n = Math.ceil(text.length / CACHE_CHUNK_) || 1;
+    if (n > CACHE_MAX_CHUNKS_) return; // a very long tab is read from the sheet
+    const base = 'ini:t:' + v + ':' + key + ':', o = {};
+    for (let i = 0; i < n; i++) o[base + i] = (i === 0 ? n + '|' : '') + text.slice(i * CACHE_CHUNK_, (i + 1) * CACHE_CHUNK_);
+    cache_().putAll(o, CACHE_TTL_);
+  } catch (e) { /* too big or cache down: fine, next time from the sheet */ }
+}
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function sheet_(key) {
   const t = TABS[key], sh = ss_().getSheetByName(t.name);
@@ -9,6 +54,7 @@ function sheet_(key) {
 }
 /** Create the app's hidden tabs and the extra "(ระบบ)" headers once; keep the company's tabs as they are. */
 function ensureTabs_() {
+  cacheDirty_();
   const s = ss_();
   for (const key of Object.keys(TABS)) {
     const t = TABS[key];
@@ -56,6 +102,7 @@ function cellOut_(v, dateCol) {
 /** All rows of a tab as objects (with _row = sheet row). Memoised for this request. */
 function rows_(key) {
   if (INI_MEMO[key]) return INI_MEMO[key];
+  if (!INI_LOCKED) { const hit = cacheGet_(key); if (hit) return (INI_MEMO[key] = hit); } // writers always read the sheet
   const t = TABS[key], sh = sheet_(key), last = Math.max(1, sh.getLastRow());
   const vals = sh.getRange(1, 1, last, t.cols.length).getValues();     // header row + data in one read
   checkHead_(key, vals[0]);
@@ -68,6 +115,7 @@ function rows_(key) {
     out.push(o);
   });
   INI_MEMO[key] = out;
+  if (!INI_LOCKED) cachePut_(key, out);
   return out;
 }
 /**
@@ -108,10 +156,11 @@ function writeRows_(key, start, objs) {
   ensureRows_(sh, start + objs.length - 1);
   for (const c of t.text || []) sh.getRange(start, t.cols.indexOf(c) + 1, objs.length, 1).setNumberFormat('@');
   sh.getRange(start, 1, objs.length, t.cols.length).setValues(objs.map((o, i) => rowValues_(t, o, start + i)));
-  delete INI_MEMO[key];
+  delete INI_MEMO[key]; cacheDirty_();
 }
 function append_(key, objs) {
   if (!objs.length) return;
+  if (!INI_LOCKED) return withLock_(() => append_(key, objs)); // e.g. the audit trail written after a read
   writeRows_(key, firstFreeRow_(sheet_(key)), objs);
 }
 /** An empty row keeps its formulas (e.g. รายการราคา!F), everything else blank. */
@@ -119,7 +168,7 @@ function blankRows_(key, rowNums) {
   const t = TABS[key], sh = sheet_(key);
   checkHead_(key);
   rowNums.forEach(r => sh.getRange(r, 1, 1, t.cols.length).setValues([t.cols.map(c => t.formulas && t.formulas[c] ? t.formulas[c](r) : '')]));
-  delete INI_MEMO[key];
+  delete INI_MEMO[key]; cacheDirty_();
 }
 /** First run of n rows whose column A is empty (rows freed earlier are reused), else after the last row in use. */
 function freeBlock_(key, n) {
@@ -155,7 +204,7 @@ function update_(key, o) {
   checkHead_(key); writeExtraHead_(key);
   for (const c of t.text || []) sh.getRange(o._row, t.cols.indexOf(c) + 1).setNumberFormat('@');
   sh.getRange(o._row, 1, 1, t.cols.length).setValues([rowValues_(t, o, o._row)]);
-  delete INI_MEMO[key];
+  delete INI_MEMO[key]; cacheDirty_();
 }
 /**
  * Linked mode: the tab becomes exactly these rows (row 2 on). Formula columns are written as the template's formulas;
@@ -169,7 +218,7 @@ function replaceAll_(key, objs) {
   const from = objs.length + 2, to = Math.max(lastBefore, from - 1);
   if (to >= from) sh.getRange(from, 1, to - from + 1, t.cols.length).setValues(
     Array.from({ length: to - from + 1 }, (_, i) => t.cols.map(c => t.formulas && t.formulas[c] ? t.formulas[c](from + i) : '')));
-  delete INI_MEMO[key];
+  delete INI_MEMO[key]; cacheDirty_();
   return objs.length;
 }
 /** Delete matching rows, bottom first, one call per run of neighbouring rows (a quotation's lines sit together). */
@@ -181,8 +230,28 @@ function removeRows_(key, pred) {
     sh.deleteRows(hit[j], i === j ? 1 : hit[i] - hit[j] + 1);
     i = j + 1;
   }
-  delete INI_MEMO[key];
+  delete INI_MEMO[key]; cacheDirty_();
   return hit.length;
+}
+/** Change one field on many rows with ONE write: the column from the first to the last of them, the rows between keep their
+ *  current value (read from the sheet inside the lock). For "mark all read" and similar. */
+function updateColumn_(key, field, objs) {
+  if (!objs.length) return;
+  if (!INI_LOCKED) fail_('updateColumn_ outside withLock_', 500);
+  const t = TABS[key], sh = sheet_(key), col = t.cols.indexOf(field);
+  if (col < 0) fail_('no field ' + field, 500);
+  checkHead_(key); writeExtraHead_(key);
+  const want = {}; objs.forEach(o => { if (!o._row) fail_('แก้ไขไม่ได้: ไม่พบแถว', 500); want[o._row] = o[field]; });
+  const byRow = {}; rows_(key).forEach(o => { byRow[o._row] = o; });
+  const rowsN = Object.keys(want).map(Number), from = Math.min.apply(null, rowsN), to = Math.max.apply(null, rowsN);
+  const kind = (t.text || []).indexOf(field) >= 0 ? 'text' : (t.dates || []).indexOf(field) >= 0 ? 'date' : '';
+  const cur = sh.getRange(from, col + 1, to - from + 1, 1).getValues();
+  sh.getRange(from, col + 1, to - from + 1, 1).setValues(cur.map((v, i) => {
+    const r = from + i;
+    if (r in want) return [cellIn_(want[r], kind)];
+    return [byRow[r] ? cellIn_(byRow[r][field], kind) : v[0]]; // what is there now, kept as it is
+  }));
+  delete INI_MEMO[key]; cacheDirty_();
 }
 function find_(key, field, value) { return rows_(key).find(o => String(o[field]) === String(value)) || null; }
 

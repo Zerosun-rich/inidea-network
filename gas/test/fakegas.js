@@ -65,6 +65,9 @@ function makeSheet(ss, name, rows) {
       return range;
     },
     _data: data, _fmt: fmt, _valid: valid,
+    // save / load the whole sheet (the try-it demo keeps one company across its pages)
+    _state: () => ({ name, data, fmt, valid, max, hidden }),
+    _load: st => { data.length = 0; st.data.forEach(r => data.push(r || [])); Object.assign(fmt, st.fmt); Object.assign(valid, st.valid); max = st.max; hidden = !!st.hidden; },
     raw: (r, c) => cell(r, c)
   };
   return sheet;
@@ -74,6 +77,7 @@ function createFakeGas(opts = {}) {
   const sheets = [];
   const props = new Map(), cache = new Map(), files = new Map(), folders = new Map();
   let now = opts.now || Date.parse('2026-11-29T03:00:00Z'), uuid = 0;
+  const counts = { cacheOps: 0 };
   const ss = {
     writes: 0, deletes: [],
     tz: opts.tz || 'Asia/Bangkok',
@@ -154,8 +158,8 @@ function createFakeGas(opts = {}) {
       setName: n => { b.name = n; return b; }, getAs: m => { if (m !== 'application/pdf') throw new Error('getAs ' + m); return blob(Buffer.concat([Buffer.from('%PDF-1.4\n'), b.bytes]), m, b.name.replace(/\.\w+$/, '.pdf')); }
     });
   };
-  const mkFile = (b, parent) => {
-    const id = 'F' + (++uuid).toString().padStart(6, '0') + 'xxxxxxxxxxxxxxxxxxxxxxxx';
+  const mkFile = (b, parent, fixedId) => {
+    const id = fixedId || 'F' + (++uuid).toString().padStart(6, '0') + 'xxxxxxxxxxxxxxxxxxxxxxxx';
     const f = { id, blob: b, parent, sharing: 'PRIVATE', trashed: false,
       getId: () => id, getUrl: () => 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk', getName: () => b.name, getMimeType: () => b.mime,
       getBlob: () => b, getAs: m => b.getAs(m), setTrashed: x => { f.trashed = !!x; }, isTrashed: () => f.trashed,
@@ -163,14 +167,14 @@ function createFakeGas(opts = {}) {
       getParents: () => { let done = false; return { hasNext: () => !done && !!parent, next: () => { done = true; return parent; } }; } };
     files.set(id, f); return f;
   };
-  const mkFolder = (name, parent) => {
-    const id = 'D' + (++uuid).toString().padStart(6, '0') + 'yyyyyyyyyyyyyyyyyyyyyyyy';
+  const mkFolder = (name, parent, fixedId) => {
+    const id = fixedId || 'D' + (++uuid).toString().padStart(6, '0') + 'yyyyyyyyyyyyyyyyyyyyyyyy';
     const d = { id, name, parent, getId: () => id, isTrashed: () => false, getName: () => name,
       getFoldersByName: n => { const hit = [...folders.values()].filter(x => x.parent === d && x.name === n); let i = 0; return { hasNext: () => i < hit.length, next: () => hit[i++] }; },
       createFolder: n => mkFolder(n, d), createFile: b => mkFile(b, d) };
     folders.set(id, d); return d;
   };
-  const root = mkFolder('My Drive', null);
+  let root = mkFolder('My Drive', null);
 
   const ui = { alerts: [], dialogs: [], answer: 'YES', ButtonSet: { OK: 'OK', YES_NO: 'YES_NO' }, Button: { YES: 'YES', NO: 'NO', OK: 'OK' },
     alert(...a) { ui.alerts.push(a); return a[2] === 'YES_NO' ? ui.answer : 'OK'; }, showModalDialog(html, title) { ui.dialogs.push({ title, html: html.getContent() }); },
@@ -184,11 +188,20 @@ function createFakeGas(opts = {}) {
       DataValidationCriteria: { VALUE_IN_RANGE: 'VALUE_IN_RANGE' }
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-    CacheService: { getScriptCache: () => ({ get: k => { const e = cache.get(k); return e && e.until > now ? e.v : null; }, put: (k, v, s) => { cache.set(k, { v: String(v), until: now + (s || 600) * 1000 }); } }) },
+    // like Apps Script's: values up to 100 KB, at most 6 hours; getAll / putAll / remove for batches; ops counted (cacheOps)
+    CacheService: { getScriptCache: () => {
+      const get = k => { const e = cache.get(k); return e && e.until > now ? e.v : null; };
+      const put = (k, v, s) => { v = String(v); if (Buffer.byteLength(v, 'utf8') > 100 * 1024) throw new Error('Argument too large: value'); cache.set(k, { v, until: now + Math.min(s || 600, 21600) * 1000 }); };
+      return { get: k => { counts.cacheOps++; return get(k); }, put: (k, v, s) => { counts.cacheOps++; put(k, v, s); },
+        getAll: keys => { counts.cacheOps++; const o = {}; keys.forEach(k => { const v = get(k); if (v != null) o[k] = v; }); return o; },
+        putAll: (obj, s) => { counts.cacheOps++; Object.keys(obj).forEach(k => put(k, obj[k], s)); },
+        remove: k => { counts.cacheOps++; cache.delete(k); }, removeAll: keys => { counts.cacheOps++; keys.forEach(k => cache.delete(k)); } };
+    } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props.has(k) ? props.get(k) : null, setProperty: (k, v) => { props.set(k, String(v)); },
       setProperties: o => { Object.keys(o).forEach(k => props.set(k, String(o[k]))); }, deleteProperty: k => { props.delete(k); } }) },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: t => { const o = { text: t, mime: 'text/plain', setMimeType: m => { o.mime = m; return o; }, getContent: () => o.text }; return o; } },
     Session: { getActiveUser: () => ({ getEmail: () => activeEmail }), getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
+    MailApp: { sent: [], quota: 100, getRemainingDailyQuota() { return this.quota - this.sent.length; }, sendEmail(o) { if (opts.mailFails) throw new Error('mail failed'); this.sent.push(o); } },
     ScriptApp: { getService: () => ({ getUrl: () => opts.execUrl || 'https://script.google.com/macros/s/FAKE/exec' }) },
     // Advanced Drive service (v3): import HTML as a Google Doc, remove it again
     Drive: opts.noDriveService ? undefined : { Files: {
@@ -228,7 +241,21 @@ function createFakeGas(opts = {}) {
   const fresh = () => vm.runInContext('memoReset_(); INI_LOCKED = 0; INI_TZ = "";', ctx);
   const call = (fn, ...args) => { fresh(); const out = vm.runInContext(fn, ctx)(...JSON.parse(JSON.stringify(args))); return out === undefined ? undefined : JSON.parse(JSON.stringify(out)); };
   return {
-    ctx, ss, ui, files, folders, props, cache,
+    ctx, ss, ui, files, folders, props, cache, counts,
+    /** Everything the scripts can see (sheets, script properties, Drive), as plain JSON. */
+    snapshot: () => ({ v: 1, now, uuid, sheets: sheets.map(x => x._state()), props: [...props], cache: [...cache],
+      folders: [...folders.values()].map(d => ({ id: d.id, name: d.name, parent: d.parent ? d.parent.id : null })),
+      files: [...files.values()].map(f => ({ id: f.id, name: f.blob.name, mime: f.blob.mime, b64: f.blob.bytes.toString('base64'), parent: f.parent ? f.parent.id : null, sharing: f.sharing, trashed: f.trashed })) }),
+    restore(snap) {
+      if (!snap || snap.v !== 1) throw new Error('unknown snapshot');
+      sheets.length = 0; snap.sheets.forEach(st => { const x = makeSheet(ss, st.name, []); x._load(st); sheets.push(x); });
+      props.clear(); snap.props.forEach(([k, v]) => props.set(k, v));
+      cache.clear(); (snap.cache || []).forEach(([k, v]) => cache.set(k, v));
+      folders.clear(); files.clear();
+      snap.folders.forEach(d => { const f = mkFolder(d.name, d.parent ? folders.get(d.parent) : null, d.id); if (!d.parent) root = f; });
+      snap.files.forEach(f => { const x = mkFile(blob(Buffer.from(f.b64, 'base64'), f.mime, f.name), folders.get(f.parent) || null, f.id); x.sharing = f.sharing; x.trashed = f.trashed; });
+      uuid = snap.uuid; now = snap.now; vm.runInContext('globalThis.__clock.now = ' + now, ctx);
+    },
     call,
     run: (name, ...args) => { fresh(); return vm.runInContext(name, ctx)(...args); },
     eval: code => vm.runInContext(code, ctx),

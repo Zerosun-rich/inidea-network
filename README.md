@@ -6,10 +6,10 @@
 | โฟลเดอร์ | คืออะไร |
 |---|---|
 | `app/` | **ตัวหลัก** — เซิร์ฟเวอร์ Node.js (ไม่มี npm package) + ฐานข้อมูล SQLite · รันบน Render ตาม `render.yaml` |
-| `gas/` | สคริปต์ในชีตบริษัท (Apps Script) — รับข้อมูลจากเซิร์ฟเวอร์มาเขียนลงชีต และเป็นระบบสำรองที่รันในชีตได้เอง |
+| `gas/` | สคริปต์ในชีตบริษัท (Apps Script) — ระบบที่รันในชีตได้เอง: หน้าลูกค้า, **เว็บแอปทีมงานใหม่** (`?page=admin`: ภาพรวมผู้บริหาร · แดชบอร์ดกลาง · งานของฉัน), หลังบ้านเต็ม (`?page=backoffice`) · รับข้อมูลจากเซิร์ฟเวอร์มาเขียนลงชีตได้ด้วย |
 | `android/` | 2 แอป Android จากโค้ดชุดเดียว: **IN IDEA ทีมงาน** (หลังบ้าน: กล้อง/อัลบั้ม, พิมพ์ใบเสนอราคา A4 / PDF, CSV, เปลี่ยนที่อยู่เซิร์ฟเวอร์) และ **IN IDEA NETWORK** (หน้าเว็บลูกค้า) · `gradle assembleStaffRelease assembleCustomerRelease` (กุญแจลงชื่ออยู่นอก git) |
 
-คู่มือ: `docs/manual-sheet/` (ฉบับชีต — ฟรี ใช้ Google Sheet เป็นฐานข้อมูล) · `docs/manual/` (ฉบับเซิร์ฟเวอร์บน Render)
+คู่มือ: `docs/manual-app/` (เว็บแอปทีมงาน — ผู้บริหาร แดชบอร์ดกลาง พนักงาน) · `docs/manual-sheet/` (ฉบับชีต — หลังบ้านเต็มรูปแบบ ฟรี ใช้ Google Sheet เป็นฐานข้อมูล) · `docs/manual/` (ฉบับเซิร์ฟเวอร์บน Render)
 
 ## ขึ้นระบบครั้งแรก — ฉบับเซิร์ฟเวอร์ (เจ้าของทำ ~15 นาที)
 1. **Render** — สมัครที่ https://render.com ด้วยปุ่ม **GitHub** → เพิ่มบัตรที่ **Billing**
@@ -29,6 +29,6 @@
 ## พัฒนาต่อ
 ```bash
 cd app && npm test && npm run test:ui && node test/ui/setup.e2e.js   # เซิร์ฟเวอร์ · เว็บ · ขึ้นระบบ+เชื่อมชีต
-cd gas && node --test test/gas.test.js && node test/ui.e2e.js        # สคริปต์ในชีต
+cd gas && node --test test/gas.test.js test/app.test.js && node test/ui.e2e.js && node test/app.e2e.js && node test/golive.e2e.js   # สคริปต์ในชีต
 ```
 ส่งโค้ดขึ้น GitHub (`main`) แล้ว Render อัปเดตเว็บให้เอง · โค้ดใน `gas/` อัปโหลดเข้าชีตด้วย `node gas/push.js`

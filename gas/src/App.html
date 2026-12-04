@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* IN IDEA NETWORK · web app for the team: แดชบอร์ดกลาง · แอปพนักงาน · แอปผู้บริหาร */
+:root {
+  color-scheme: light;
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f8f9fb; --line: #e3e7ee; --line-strong: #cdd3dd;
+  --ink: #141821; --ink-2: #4a5262; --ink-3: #737c8c;
+  --brand: #1f6feb; --brand-ink: #ffffff; --brand-soft: #e8f0fe;
+  --series-1: #257de0; --grid: #e9edf2;
+  --good: #0a7d33; --good-soft: #e5f5eb; --warn: #9a5b00; --warn-soft: #fff4dc; --bad: #c42b1c; --bad-soft: #fde9e7; --info-soft: #eaf2ff;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --radius: 14px; --font: 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1218; --surface: #171b23; --surface-2: #1d222c; --line: #2a303c; --line-strong: #3a4250;
+    --ink: #eef1f6; --ink-2: #b4bccb; --ink-3: #8a93a3;
+    --brand: #4c8dff; --brand-ink: #0b1220; --brand-soft: #1a2a45;
+    --series-1: #338ced; --grid: #252b36;
+    --good: #3fcf6e; --good-soft: #14301f; --warn: #f2b33d; --warn-soft: #33270f; --bad: #ff6b5e; --bad-soft: #3a1a17; --info-soft: #172235;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1218; --surface: #171b23; --surface-2: #1d222c; --line: #2a303c; --line-strong: #3a4250;
+  --ink: #eef1f6; --ink-2: #b4bccb; --ink-3: #8a93a3;
+  --brand: #4c8dff; --brand-ink: #0b1220; --brand-soft: #1a2a45;
+  --series-1: #338ced; --grid: #252b36;
+  --good: #3fcf6e; --good-soft: #14301f; --warn: #f2b33d; --warn-soft: #33270f; --bad: #ff6b5e; --bad-soft: #3a1a17; --info-soft: #172235;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font); -webkit-text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--brand); }
+.hidden { display: none !important; }
+
+/* ---------- login ---------- */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.auth-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 22px; box-shadow: var(--shadow); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.auth h1 { font-size: 22px; margin: 18px 0 4px; }
+.auth p.sub { margin: 0 0 18px; color: var(--ink-3); font-size: 14px; }
+label.f { display: block; margin: 0 0 12px; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+label.f input, label.f select, label.f textarea { display: block; width: 100%; margin-top: 5px; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: 16px; }
+label.f textarea { min-height: 72px; resize: vertical; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.alert { padding: 10px 12px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); font-size: 14px; margin: 0 0 12px; }
+.alert.ok { background: var(--good-soft); color: var(--good); }
+
+/* ---------- buttons ---------- */
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.danger { color: var(--bad); }
+.btn.block { width: 100%; }
+.btn.sm { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.icon-btn { position: relative; text-decoration: none; color: var(--ink); width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+
+/* ---------- shell ---------- */
+.shell { min-height: 100vh; }
+.side { display: none; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .title { flex: 1; min-width: 0; }
+.top .title b { display: block; font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top .title span { display: block; font-size: 12px; color: var(--ink-3); }
+.main { padding: 16px 16px 96px; max-width: 1180px; margin: 0 auto; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 7px; font-size: 11px; color: var(--ink-3); text-decoration: none; position: relative; min-width: 0; }
+.tabbar a svg { width: 22px; height: 22px; }
+.tabbar a.on { color: var(--brand); font-weight: 600; }
+.tabbar a .dot, .nav a .dot { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 10.5px; line-height: 17px; text-align: center; font-weight: 700; }
+@media (min-width: 900px) {
+  .shell { display: grid; grid-template-columns: 240px 1fr; }
+  .side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 18px 12px; border-right: 1px solid var(--line); background: var(--surface); }
+  .side .brand { padding: 0 8px 18px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-weight: 500; position: relative; }
+  .nav a svg { width: 19px; height: 19px; }
+  .nav a.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .nav a .dot { position: static; margin-left: auto; }
+  .nav-h { margin: 14px 10px 6px; font-size: 11.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .04em; }
+  .side .who { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  .side .who b { color: var(--ink); display: block; font-size: 14px; }
+  .tabbar { display: none; }
+  .main { padding: 24px 28px 48px; }
+  .top { padding: 14px 28px; }
+}
+
+/* ---------- content ---------- */
+.hello { margin: 4px 0 16px; }
+.hello h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+.hello p { margin: 2px 0 0; color: var(--ink-3); font-size: 14px; }
+.grid { display: grid; gap: 12px; }
+.kpis { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; text-decoration: none; color: inherit; display: block; min-width: 0; }
+.kpi .k { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .v { font-size: 24px; font-weight: 700; line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .s { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.kpi.alert-k { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.kpi.alert-k .v { color: var(--bad); }
+.kpi.warn-k .v { color: var(--warn); }
+.cols { display: grid; gap: 14px; }
+@media (min-width: 1000px) { .cols.two { grid-template-columns: 1fr 1fr; } .cols.wide { grid-template-columns: 1.4fr 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; min-width: 0; }
+.card-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.card-h h3 { margin: 0; font-size: 15px; flex: 1; }
+.card-h .count { font-size: 12px; color: var(--ink-3); }
+.card-b { padding: 12px 14px; }
+.empty { padding: 18px 14px; color: var(--ink-3); font-size: 14px; text-align: center; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { border-bottom: 1px solid var(--line); }
+.list > li:last-child { border-bottom: 0; }
+.row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; text-decoration: none; color: inherit; min-width: 0; }
+a.row:hover, button.row:hover { background: var(--surface-2); }
+button.row { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+.row .main-t { flex: 1; min-width: 0; }
+.row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .d { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .r { text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+.row .actions { display: flex; gap: 6px; flex: none; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.pill.good { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.pill.info { background: var(--info-soft); color: var(--brand); border-color: transparent; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 12px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+.seg button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.section-t { margin: 22px 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-3); letter-spacing: .03em; }
+.quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (min-width: 700px) { .quick { grid-template-columns: repeat(4, 1fr); } }
+.quick a { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; }
+.quick a svg { width: 22px; height: 22px; color: var(--brand); flex: none; }
+.lead-box { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: var(--info-soft); border-radius: var(--radius); margin-bottom: 16px; font-size: 14px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; flex: none; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--ink-3); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.t td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t tr:last-child td { border-bottom: 0; }
+table.t .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scroll-x { overflow-x: auto; }
+table.t td:first-child { min-width: 150px; }
+@media (max-width: 560px) { .row:has(.actions) { flex-wrap: wrap; } .row:has(.actions) .main-t { flex-basis: 100%; } .row .actions { margin-left: auto; } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -100%); margin-top: -8px; opacity: 0; transition: opacity .1s; }
+.chart .tip.on { opacity: 1; }
+.funnel { display: grid; gap: 8px; }
+.funnel .fr { display: grid; grid-template-columns: 96px 1fr 34px; gap: 10px; align-items: center; font-size: 13.5px; }
+.funnel .bar { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.funnel .bar i { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.funnel .num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.search { position: relative; margin-bottom: 12px; }
+.search input { width: 100%; padding: 11px 12px 11px 38px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-size: 16px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); }
+.loading { padding: 50px 0; text-align: center; color: var(--ink-3); }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: sp .8s linear infinite; margin: 0 auto 10px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.lines-ed { display: grid; gap: 8px; margin-bottom: 12px; }
+.line-ed { display: grid; grid-template-columns: 1fr 90px 40px; gap: 8px; align-items: end; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.line-ed label.f { margin: 0; }
+.line-ed .hint { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); margin-top: -2px; }
+.form-card { max-width: 640px; }
+.dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; font-size: 14px; margin: 0; }
+.dl dt { color: var(--ink-3); }
+.dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: calc(100% - 32px); }
+@media (min-width: 900px) { .toast { bottom: 24px; } }
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(440px, calc(100% - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(10,14,20,.45); }
+dialog .dh { padding: 16px 18px 0; font-weight: 700; font-size: 17px; }
+dialog .db { padding: 12px 18px; }
+dialog .df { padding: 0 18px 16px; display: flex; gap: 8px; justify-content: flex-end; }
+.muted { color: var(--ink-3); }
+@keyframes spinr { to { transform: rotate(360deg); } }
+.icon-btn.spinning svg { animation: spinr 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .icon-btn.spinning svg { animation: none; opacity: .5; } }
+.icon-btn .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; }
+.row .u { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .u b { color: var(--brand); font-weight: 600; }
+.notice { display: flex; gap: 10px; padding: 12px 14px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; }
+.notice:hover { background: var(--surface-2); }
+.notice .ndot { width: 9px; height: 9px; border-radius: 50%; margin-top: 7px; flex: none; background: transparent; }
+.notice.unread .ndot { background: var(--brand); }
+.notice.unread .t { font-weight: 700; }
+.notice .t { font-weight: 500; }
+.notice .d { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.timeline { list-style: none; margin: 0; padding: 4px 14px 8px; }
+.timeline li { position: relative; padding: 8px 0 12px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--series-1); }
+.timeline li.st::before { background: var(--series-1); }
+.timeline .when { font-size: 12.5px; color: var(--ink-3); }
+.timeline .what { overflow-wrap: anywhere; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 0 0 12px; }
+.check input { width: 20px; height: 20px; }
+.quest { padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.quest .qbox { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line-strong); display: grid; place-items: center; margin-top: 1px; color: #fff; font-size: 16px; font-weight: 700; }
+.quest.done .qbox { background: var(--good); border-color: var(--good); }
+.quest.doing .qbox { border-color: var(--brand); }
+.quest.done .qt { text-decoration: line-through; color: var(--ink-3); }
+.quest .qt { font-weight: 600; overflow-wrap: anywhere; }
+.quest .qd { font-size: 13.5px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
+.quest .qm { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+.quest .qa { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.qbar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+.qbar i { display: block; height: 100%; background: var(--good); }
+.qhead { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; }
+.qhead .qn { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.qhead .qbar { flex: 1; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px; background: var(--surface); font-size: 13.5px; cursor: pointer; }
+.chip.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.wall { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.chip .x { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 15px; padding: 0 0 0 4px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 0 0 12px; }
+.people label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; font-size: 14px; cursor: pointer; background: var(--surface); }
+.people input { width: 18px; height: 18px; }
+.daynav { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.daynav input { padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: 16px; }
+.daynav b { font-size: 17px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.f-label { font-size: 13px; color: var(--ink-2); font-weight: 500; margin: 2px 0 6px; }
+.ph-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; }
+.ph-actions .btn svg { width: 19px; height: 19px; }
+.ph-hint { font-size: 13px; color: var(--ink-3); }
+.ph-hint.need { color: var(--bad); font-weight: 600; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.ph-grid.sm { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); margin: 6px 0 0; }
+.ph { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); padding: 0; cursor: pointer; display: grid; place-items: center; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-k { position: absolute; left: 4px; bottom: 4px; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(17,19,24,.78); color: #fff; }
+.ph-k.warn { background: #9a5b00; } .ph-k.good { background: #0a7d33; } .ph-k.info { background: #1f6feb; }
+.ph-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(17,19,24,.75); color: #fff; font-size: 18px; line-height: 28px; cursor: pointer; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ba-t { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.ba .ph { aspect-ratio: 4 / 3; width: 100%; }
+.ba-empty { aspect-ratio: 4 / 3; border: 1px dashed var(--line-strong); border-radius: 10px; display: grid; place-items: center; color: var(--ink-3); font-size: 13px; }
+dialog.quest-dialog .ph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 0; }
+dialog.ph-dialog { width: min(720px, calc(100% - 24px)); }
+.ph-full img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: 8px; display: block; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.money { font-variant-numeric: tabular-nums; }
+.legend-note { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.right { text-align: right; }
+</style>
+</head>
+<body>
+<div id="root"><div class="loading"><div class="spin"></div>กำลังโหลด…</div></div>
+<script>
+'use strict';
+/* =====================================================================
+   IN IDEA NETWORK — web app for the team
+   Talks to the sheet only through api(method, path, body, token) (Api.gs).
+   Data is put on the page with textContent only (no innerHTML with data).
+   ===================================================================== */
+const TOKEN_KEY = 'ini-token';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+};
+const S = { token: store.get(TOKEN_KEY), me: null, home: null, lookups: null, page: '', loadingHome: null };
+
+/* ---------- server ---------- */
+function api(method, path, body) {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; reject(Object.assign(new Error('เชื่อมต่อไม่ได้ (หมดเวลา) กรุณาลองใหม่'), { status: 0 })); } }, 60000);
+    const fin = f => r => { if (done) return; done = true; clearTimeout(timer); f(r); };
+    try {
+      google.script.run
+        .withSuccessHandler(fin(r => {
+          if (!r || typeof r !== 'object') return reject(Object.assign(new Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่'), { status: 0 }));
+          if (r.status >= 400) {
+            const err = Object.assign(new Error((r.data && r.data.error) || 'เกิดข้อผิดพลาด'), { status: r.status, data: r.data });
+            // signed out on the server (expired, password changed, account closed) while the app was open → back to sign-in
+            if (S.me && (r.status === 401 || (r.data && r.data.must_change)) && path.indexOf('/api/auth/') !== 0) setTimeout(() => sessionEnded(r.data && r.data.must_change), 0);
+            return reject(err);
+          }
+          resolve(r.data);
+        }))
+        .withFailureHandler(fin(() => reject(Object.assign(new Error('เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'), { status: 0 }))))
+        .api(method, path, body || {}, S.token || '');
+    } catch (e) { fin(() => reject(Object.assign(new Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่'), { status: 0 })))(); }
+  });
+}
+const onceToken = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => ('0' + b.toString(16)).slice(-2)).join(''); };
+
+/* ---------- DOM ---------- */
+function h(tag, attrs) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k of Object.keys(attrs)) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') Object.assign(el.style, v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) c.forEach(x => add(el, x));
+  else el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+}
+const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs) { const el = document.createElementNS(SVGNS, tag); for (const k of Object.keys(attrs || {})) el.setAttribute(k, attrs[k]); for (let i = 2; i < arguments.length; i++) add(el, arguments[i]); return el; }
+/* icons: Lucide-style strokes (ISC licence, same set as the back office) */
+const ICONS = {
+  home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  chart: 'M3 3v18h18M7 15l4-4 3 3 5-6',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
+  user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  check: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+  box: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
+  refresh: 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5',
+  back: 'M15 18l-6-6 6-6',
+  bell: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0',
+  edit: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z',
+  list: 'M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',
+  camera: 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  image: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21',
+  pin: 'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6',
+  external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
+  phone: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z'
+};
+const icon = name => s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: ICONS[name] }));
+
+/* ---------- formatting ---------- */
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TH_MF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const bkk = v => { const d = new Date(Date.parse(v) + 7 * 3600000); return isNaN(d) ? null : d; };
+function thDate(v) {
+  if (!v) return '-';
+  const str = String(v), ymd = str.indexOf('T') >= 0 ? (bkk(str) || new Date(NaN)).toISOString().slice(0, 10) : str.slice(0, 10);
+  const p = ymd.split('-').map(Number); if (p.length < 3 || !p[0]) return str;
+  return p[2] + ' ' + TH_M[p[1] - 1] + ' ' + String(p[0] + 543).slice(2);
+}
+const thMonth = ym => { const p = String(ym).split('-').map(Number); return TH_M[p[1] - 1] + ' ' + String(p[0] + 543).slice(2); };
+const thMonthFull = ym => { const p = String(ym).split('-').map(Number); return TH_MF[p[1] - 1] + ' ' + (p[0] + 543); };
+const num = n => (Number(n) || 0).toLocaleString('th-TH', { maximumFractionDigits: 3 });
+const baht = n => '฿' + (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+function bahtShort(n) {
+  n = Number(n) || 0; const a = Math.abs(n);
+  if (a >= 1e6) return '฿' + (n / 1e6).toLocaleString('th-TH', { maximumFractionDigits: 2 }) + ' ล.';
+  if (a >= 1e4) return '฿' + (n / 1e3).toLocaleString('th-TH', { maximumFractionDigits: 1 }) + 'K';
+  return baht(n);
+}
+const ago = iso => {
+  const ms = Date.now() - Date.parse(iso); if (isNaN(ms)) return '';
+  const m = Math.floor(ms / 60000), hr = Math.floor(m / 60), d = Math.floor(hr / 24);
+  return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีก่อน' : hr < 24 ? hr + ' ชม.ก่อน' : d === 1 ? 'เมื่อวาน' : d + ' วันก่อน';
+};
+const has = p => !!(S.me && S.me.perms.indexOf(p) >= 0);
+const initial = name => String(name || '?').replace(/^(คุณ|ช่าง|ขาย|คลัง|ผจก\.)\s*/, '').trim().charAt(0) || '?';
+const STATUS_TONE = {
+  'รออนุมัติ': 'warn', 'อนุมัติ': 'info', 'จ่ายแล้ว': 'good', 'ไม่อนุมัติ': 'bad', 'ยกเลิก': '',
+  'สำรวจ': '', 'เสนอราคา': 'info', 'รอติดตั้ง': 'warn', 'กำลังติดตั้ง': 'info', 'ส่งมอบ': 'good',
+  'ร่าง': '', 'ส่งแล้ว': 'warn', 'ใหม่': 'bad', 'ติดต่อแล้ว': 'info', 'นัดสำรวจ': 'warn', 'เป็นโครงการ': 'good', 'ปิด': '',
+  'ปกติ': 'good', 'ถึงจุดสั่งซื้อ': 'warn', 'ติดลบ': 'bad'
+};
+const pill = (t, tone) => h('span', { class: 'pill ' + (tone != null ? tone : STATUS_TONE[t] || ''), text: t });
+const SERVICE = { cabling: 'LAN/ไฟเบอร์', cctv: 'CCTV', wifi: 'Wi‑Fi', smart: 'Smart' };
+
+/* ---------- small UI pieces ---------- */
+let toastN = 0;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(x => x.remove()); // the newest message replaces the last one
+  const t = h('div', { class: 'toast', role: 'status', 'data-n': String(++toastN), text: msg });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+function kpi(label, value, sub, opt) {
+  opt = opt || {};
+  return h(opt.href ? 'a' : 'div', { class: 'kpi' + (opt.tone ? ' ' + opt.tone + '-k' : ''), href: opt.href || null, 'data-kpi': opt.id || null },
+    h('div', { class: 'k', text: label }), h('div', { class: 'v', text: value }), sub ? h('div', { class: 's', text: sub }) : null);
+}
+function card(title, count, body, extra) {
+  return h('section', { class: 'card' }, h('div', { class: 'card-h' }, h('h3', { text: title }), count != null ? h('span', { class: 'count', text: count }) : null, extra || null), body);
+}
+const empty = t => h('div', { class: 'empty', text: t });
+function list(items, render, emptyText) { return items && items.length ? h('ul', { class: 'list' }, items.map(x => h('li', null, render(x)))) : empty(emptyText || 'ไม่มีรายการ'); }
+function row(opt) {
+  return h(opt.href ? 'a' : 'div', { class: 'row', href: opt.href || null },
+    opt.lead || null,
+    h('div', { class: 'main-t' }, h('div', { class: 't', text: opt.t }), opt.d ? h('div', { class: 'd', text: opt.d }) : null, opt.u || null),
+    opt.r != null ? h('div', { class: 'r' }, opt.r) : null,
+    opt.actions ? h('div', { class: 'actions' }, opt.actions) : null);
+}
+function ask(title, opt) {
+  opt = opt || {};
+  return new Promise(resolve => {
+    const input = opt.input ? h('textarea', { name: 'answer', rows: '3', placeholder: opt.placeholder || '' }) : null;
+    const err = h('div', { class: 'alert hidden', role: 'alert' });
+    const d = h('dialog', null,
+      h('div', { class: 'dh', text: title }),
+      h('div', { class: 'db' }, opt.text ? h('p', { style: { margin: '0 0 10px' }, text: opt.text }) : null, input ? h('label', { class: 'f' }, opt.input, input) : null, err),
+      h('div', { class: 'df' },
+        h('button', { class: 'btn', type: 'button', onclick: () => { d.close(); resolve(null); }, text: 'ยกเลิก' }),
+        h('button', { class: 'btn ' + (opt.danger ? 'danger' : 'primary'), type: 'button', 'data-ok': '1', onclick: () => {
+          const v = input ? input.value.trim() : true;
+          if (input && opt.required && !v) { err.textContent = 'กรุณากรอก' + opt.input; err.classList.remove('hidden'); return; }
+          d.close(); resolve(v);
+        }, text: opt.ok || 'ตกลง' })));
+    d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+    d.addEventListener('cancel', () => resolve(null));
+    document.body.appendChild(d); d.showModal(); if (input) input.focus();
+  });
+}
+async function busy(btn, fn) {
+  const was = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  try { return await fn(); } finally { btn.disabled = false; btn.textContent = was; }
+}
+
+/* ---------- start ---------- */
+function pageParam() {
+  return new Promise(resolve => {
+    const fallback = () => { try { resolve(new URLSearchParams(location.search).get('page') || ''); } catch (e) { resolve(''); } };
+    try { if (google.script.url && google.script.url.getLocation) { google.script.url.getLocation(l => { S.startHash = l && l.hash ? '#/' + String(l.hash).replace(/^[#/]+/, '') : ''; resolve((l && l.parameter && l.parameter.page) || ''); }); setTimeout(fallback, 1500); return; } } catch (e) { /* not in Apps Script */ }
+    fallback();
+  });
+}
+async function start() {
+  S.page = await pageParam();
+  if (!S.token) return showLogin();
+  // opened again on this device: show the last screen at once; the fresh data (and a check of the sign-in) follows
+  try {
+    const kept = JSON.parse(store.get(HOME_KEY) || 'null');
+    if (kept && kept.d && kept.d.me && kept.d.me.user && !kept.d.me.user.must_change && Date.now() - kept.at < HOME_MAX_AGE) { S.me = kept.d.me; return enter(); }
+  } catch (e) { /* no saved copy: sign-in check first */ }
+  try {
+    const me = await api('GET', '/api/auth/me');
+    if (!me || me.signed_in === false || !me.user) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin(); }
+    S.me = me;
+    if (me.user.must_change) return showChangePassword(true);
+    enter();
+  } catch (e) {
+    if (e.status === 401) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin(); }
+    showLogin(e.status === 0 ? 'เชื่อมต่อไม่ได้ — กรุณาเข้าสู่ระบบอีกครั้ง' : e.message);
+  }
+}
+
+function authFrame(title, sub, form) {
+  const root = clear(document.getElementById('root'));
+  root.appendChild(h('main', { class: 'auth' }, h('div', { class: 'auth-card' },
+    h('div', { class: 'brand' }, h('div', { class: 'brand-mark', text: 'IN' }), 'IN IDEA NETWORK'),
+    h('h1', { text: title }), h('p', { class: 'sub', text: sub }), form)));
+}
+function showLogin(msg) {
+  const err = h('div', { class: msg ? 'alert' : 'alert hidden', role: 'alert', text: msg || '' });
+  const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'เข้าสู่ระบบ' });
+  const form = h('form', { autocomplete: 'on', onsubmit: async ev => {
+    ev.preventDefault();
+    const fd = new FormData(form); err.classList.add('hidden');
+    btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ…';
+    try {
+      const me = await api('POST', '/api/auth/login', { username: fd.get('username'), password: fd.get('password') });
+      S.token = me.token; store.set(TOKEN_KEY, me.token); S.me = me;
+      if (me.user.must_change) return showChangePassword(true);
+      enter();
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; }
+  } },
+    err,
+    h('label', { class: 'f' }, 'ชื่อผู้ใช้', h('input', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true })),
+    h('label', { class: 'f' }, 'รหัสผ่าน', h('input', { name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
+    btn,
+    h('p', { class: 'muted', style: { fontSize: '13px', margin: '14px 0 0' }, text: 'ลืมรหัสผ่าน? ให้เจ้าของหรือผู้ดูแลระบบรีเซ็ตให้ในหน้า ทีมงาน & บัญชี' }));
+  authFrame('เข้าสู่ระบบทีมงาน', 'แดชบอร์ด · งานของฉัน · ภาพรวมผู้บริหาร', form);
+}
+function passwordForm(forced, after) {
+  const err = h('div', { class: 'alert hidden', role: 'alert' });
+  const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'บันทึกรหัสผ่านใหม่' });
+  const form = h('form', { onsubmit: async ev => {
+    ev.preventDefault();
+    const fd = new FormData(form); err.classList.add('hidden');
+    if (fd.get('next') !== fd.get('again')) { err.textContent = 'รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน'; err.classList.remove('hidden'); return; }
+    try {
+      await busy(btn, async () => {
+        const me = await api('POST', '/api/auth/password', { current: fd.get('current'), next: fd.get('next') });
+        if (me && me.token) { S.token = me.token; store.set(TOKEN_KEY, me.token); }
+        if (me && me.user) S.me = me;
+      });
+      after();
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+  } },
+    err,
+    h('label', { class: 'f' }, forced ? 'รหัสผ่านที่ได้รับ (ใช้ครั้งเดียว)' : 'รหัสผ่านปัจจุบัน', h('input', { name: 'current', type: 'password', autocomplete: 'current-password', required: true })),
+    h('label', { class: 'f' }, 'รหัสผ่านใหม่ (อย่างน้อย 10 ตัว)', h('input', { name: 'next', type: 'password', autocomplete: 'new-password', minlength: '10', required: true })),
+    h('label', { class: 'f' }, 'ยืนยันรหัสผ่านใหม่', h('input', { name: 'again', type: 'password', autocomplete: 'new-password', minlength: '10', required: true })),
+    btn);
+  return form;
+}
+function showChangePassword(forced) {
+  authFrame('ตั้งรหัสผ่านของคุณ', 'ครั้งแรกที่เข้าใช้ ต้องเปลี่ยนรหัสผ่านก่อน', passwordForm(forced, () => { toast('เปลี่ยนรหัสผ่านแล้ว'); enter(); }));
+}
+function sessionEnded(mustChange) {
+  if (!S.me) return;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  document.querySelectorAll('dialog').forEach(d => d.close());
+  if (mustChange) return showChangePassword(true);
+  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null); store.set(HOME_KEY, null);
+  showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง');
+}
+async function logout() {
+  try { await api('POST', '/api/auth/logout'); } catch (e) { /* the token is dropped anyway */ }
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  S.token = null; S.me = null; S.home = null; S.lookups = null; store.set(TOKEN_KEY, null); store.set(HOME_KEY, null);
+  history.replaceState(null, '', location.pathname + location.search);
+  showLogin();
+}
+
+/* ---------- navigation ---------- */
+function navItems() {
+  const exec = has('exec:view'), head = !!(S.me.user.is_head), approve = has('req:approve') || head;
+  const n = S.home && S.home.approvals ? S.home.approvals.filter(r => r.can_approve).length : 0;
+  const items = [];
+  if (exec) items.push({ h: '#/exec', t: 'ภาพรวมผู้บริหาร', st: 'ผู้บริหาร', i: 'chart', group: 'ผู้บริหาร' });
+  if (exec && approve) items.push({ h: '#/approve', t: 'อนุมัติ', i: 'check', badge: n, group: 'ผู้บริหาร' });
+  if (exec) items.push({ h: '#/teams', t: 'ทีมทั้งหมด', i: 'users', group: 'ผู้บริหาร' });
+  if (exec) items.push({ h: '#/photos', t: 'รูปเควสทุกทีม', i: 'image', group: 'ผู้บริหาร' });
+  items.push({ h: '#/dash', t: 'แดชบอร์ดกลาง', st: 'แดชบอร์ด', i: 'grid', group: 'ภาพรวม' });
+  if (!exec && approve) items.push({ h: '#/approve', t: 'อนุมัติ', i: 'check', badge: n, group: 'ทีม' });
+  if (head || exec) items.push({ h: '#/tasks', t: 'งานประจำวัน', i: 'list', group: exec ? 'ผู้บริหาร' : 'ทีม' });
+  if (head) items.push({ h: '#/team', t: 'ทีมของฉัน', i: 'users', group: 'ทีม' });
+  items.push({ h: '#/me', t: 'งานของฉัน', i: 'home', group: 'พนักงาน' });
+  if (has('req:create')) items.push({ h: '#/req/new', t: 'ขอเบิกของ', i: 'plus', group: 'พนักงาน' });
+  if (has('stock:view')) items.push({ h: '#/stock', t: 'เช็กสต็อก', i: 'box', group: 'พนักงาน' });
+  items.push({ h: '#/inbox', t: 'การแจ้งเตือน', i: 'bell', badge: unreadCount(), group: 'บัญชี' });
+  items.push({ h: '#/account', t: 'บัญชี', i: 'settings', group: 'บัญชี' });
+  return items;
+}
+function tabItems() {
+  const all = navItems(), pick = hs => hs.map(x => all.find(i => i.h === x)).filter(Boolean);
+  if (has('exec:view')) return pick(['#/exec', '#/dash', '#/approve', '#/me', '#/account']);
+  if (S.me.user.is_head) return pick(['#/me', '#/tasks', '#/team', '#/approve', '#/account']);
+  return pick(['#/me', '#/req/new', '#/stock', '#/dash', '#/account']);
+}
+function homeRoute() {
+  if (S.page === 'exec' && has('exec:view')) return '#/exec';
+  if (S.page === 'dashboard') return '#/dash';
+  if (S.page === 'staff') return '#/me';
+  return has('exec:view') ? '#/exec' : '#/me';
+}
+let shell = null;
+function enter() {
+  const root = clear(document.getElementById('root'));
+  const side = h('aside', { class: 'side' }), top = h('header', { class: 'top' }), main = h('main', { class: 'main', id: 'main' }), tabs = h('nav', { class: 'tabbar', 'aria-label': 'เมนูหลัก' });
+  root.appendChild(h('div', { class: 'shell' }, side, h('div', null, top, main), tabs));
+  shell = { side, top, main, tabs };
+  window.onhashchange = route;
+  // a link from an e-mail (…?page=admin#/job/P-0001) opens that screen
+  const start = /^#\/[\w\/-]{1,60}$/.test(S.startHash || '') ? S.startHash : '';
+  S.startHash = '';
+  if (start && start !== location.hash) location.hash = start;
+  else if (!location.hash || location.hash === '#' || location.hash === '#/') location.hash = homeRoute(); else route();
+  startPolling();
+}
+function drawNav(current) {
+  const u = S.me.user, items = navItems();
+  const nav = h('nav', { class: 'nav', 'aria-label': 'เมนู' });
+  let group = '';
+  items.forEach(i => {
+    if (i.group !== group) { group = i.group; nav.appendChild(h('div', { class: 'nav-h', text: group })); }
+    nav.appendChild(h('a', { href: i.h, class: current === i.h ? 'on' : null }, icon(i.i), i.t, i.badge ? h('span', { class: 'dot', text: i.badge }) : null));
+  });
+  clear(shell.side).appendChild(h('div', { class: 'brand' }, h('div', { class: 'brand-mark', text: 'IN' }), 'IN IDEA NETWORK'));
+  shell.side.appendChild(nav);
+  shell.side.appendChild(h('div', { class: 'who' }, h('b', { text: u.name || u.username }), u.role_label + (u.level ? ' · ' + u.level : '')));
+  clear(shell.tabs);
+  tabItems().forEach(i => shell.tabs.appendChild(h('a', { href: i.h, class: current === i.h ? 'on' : null }, icon(i.i), h('span', { text: i.st || i.t }), i.badge ? h('span', { class: 'dot', text: i.badge }) : null)));
+}
+function setTop(title, sub, opt) {
+  opt = opt || {};
+  clear(shell.top);
+  if (opt.back) shell.top.appendChild(h('a', { class: 'icon-btn', href: opt.back, 'aria-label': 'ย้อนกลับ' }, icon('back')));
+  shell.top.appendChild(h('div', { class: 'title' }, h('b', { text: title }), sub ? h('span', { text: sub }) : null));
+  const n = unreadCount();
+  shell.top.appendChild(h('a', { class: 'icon-btn', id: 'bell', href: '#/inbox', 'aria-label': 'การแจ้งเตือน' + (n ? ' ยังไม่อ่าน ' + n : ''), title: 'การแจ้งเตือน' }, icon('bell'), n ? h('span', { class: 'badge', text: n > 99 ? '99+' : n }) : null));
+  shell.top.appendChild(h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'โหลดข้อมูลใหม่', title: 'โหลดข้อมูลใหม่', onclick: () => refresh() }, icon('refresh')));
+}
+function loadingView() { clear(shell.main).appendChild(h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังโหลดข้อมูลจากชีต…')); }
+function errorView(e, retry) {
+  clear(shell.main).appendChild(h('div', { class: 'card', style: { maxWidth: '520px', margin: '30px auto' } }, h('div', { class: 'card-b' },
+    h('div', { class: 'alert', role: 'alert', text: e.message }), h('button', { class: 'btn', type: 'button', onclick: retry, text: 'ลองใหม่' }))));
+}
+/* The last home data is kept on this device (per account) so the app opens at once; the fresh copy follows. */
+const HOME_KEY = 'ini-home', HOME_MAX_AGE = 12 * 3600000;
+function savedHome() {
+  try { const o = JSON.parse(store.get(HOME_KEY) || 'null'); return o && S.me && o.u === S.me.user.username && Date.now() - o.at < HOME_MAX_AGE ? o.d : null; } catch (e) { return null; }
+}
+function saveHome(d) { try { store.set(HOME_KEY, JSON.stringify({ u: d.me.user.username, at: Date.now(), d: d })); } catch (e) { /* full or blocked: fine */ } }
+function fetchHome() {
+  if (!S.loadingHome) S.loadingHome = api('GET', '/api/app/home').then(d => { S.home = d; S.me = Object.assign({}, S.me, d.me); saveHome(d); return d; }).finally(() => { S.loadingHome = null; });
+  return S.loadingHome;
+}
+async function getHome(force) {
+  if (S.home && !S.home.stale && !force) return S.home;
+  if (!S.home && !force) {
+    const kept = savedHome();
+    if (kept) { S.home = Object.assign(kept, { fromDevice: true }); return S.home; } // shown now; route() asks for the fresh copy
+  }
+  return fetchHome();
+}
+/** After showing the copy from this device: fetch the fresh one and redraw — but never under someone's typing. */
+function refreshInBackground(seq) {
+  const icon = document.querySelector('.top button[aria-label="โหลดข้อมูลใหม่"]');
+  if (icon) icon.classList.add('spinning');
+  const before = JSON.stringify(Object.assign({}, S.home, { fromDevice: undefined }));
+  fetchHome().then(d => {
+    if (seq !== routeSeq) return;
+    const typing = document.querySelector('#main form, dialog[open]');
+    if (!typing && JSON.stringify(d) !== before) route();
+    else { drawNav(currentNavKey); setUnread(unreadCount()); }
+  }).catch(e => { if (e.status === 401 || (e.data && e.data.must_change)) return; }).finally(() => { const b = document.querySelector('.top button.spinning'); if (b) b.classList.remove('spinning'); });
+}
+let currentNavKey = '';
+async function getLookups() { if (!S.lookups) S.lookups = await api('GET', '/api/admin/lookups'); return S.lookups; }
+
+let routeSeq = 0;
+async function route() {
+  const seq = ++routeSeq, hash = location.hash || homeRoute(), parts = hash.replace(/^#\//, '').split('/');
+  const R = {
+    exec: viewExec, dash: viewDash, me: viewMe, approve: viewApprove, team: viewTeam, teams: viewTeams, stock: viewStock, account: viewAccount, inbox: viewInbox, job: viewJob, tasks: viewTasks, photos: viewQuestPhotos,
+    req: parts[1] === 'new' ? viewReqNew : viewReq
+  };
+  const fn = R[parts[0]] || viewMe;
+  const navKey = parts[0] === 'req' ? (parts[1] === 'new' ? '#/req/new' : '#/me') : parts[0] === 'job' ? '#/me' : parts[0] === 'team' && parts[1] ? '#/teams' : '#/' + parts[0];
+  currentNavKey = navKey;
+  drawNav(navKey);
+  window.scrollTo(0, 0);
+  try {
+    loadingView();
+    await getHome();
+    if (seq !== routeSeq) return;
+    const fromDevice = S.home && S.home.fromDevice;
+    drawNav(navKey);
+    await fn(parts.slice(1), () => seq === routeSeq);
+    if (fromDevice && seq === routeSeq) refreshInBackground(seq);
+  } catch (e) {
+    if (seq !== routeSeq) return;
+    if (e.status === 401) { store.set(TOKEN_KEY, null); store.set(HOME_KEY, null); S.token = null; return showLogin('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง'); }
+    if (e.data && e.data.must_change) return showChangePassword(true);
+    errorView(e, route);
+  }
+}
+function unreadCount() { return S.home && S.home.notices ? Number(S.home.notices.unread) || 0 : 0; }
+function setUnread(n) {
+  if (!S.home) return;
+  S.home.notices = Object.assign({}, S.home.notices, { unread: n });
+  const b = document.getElementById('bell');
+  if (b) { const old = b.querySelector('.badge'); if (old) old.remove(); if (n) b.appendChild(h('span', { class: 'badge', text: n > 99 ? '99+' : n })); b.setAttribute('aria-label', 'การแจ้งเตือน' + (n ? ' ยังไม่อ่าน ' + n : '')); }
+  document.querySelectorAll('a[href="#/inbox"] .dot').forEach(x => x.remove());
+  if (n) document.querySelectorAll('.nav a[href="#/inbox"]').forEach(a => a.appendChild(h('span', { class: 'dot', text: n })));
+}
+let pollTimer = null;
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  // a light check every 2 minutes while the app is on screen (one small read of _แจ้งเตือน)
+  pollTimer = setInterval(async () => {
+    if (!S.me || document.visibilityState !== 'visible') return;
+    try { const r = await api('GET', '/api/app/notices?count=1'); if (r.unread !== unreadCount()) { const more = r.unread > unreadCount(); setUnread(r.unread); if (more) { S.home.stale = true; toast('มีการแจ้งเตือนใหม่ ' + r.unread + ' รายการ'); } } } catch (e) { /* next time */ }
+  }, 120000);
+}
+const refresh = async () => { S.home = null; S.lookups = null; await route(); };
+
+/* =====================================================================
+   แอปผู้บริหาร
+   ===================================================================== */
+function salesChart(data) {
+  // one series (approved quotations per month) → one hue, no legend; hover / focus shows the exact value
+  const W = 560, H = 210, pad = { l: 8, r: 8, t: 22, b: 26 }, n = data.length;
+  const max = Math.max(1, ...data.map(d => d.won)), step = (W - pad.l - pad.r) / n, bw = Math.min(46, step * 0.56);
+  const y = v => pad.t + (H - pad.t - pad.b) * (1 - v / max);
+  const wrap = h('div', { class: 'chart' }), tip = h('div', { class: 'tip' });
+  const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'ยอดขายที่อนุมัติ 6 เดือนล่าสุด' });
+  [0.5, 1].forEach(f => svg.appendChild(s('line', { x1: pad.l, x2: W - pad.r, y1: y(max * f), y2: y(max * f), stroke: 'var(--grid)', 'stroke-width': '1' })));
+  svg.appendChild(s('line', { x1: pad.l, x2: W - pad.r, y1: y(0), y2: y(0), stroke: 'var(--line-strong)', 'stroke-width': '1' }));
+  data.forEach((d, i) => {
+    const cx = pad.l + step * i + step / 2, top = y(d.won), hgt = Math.max(d.won > 0 ? 2 : 0, y(0) - top), last = i === n - 1;
+    const r = Math.min(4, bw / 2, hgt);
+    // rounded data-end (top), square at the baseline
+    const x0 = cx - bw / 2, x1 = cx + bw / 2, yb = y(0), yt = yb - hgt;
+    if (hgt > 0) svg.appendChild(s('path', { d: 'M' + x0 + ' ' + yb + 'V' + (yt + r) + 'Q' + x0 + ' ' + yt + ' ' + (x0 + r) + ' ' + yt + 'H' + (x1 - r) + 'Q' + x1 + ' ' + yt + ' ' + x1 + ' ' + (yt + r) + 'V' + yb + 'Z', fill: 'var(--series-1)', opacity: last ? '1' : '.72' }));
+    svg.appendChild(s('text', { x: cx, y: H - 7, 'text-anchor': 'middle', 'font-size': '12', fill: 'var(--ink-3)' }, thMonth(d.month)));
+    if (last || d.won === max) svg.appendChild(s('text', { x: cx, y: Math.max(12, top - 6), 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: 'var(--ink-2)' }, bahtShort(d.won)));
+    const hit = s('rect', { x: cx - step / 2, y: pad.t - 10, width: step, height: H - pad.t - pad.b + 10, fill: 'transparent', tabindex: '0', 'aria-label': thMonthFull(d.month) + ' ' + baht(d.won) + ' ' + d.count + ' ใบ' });
+    const show = () => { tip.textContent = thMonthFull(d.month) + ' · ' + baht(d.won) + ' · ' + d.count + ' ใบ'; tip.style.left = (cx / W * 100) + '%'; tip.style.transform = 'translate(' + (cx / W > .7 ? '-100%' : cx / W < .3 ? '0' : '-50%') + ', -100%)'; tip.style.top = (top / H * 100) + '%'; tip.classList.add('on'); };
+    hit.addEventListener('mouseenter', show); hit.addEventListener('focus', show);
+    hit.addEventListener('mouseleave', () => tip.classList.remove('on')); hit.addEventListener('blur', () => tip.classList.remove('on'));
+    svg.appendChild(hit);
+  });
+  wrap.appendChild(svg); wrap.appendChild(tip);
+  return wrap;
+}
+function funnel(pipeline) {
+  const max = Math.max(1, ...pipeline.map(p => p.count));
+  return h('div', { class: 'funnel', role: 'list' }, pipeline.map(p => h('div', { class: 'fr', role: 'listitem', title: p.status + ': ' + p.count + ' งาน' },
+    h('span', { text: p.status }), h('div', { class: 'bar' }, h('i', { style: p.count ? { width: (p.count / max * 100) + '%' } : { width: '0', minWidth: '0' } })), h('span', { class: 'num', text: p.count }))));
+}
+function teamRows(teams) {
+  const money = has('price:view');
+  const tbl = h('table', { class: 't' }, h('thead', null, h('tr', null,
+    h('th', { text: 'ทีม' }), h('th', { class: 'n', text: 'คน' }), h('th', { class: 'n', text: 'งานเปิด' }), h('th', { class: 'n', text: 'เกินกำหนด' }), h('th', { class: 'n', text: 'รออนุมัติ' }),
+    money ? h('th', { class: 'n', text: 'ยอดขายเดือนนี้' }) : null)),
+  h('tbody', null, teams.map(t => h('tr', null,
+    h('td', null, t.head ? h('a', { href: '#/team/' + encodeURIComponent(t.head.id), text: 'ทีม' + t.head.name }) : h('span', { text: 'ยังไม่มีทีม' }), h('div', { class: 'muted', style: { fontSize: '12px' }, text: t.names.join(', ') })),
+    h('td', { class: 'n', text: t.size }), h('td', { class: 'n', text: t.jobs_open }),
+    h('td', { class: 'n' }, t.jobs_overdue ? pill(String(t.jobs_overdue), 'bad') : '0'), h('td', { class: 'n', text: t.reqs_pending }),
+    money ? h('td', { class: 'n', text: t.sales_month != null ? baht(t.sales_month) : '-' }) : null))));
+  return h('div', { class: 'scroll-x' }, tbl);
+}
+async function viewExec() {
+  if (!has('exec:view')) { location.hash = '#/me'; return; }
+  const E = S.home.exec, c = E.cards, money = has('price:view'), cost = has('cost:view');
+  setTop('ภาพรวมผู้บริหาร', thMonthFull(E.month));
+  const diff = c.sales_prev ? Math.round((c.sales_month - c.sales_prev) / c.sales_prev * 100) : null;
+  const m = clear(shell.main);
+  m.appendChild(h('div', { class: 'kpis' },
+    money ? kpi('ยอดขายเดือนนี้', baht(c.sales_month), (diff == null ? 'เดือนก่อน ' + baht(c.sales_prev) : (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% จากเดือนก่อน') + ' · ' + c.won_month + ' ใบ', { id: 'sales' }) : kpi('ปิดการขายเดือนนี้', c.won_month + ' ใบ', null, { id: 'sales' }),
+    money ? kpi('ใบเสนอราคารอลูกค้าตอบ', baht(c.quotes_waiting_value), c.quotes_waiting + ' ใบ', { id: 'waiting' }) : kpi('ใบเสนอราคารอตอบ', c.quotes_waiting + ' ใบ', null, { id: 'waiting' }),
+    kpi('อัตราปิดการขาย (90 วัน)', c.win_rate == null ? '-' : c.win_rate + '%', 'จาก ' + c.answered_90 + ' ใบที่ลูกค้าตอบแล้ว', { id: 'win' }),
+    kpi('คำขอสำรวจเดือนนี้', String(c.leads_month), 'เป็นโครงการ ' + c.leads_converted + ' · ใหม่ค้าง ' + c.leads_new, { id: 'leads', tone: c.leads_new ? 'warn' : null }),
+    kpi('งานที่เปิดอยู่', String(c.jobs_open), 'กำลังติดตั้ง ' + c.jobs_installing + ' · รอติดตั้ง ' + c.jobs_waiting, { id: 'jobs' }),
+    kpi('งานเกินกำหนด', String(c.jobs_overdue), c.jobs_overdue ? 'ต้องติดตาม' : 'ทุกงานตรงเวลา', { id: 'overdue', tone: c.jobs_overdue ? 'alert' : null }),
+    kpi('ใบเบิกรออนุมัติ', String(c.req_pending), 'รอจ่ายของ ' + c.req_to_issue, { id: 'reqs', href: '#/approve', tone: c.req_pending ? 'warn' : null }),
+    cost ? kpi('มูลค่าสต็อก (ทุน)', baht(c.stock_value), 'เบิกใช้เดือนนี้ ' + baht(c.issued_cost_month) + ' · ใกล้หมด ' + c.low_stock, { id: 'stock', tone: c.low_stock ? 'warn' : null })
+      : kpi('สินค้าใกล้หมด', String(c.low_stock), null, { id: 'stock', tone: c.low_stock ? 'warn' : null })));
+  m.appendChild(h('div', { class: 'cols wide' },
+    card(money ? 'ยอดขายที่อนุมัติ 6 เดือน' : 'จำนวนงานที่ปิดได้ 6 เดือน', 'บาท รวม VAT', h('div', { class: 'card-b' },
+      money ? salesChart(E.sales_6m) : funnel(E.sales_6m.map(x => ({ status: thMonth(x.month), count: x.count }))),
+      h('div', { class: 'legend-note', text: 'นับจากใบเสนอราคาที่ลูกค้าอนุมัติ ตามเดือนที่อนุมัติ · แตะแท่งเพื่อดูตัวเลข' }))),
+    card('งานตามขั้นตอน', null, h('div', { class: 'card-b' }, funnel(E.pipeline)))));
+  m.appendChild(h('div', { class: 'section-t', text: 'ต้องดูแล' }));
+  m.appendChild(h('div', { class: 'cols two' },
+    card('งานเกินกำหนดส่ง', E.overdue.length + ' งาน', list(E.overdue, j => row({ href: '#/job/' + encodeURIComponent(j.id), t: j.name, d: j.id + ' · ' + (j.customer_name || '-') + ' · ' + (j.owner_name || 'ยังไม่มีผู้ดูแล'), u: lastLine(j), r: h('div', null, pill('ช้า ' + j.days_late + ' วัน', 'bad'), h('div', { class: 'd', text: 'ส่ง ' + thDate(j.due_date) })) }), 'ไม่มีงานเกินกำหนด')),
+    approvalsCard(5)));
+  if (money) m.appendChild(h('div', { class: 'cols two', style: { marginTop: '14px' } },
+    card('ใบเสนอราคามูลค่าสูงที่รอลูกค้า', null, list(E.big_waiting, q => row({ t: q.customer_name, d: q.id + (q.project_name ? ' · ' + q.project_name : '') + ' · ส่งมา ' + q.days + ' วัน', r: h('b', { class: 'money', text: baht(q.net) }) }), 'ไม่มีใบเสนอราคาที่รอ')),
+    card('ลูกค้าหลักปีนี้', null, list(E.top_customers, x => row({ lead: h('div', { class: 'avatar', text: initial(x.name) }), t: x.name, d: x.count + ' งานที่อนุมัติ', r: h('b', { class: 'money', text: baht(x.value) }) }), 'ยังไม่มียอดขายปีนี้'))));
+  m.appendChild(h('div', { class: 'section-t', text: 'ความคืบหน้าจากหน้างาน' }));
+  m.appendChild(h('div', { class: 'cols two' },
+    card('อัปเดตงานล่าสุด', (E.updates || []).length + '', list(E.updates, feedRow, 'ยังไม่มีการอัปเดตงาน — ช่างอัปเดตได้จากหน้า งานของฉัน')),
+    questPhotoCard(E.quest_photos || { today: 0, teams: {} }, E.teams || [])));
+  m.appendChild(h('div', { class: 'section-t', text: 'ทีม' }));
+  m.appendChild(card('ภาระงานแต่ละทีม', E.teams.length + ' ทีม', E.teams.length ? teamRows(E.teams) : empty('ยังไม่ได้จัดทีม — ตั้งหัวหน้า/ลูกน้องได้ที่หลังบ้าน → ทีมงาน & บัญชี')));
+}
+
+function questPhotoCard(Q, teams) {
+  const name = id => { const t = teams.find(x => x.head && x.head.id === id); return t ? 'ทีม' + t.head.name : 'ยังไม่มีทีม'; };
+  const rows = Object.keys(Q.teams).sort((a, b) => Q.teams[b] - Q.teams[a]);
+  return card('รูปเควสวันนี้', Q.today + ' รูป', h('div', null,
+    rows.length ? h('ul', { class: 'list' }, rows.map(k => h('li', null, row({ href: '#/photos/' + S.home.today + '/1d/' + k, lead: h('div', { class: 'avatar' }, icon('image')), t: name(k), r: h('b', { text: Q.teams[k] + ' รูป' }) }))))
+      : empty('วันนี้ยังไม่มีรูปจากเควส'),
+    h('div', { class: 'card-b' }, h('a', { class: 'btn sm', href: '#/photos', 'data-act': 'photo-wall' }, icon('image'), 'ดูรูปเควสทุกทีม'))));
+}
+function feedRow(u) {
+  return row({ href: '#/job/' + encodeURIComponent(u.project_id), lead: h('div', { class: 'avatar', text: initial(u.by) }), t: u.project_name,
+    d: (u.by || '-') + ' · ' + ago(u.at), u: h('div', { class: 'u' }, u.status_to ? h('b', { text: u.status_from + ' → ' + u.status_to }) : null, u.status_to && u.note ? ' · ' : '', u.note) });
+}
+
+/* ---------- อนุมัติใบเบิก (ผู้บริหาร / ผู้จัดการ / หัวหน้าทีม) ---------- */
+function reqRow(r, withActions) {
+  const actions = withActions && r.can_approve ? [
+    h('button', { class: 'btn sm good', type: 'button', 'data-act': 'approve', 'data-id': r.id, onclick: ev => approve(ev.currentTarget, r.id), text: 'อนุมัติ' }),
+    h('button', { class: 'btn sm danger', type: 'button', 'data-act': 'reject', 'data-id': r.id, onclick: ev => reject(ev.currentTarget, r.id), text: 'ไม่อนุมัติ' })] : null;
+  return row({ href: withActions ? null : '#/req/' + r.id,
+    t: (r.requester_name || '-') + ' · ' + r.project_name,
+    d: r.id + ' · ' + r.line_count + ' รายการ · ' + ago(r.created_at) + (r.need_date ? ' · ใช้ ' + thDate(r.need_date) : ''),
+    r: actions ? null : pill(r.status), actions: actions ? [h('a', { class: 'btn sm', href: '#/req/' + r.id, text: 'ดู' })].concat(actions) : null });
+}
+function approvalsCard(limit) {
+  const all = (S.home.approvals || []), mine = all.filter(r => r.can_approve);
+  const items = limit ? mine.slice(0, limit) : mine;
+  return card('ใบเบิกรออนุมัติ', mine.length + ' ใบ', list(items, r => reqRow(r, true), 'ไม่มีใบเบิกรอคุณอนุมัติ'),
+    limit && mine.length > limit ? h('a', { href: '#/approve', class: 'btn sm', text: 'ดูทั้งหมด' }) : null);
+}
+async function approve(btn, id) {
+  try { await busy(btn, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(id) + '/approve')); toast('อนุมัติ ' + id + ' แล้ว'); await refresh(); }
+  catch (e) { toast(e.message); }
+}
+async function reject(btn, id) {
+  const why = await ask('ไม่อนุมัติ ' + id, { input: 'เหตุผล', required: true, ok: 'ไม่อนุมัติ', danger: true, placeholder: 'เช่น ของในคลังไม่พอ ใช้ของจากรถช่างแทน' });
+  if (!why) return;
+  try { await busy(btn, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(id) + '/reject', { reason: why })); toast('ไม่อนุมัติ ' + id + ' แล้ว'); await refresh(); }
+  catch (e) { toast(e.message); }
+}
+async function viewApprove() {
+  setTop('อนุมัติใบเบิก', 'ใบเบิกที่รอคุณตัดสินใจ');
+  const m = clear(shell.main);
+  m.appendChild(approvalsCard(0));
+  const others = (S.home.approvals || []).filter(r => !r.can_approve);
+  if (others.length) {
+    m.appendChild(h('div', { class: 'section-t', text: 'รอผู้อนุมัติคนอื่น' }));
+    m.appendChild(card('ใบเบิกของคุณเองที่รออนุมัติ', others.length + ' ใบ', list(others, r => reqRow(r, false))));
+  }
+  const toIssue = S.home.dash.req_to_issue || [];
+  if (has('req:issue')) {
+    m.appendChild(h('div', { class: 'section-t', text: 'คลังสินค้า' }));
+    m.appendChild(card('อนุมัติแล้ว รอจ่ายของ', toIssue.length + ' ใบ', list(toIssue, r => reqRow(Object.assign({ requester_name: r.requester_name || r.requester_username }, r), false), 'ไม่มีใบเบิกรอจ่าย')));
+  }
+}
+
+/* ---------- ทีม ---------- */
+function teamPage(T) {
+  const money = has('price:view'), m = clear(shell.main);
+  m.appendChild(h('div', { class: 'kpis' },
+    kpi('คนในทีม', String(T.cards.people), 'ลูกทีม ' + T.cards.members + ' คน'),
+    kpi('งานเปิดอยู่', String(T.cards.jobs_open), null),
+    kpi('งานเกินกำหนด', String(T.cards.jobs_overdue), null, { tone: T.cards.jobs_overdue ? 'alert' : null }),
+    kpi('ใบเบิกรออนุมัติ', String(T.cards.reqs_pending), 'เปิดอยู่ ' + T.cards.reqs_open + ' ใบ', { tone: T.cards.reqs_pending ? 'warn' : null })));
+  const pend = T.pending || [];
+  m.appendChild(h('div', { class: 'cols two' },
+    card('รออนุมัติ', pend.length + ' ใบ', list(pend, r => reqRow(r, true), 'ไม่มีใบเบิกรออนุมัติ')),
+    card('สมาชิก', T.members.length + ' คน', list(T.members, p => row({ lead: h('div', { class: 'avatar', text: initial(p.name) }), t: p.name + (p.head ? ' (หัวหน้า)' : ''),
+      d: (p.duty || '-') + ' · งาน ' + p.jobs_open + (p.jobs_overdue ? ' (เกิน ' + p.jobs_overdue + ')' : '') + ' · เบิกค้าง ' + p.reqs_open + (money && p.sales_month != null ? ' · ขาย ' + baht(p.sales_month) : ''),
+      r: p.phone ? h('a', { class: 'icon-btn', target: '_top', href: 'tel:' + p.phone.replace(/[^\d+]/g, ''), 'aria-label': 'โทรหา ' + p.name }, icon('phone')) : null })))));
+  m.appendChild(h('div', { class: 'section-t', text: 'งานของทีม' }));
+  m.appendChild(card('งานที่เปิดอยู่', T.jobs.length + ' งาน', list(T.jobs, j => jobRow(j, true), 'ทีมยังไม่มีงานที่เปิดอยู่')));
+  m.appendChild(h('div', { style: { height: '14px' } }));
+  m.appendChild(card('ใบเบิกล่าสุด', null, list(T.reqs, r => reqRow(r, false), 'ยังไม่มีใบเบิก')));
+}
+async function viewTeam(args, alive) {
+  if (args[0]) {
+    setTop('ทีม', 'กำลังโหลด…', { back: '#/teams' });
+    const T = await api('GET', '/api/admin/team?lead=' + encodeURIComponent(args[0]));
+    if (!alive()) return;
+    T.pending = (T.pending || []).map(r => r);
+    setTop('ทีม' + T.head.name, T.head.duty || 'หัวหน้าทีม', { back: has('exec:view') ? '#/teams' : null });
+    return teamPage(T);
+  }
+  if (!S.home.team) { setTop('ทีมของฉัน'); clear(shell.main).appendChild(card('ทีมของฉัน', null, empty('บัญชีนี้ไม่ได้เป็นหัวหน้าทีม'))); return; }
+  setTop('ทีมของฉัน', S.home.team.cards.members + ' ลูกทีม');
+  teamPage(S.home.team);
+}
+async function viewTeams() {
+  if (!has('exec:view')) { location.hash = '#/me'; return; }
+  setTop('ทีมทั้งหมด', 'แตะชื่อทีมเพื่อดูรายละเอียด');
+  const T = S.home.exec.teams;
+  clear(shell.main).appendChild(card('ภาระงานแต่ละทีม', T.length + ' ทีม', T.length ? teamRows(T) : empty('ยังไม่ได้จัดทีม')));
+}
+
+/* =====================================================================
+   แดชบอร์ดกลาง (ทุกคนเห็น ตามสิทธิ์ของบัญชี)
+   ===================================================================== */
+async function viewDash() {
+  const D = S.home.dash, c = D.cards;
+  setTop('แดชบอร์ดกลาง', 'อัปเดต ' + thDate(S.home.today));
+  const m = clear(shell.main);
+  const k = [
+    kpi('ใบเบิกรออนุมัติ', String(c.req_pending || 0), has('req:all') || has('req:approve') ? 'ทั้งบริษัท' : 'ของคุณ', { id: 'req_pending', tone: c.req_pending ? 'warn' : null, href: has('req:approve') || S.me.user.is_head ? '#/approve' : null }),
+    kpi('อนุมัติแล้ว รอจ่ายของ', String(c.req_to_issue || 0), null, { id: 'req_to_issue' }),
+    kpi('สินค้าใกล้หมด / ติดลบ', String(c.low_stock || 0), null, { id: 'low_stock', tone: c.low_stock ? 'warn' : null, href: has('stock:view') ? '#/stock' : null }),
+    kpi('งานติดตั้งที่กำลังเดิน', String(c.projects_active || 0), 'รอติดตั้ง + กำลังติดตั้ง', { id: 'projects_active' })];
+  if (c.quotes_waiting != null) k.push(kpi('ใบเสนอราคารอลูกค้าตอบ', String(c.quotes_waiting), has('price:view') ? baht(c.quotes_waiting_value) : null, { id: 'quotes_waiting' }), kpi('ใบเสนอราคาร่าง', String(c.quotes_draft || 0), null, { id: 'quotes_draft' }));
+  if (c.leads_new != null) k.push(kpi('คำขอสำรวจใหม่', String(c.leads_new), 'ยังไม่มีคนรับ', { id: 'leads_new', tone: c.leads_new ? 'alert' : null }));
+  if (c.stock_value != null) k.push(kpi('มูลค่าสต็อก (ทุน)', baht(c.stock_value), null, { id: 'stock_value' }));
+  if (S.home.task_summary) { const ts = S.home.task_summary; k.push(kpi('งานประจำวันของทีม', ts.done + '/' + ts.total, ts.total ? (ts.total === ts.done ? 'ครบทุกงานวันนี้' : 'ยังไม่เสร็จ ' + (ts.total - ts.done)) : 'ยังไม่ได้มอบงานวันนี้', { id: 'tasks_today', href: '#/tasks', tone: ts.total > ts.done ? 'warn' : null })); }
+  if (c.team_pending != null) k.push(kpi('ลูกทีมรอคุณอนุมัติ', String(c.team_pending), null, { id: 'team_pending', tone: c.team_pending ? 'warn' : null, href: '#/approve' }));
+  m.appendChild(h('div', { class: 'kpis' }, k));
+  const cards = [];
+  cards.push(card('ใบเบิกรออนุมัติ', (D.req_pending || []).length + '', list(D.req_pending, r => row({ href: '#/req/' + r.id, t: r.project_name, d: r.id + ' · ' + (r.requester_name || r.requester_username) + ' · ' + ago(r.created_at), r: pill(r.status) }), 'ไม่มีใบเบิกรออนุมัติ')));
+  cards.push(card('รอจ่ายของ', (D.req_to_issue || []).length + '', list(D.req_to_issue, r => row({ href: '#/req/' + r.id, t: r.project_name, d: r.id + ' · ' + r.location_name + ' · ' + (r.requester_name || r.requester_username), r: pill(r.status) }), 'ไม่มีใบเบิกรอจ่าย')));
+  cards.push(card('สินค้าใกล้หมด', (D.low_stock || []).length + '', list(D.low_stock, p => row({ t: p.name, d: p.id + ' · จุดสั่งซื้อ ' + num(p.reorder_point) + ' ' + p.unit + (p.reserved ? ' · จองไว้ ' + num(p.reserved) : ''), r: h('div', null, h('b', { text: num(p.balance) + ' ' + p.unit }), h('div', null, pill(p.status))) }), 'สต็อกปกติทุกรายการ')));
+  if (D.quotes_waiting) cards.push(card('ใบเสนอราคารอลูกค้าตอบ', D.quotes_waiting.length + '', list(D.quotes_waiting, q => row({ t: q.customer_name, d: q.id + (q.project_name ? ' · ' + q.project_name : '') + ' · ส่งมา ' + q.days + ' วัน', r: q.net != null ? h('b', { class: 'money', text: baht(q.net) }) : pill('ส่งแล้ว') }), 'ไม่มีใบเสนอราคาที่รอ')));
+  if (D.leads_new) cards.push(card('คำขอสำรวจใหม่', D.leads_new.length + '', list(D.leads_new, l => row({ t: l.name + ' · ' + l.area, d: l.id + ' · ' + l.services.map(x => SERVICE[x] || x).join(', ') + ' · ' + ago(l.created_at), r: pill(l.status) }), 'ไม่มีคำขอใหม่')));
+  if (D.team_pending) cards.push(card('ลูกทีมรอคุณอนุมัติ', D.team_pending.length + '', list(D.team_pending, r => row({ href: '#/req/' + r.id, t: (r.requester_name || r.requester_username) + ' · ' + r.project_name, d: r.id + ' · ' + ago(r.created_at), r: pill(r.status) }))));
+  m.appendChild(h('div', { class: 'cols two' }, cards));
+  if (S.home.exec) {
+    m.appendChild(h('div', { class: 'section-t', text: 'งานตามขั้นตอน (ทั้งบริษัท)' }));
+    m.appendChild(card('งานตามขั้นตอน', null, h('div', { class: 'card-b' }, funnel(S.home.exec.pipeline))));
+  }
+}
+
+/* =====================================================================
+   แอปพนักงาน — งานของฉัน
+   ===================================================================== */
+function jobRow(j, team) {
+  const next = { 'รอติดตั้ง': 'กำลังติดตั้ง', 'กำลังติดตั้ง': 'ส่งมอบ' }[j.status];
+  const mine = j.owner_id && j.owner_id === S.me.user.employee_id;
+  const canMove = next && (mine || (team && S.me.user.is_head) || has('crm:edit'));
+  const canUpdate = mine || (team && S.me.user.is_head) || has('crm:edit');
+  const acts = [];
+  if (canUpdate) acts.push(h('a', { class: 'btn sm', href: '#/job/' + encodeURIComponent(j.id), 'data-act': 'update', 'data-id': j.id }, icon('edit'), 'อัปเดต'));
+  if (canMove) acts.push(h('a', { class: 'btn sm primary', href: '#/job/' + encodeURIComponent(j.id) + '/step', 'data-act': 'progress', 'data-id': j.id }, icon('camera'), next === 'ส่งมอบ' ? 'ส่งมอบงาน' : 'เริ่มติดตั้ง'));
+  return row({
+    t: j.name, d: j.id + ' · ' + (j.customer_name || '-') + (team && j.owner_name ? ' · ' + j.owner_name : '') + (j.due_date ? ' · ส่ง ' + thDate(j.due_date) : ''),
+    u: lastLine(j),
+    r: h('div', null, j.overdue ? pill('ช้า ' + j.days_late + ' วัน', 'bad') : pill(j.status)),
+    actions: acts.length ? acts : (has('exec:view') || S.me.user.is_head ? [h('a', { class: 'btn sm', href: '#/job/' + encodeURIComponent(j.id), text: 'ดู' })] : null)
+  });
+}
+function lastLine(j) {
+  const u = j.last_update;
+  return u ? h('div', { class: 'u' }, h('b', { text: 'อัปเดต ' + ago(u.at) }), ' · ' + (u.by ? u.by + ': ' : '') + u.note) : h('div', { class: 'u', text: 'ยังไม่มีการอัปเดต' });
+}
+async function viewMe() {
+  const M = S.home.my, u = S.me.user, c = M.cards, hr = new Date(Date.now() + 7 * 3600000).getUTCHours();
+  setTop('งานของฉัน', u.role_label + (u.level ? ' · ' + u.level : ''));
+  const m = clear(shell.main);
+  m.appendChild(h('div', { class: 'hello' }, h('h2', { text: (hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น') + ' ' + (u.name || u.username) }),
+    h('p', { text: thDate(S.home.today) + (M.employee ? ' · ' + (M.employee.duty || '') : ' · บัญชีนี้ยังไม่ผูกกับพนักงาน') })));
+  if (M.employee && M.employee.lead) m.appendChild(h('div', { class: 'lead-box' }, h('div', { class: 'avatar', text: initial(M.employee.lead.name) }),
+    h('div', { style: { flex: '1' } }, h('div', { class: 'muted', style: { fontSize: '12px' }, text: 'หัวหน้าทีมของคุณ' }), h('b', { text: M.employee.lead.name })),
+    M.employee.lead.phone ? h('a', { class: 'icon-btn', target: '_top', href: 'tel:' + M.employee.lead.phone.replace(/[^\d+]/g, ''), 'aria-label': 'โทรหาหัวหน้า' }, icon('phone')) : null));
+  if ((M.tasks || []).length) { const qc = questCard(M.tasks); qc.style.marginBottom = '16px'; m.appendChild(qc); } // today's quests come first
+  const q = [];
+  if (has('req:create')) q.push(h('a', { href: '#/req/new' }, icon('plus'), 'ขอเบิกของ'));
+  if (has('stock:view')) q.push(h('a', { href: '#/stock' }, icon('box'), 'เช็กสต็อก'));
+  if (S.me.user.is_head) { q.push(h('a', { href: '#/tasks' }, icon('list'), 'มอบงานวันนี้')); q.push(h('a', { href: '#/team' }, icon('users'), 'ทีมของฉัน')); }
+  q.push(h('a', { href: '#/dash' }, icon('grid'), 'แดชบอร์ด'));
+  m.appendChild(h('div', { class: 'quick' }, q));
+  const k = [kpi('งานที่ดูแล', String(c.jobs_open), c.jobs_overdue ? 'เกินกำหนด ' + c.jobs_overdue : 'ตรงเวลาทั้งหมด', { tone: c.jobs_overdue ? 'alert' : null, id: 'my_jobs' }),
+    kpi('ใบเบิกที่เปิดอยู่', String(c.reqs_open), 'รออนุมัติ ' + c.reqs_pending, { id: 'my_reqs' })];
+  if (c.leads_open != null) k.push(kpi('คำขอสำรวจที่รับไว้', String(c.leads_open), null, { id: 'my_leads' }));
+  if (c.quotes_waiting != null) k.push(kpi('ใบเสนอราคารอลูกค้า', String(c.quotes_waiting), c.sales_month != null ? 'ขายได้เดือนนี้ ' + baht(c.sales_month) : null, { id: 'my_quotes' }));
+  m.appendChild(h('div', { class: 'kpis' }, k));
+  const cards = [];
+  cards.push(
+    card('งานของฉัน', M.jobs.length + ' งาน', list(M.jobs, j => jobRow(j, false), M.employee ? 'ยังไม่มีงานที่คุณเป็นผู้ดูแล' : 'ให้ผู้ดูแลระบบผูกบัญชีนี้กับรายชื่อพนักงาน')),
+    card('ใบเบิกของฉัน', M.reqs.length + ' ใบ', list(M.reqs, r => row({ href: '#/req/' + r.id, t: r.project_name, d: r.id + ' · ' + r.line_count + ' รายการ · ' + ago(r.created_at) + (r.reason ? ' · ' + r.reason : ''), r: pill(r.status) }), 'ยังไม่มีใบเบิก'),
+      has('req:create') ? h('a', { class: 'btn sm primary', href: '#/req/new' }, icon('plus'), 'ขอเบิก') : null));
+  if (M.leads) cards.push(card('คำขอสำรวจที่รับไว้', M.leads.length + '', list(M.leads, l => leadRow(l), 'ไม่มีคำขอที่รับไว้')));
+  if (M.quotes) cards.push(card('ใบเสนอราคาของฉัน', M.quotes.length + '', list(M.quotes, x => row({ t: x.customer_name, d: x.id + (x.project_name ? ' · ' + x.project_name : '') + (x.status === 'ส่งแล้ว' ? ' · ส่งมา ' + x.days + ' วัน' : ''), r: h('div', null, x.net != null && has('price:view') ? h('b', { class: 'money', text: baht(x.net) }) : null, h('div', null, pill(x.status))) }), 'ไม่มีใบเสนอราคาที่ค้าง')));
+  m.appendChild(h('div', { class: 'cols two' }, cards));
+}
+/* ---------- เควสวันนี้ (งานประจำวันจากหัวหน้า) ---------- */
+function questItem(t, opt) {
+  opt = opt || {};
+  const done = t.status === 'เสร็จ', late = t.date < S.home.today && !done;
+  const acts = [];
+  if (opt.mine && !done) {
+    if (t.status === 'รอทำ') acts.push(h('button', { class: 'btn sm', type: 'button', 'data-act': 'task-start', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'กำลังทำ'), text: 'เริ่มทำ' }));
+    acts.push(h('button', { class: 'btn sm good', type: 'button', 'data-act': 'task-done', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'เสร็จ'), text: 'เสร็จแล้ว' }));
+  }
+  if (t.photos) acts.push(h('button', { class: 'btn sm', type: 'button', 'data-act': 'task-photos', 'data-id': t.id, onclick: () => showTaskPhotos(t) }, icon('image'), 'ดูรูป (' + t.photos + ')'));
+  if (opt.giver && !done) acts.push(h('button', { class: 'btn sm danger', type: 'button', 'data-act': 'task-cancel', 'data-id': t.id, onclick: ev => setTaskStatus(ev.currentTarget, t, 'ยกเลิก'), text: 'ยกเลิก' }));
+  return h('div', { class: 'quest' + (done ? ' done' : t.status === 'กำลังทำ' ? ' doing' : ''), 'data-task': t.id },
+    h('div', { class: 'qbox', 'aria-hidden': 'true', text: done ? '✓' : '' }),
+    h('div', { style: { minWidth: '0' } },
+      h('div', { class: 'qt' }, t.priority === 'ด่วน' ? [pill('ด่วน', 'bad'), ' '] : null, t.need_photo && !done ? [pill('ต้องแนบรูป', 'warn'), ' '] : null, t.title),
+      t.detail ? h('div', { class: 'qd', text: t.detail }) : null,
+      h('div', { class: 'qm', text: [opt.mine ? (t.given_by ? 'จาก ' + t.given_by : '') : '', t.project_id ? t.project_id + ' ' + t.project_name : '', late ? 'ค้างจาก ' + thDate(t.date) : '',
+        t.status === 'กำลังทำ' ? 'กำลังทำ' : '', done && t.done_at ? 'เสร็จ ' + ago(t.done_at) : ''].filter(Boolean).join(' · ') }),
+      t.note ? h('div', { class: 'qd', text: '✎ ' + t.note }) : null,
+      acts.length ? h('div', { class: 'qa' }, acts) : null));
+}
+function questBar(done, total) {
+  return h('div', { class: 'qhead' }, h('div', { class: 'qbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done) },
+    h('i', { style: { width: (total ? done / total * 100 : 0) + '%' } })), h('span', { class: 'qn', text: total && done === total ? 'ครบทุกงาน ✓' : 'สำเร็จ ' + done + '/' + total }));
+}
+function questCard(tasks) {
+  const today = tasks.filter(t => t.date === S.home.today), done = today.filter(t => t.status === 'เสร็จ').length;
+  return card('เควสวันนี้', null, h('div', null, questBar(done, today.length), h('div', { class: 'list' }, tasks.map(t => questItem(t, { mine: true })))));
+}
+/** "เสร็จแล้ว": a note to the head and photos from the camera or the album (resized on the phone), sent together. */
+function questDoneDialog(t) {
+  return new Promise(resolve => {
+    const attached = [], MAX = 4;
+    const err = h('div', { class: 'alert hidden', role: 'alert' }), grid = h('div', { class: 'ph-grid' }), working = h('div', { class: 'muted hidden', style: { fontSize: '13px' }, text: 'กำลังย่อรูป…' });
+    const note = h('textarea', { name: 'answer', id: 'quest-note', rows: '3', maxlength: '500', placeholder: 'เช่น ครบตามใบเบิก / เปลี่ยนหัว RJ45 ไป 4 ตัว' });
+    const draw = () => { clear(grid); attached.forEach((a, i) => grid.appendChild(h('div', { class: 'ph' }, h('img', { src: a.thumb, alt: 'รูปที่ ' + (i + 1) }),
+      h('button', { class: 'ph-x', type: 'button', 'aria-label': 'เอารูปนี้ออก', onclick: () => { attached.splice(i, 1); draw(); }, text: '×' })))); };
+    const pickF = async input => {
+      const files = Array.from(input.files || []).slice(0, Math.max(0, MAX - attached.length)); input.value = '';
+      if (!files.length) { if (attached.length >= MAX) toast('แนบรูปได้ไม่เกิน ' + MAX + ' รูป'); return; }
+      working.classList.remove('hidden'); okBtn.disabled = true;
+      try { for (const f of files) attached.push({ image: await shrink(f, 1600, 0.82), thumb: await shrink(f, 360, 0.7) }); }
+      catch (e) { toast(e.message); } finally { working.classList.add('hidden'); okBtn.disabled = false; draw(); }
+    };
+    const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'visually-hidden', id: 'quest-camera', onchange: ev => pickF(ev.currentTarget) });
+    const alb = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'visually-hidden', id: 'quest-album', onchange: ev => pickF(ev.currentTarget) });
+    const okBtn = h('button', { class: 'btn good', type: 'button', 'data-ok': '1', onclick: () => {
+      if (t.need_photo && !attached.length && !t.photos) { err.textContent = 'หัวหน้าขอให้แนบรูปงานนี้ — ถ่ายรูปอย่างน้อย 1 รูป'; err.classList.remove('hidden'); return; }
+      d.close(); resolve({ note: note.value.trim(), photos: attached.slice() });
+    }, text: 'เสร็จแล้ว' });
+    const d = h('dialog', { class: 'quest-dialog' },
+      h('div', { class: 'dh', text: 'เสร็จแล้ว: ' + t.title }),
+      h('div', { class: 'db' }, err,
+        h('label', { class: 'f', for: 'quest-note' }, 'บันทึกถึงหัวหน้า (ถ้ามี)', note),
+        h('div', { class: 'f-label', text: t.need_photo ? 'รูปงาน (ต้องแนบอย่างน้อย 1 รูป)' : 'รูปงาน (ถ้ามี · ไม่เกิน ' + MAX + ' รูป)' }),
+        h('div', { class: 'ph-actions' }, cam, alb, h('label', { class: 'btn sm', for: 'quest-camera', 'data-act': 'quest-camera' }, icon('camera'), 'ถ่ายรูป'),
+          h('label', { class: 'btn sm', for: 'quest-album' }, icon('image'), 'อัลบั้ม')),
+        working, grid),
+      h('div', { class: 'df' }, h('button', { class: 'btn', type: 'button', onclick: () => { d.close(); resolve(null); }, text: 'ยกเลิก' }), okBtn));
+    d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+    d.addEventListener('cancel', () => resolve(null));
+    document.body.appendChild(d); d.showModal(); note.focus();
+  });
+}
+async function showTaskPhotos(t) {
+  const box = h('div', { class: 'ph-grid' }, h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังโหลดรูป…'));
+  const d = h('dialog', null, h('div', { class: 'dh', text: 'รูปงาน: ' + t.title }), h('div', { class: 'db' }, box),
+    h('div', { class: 'df' }, h('button', { class: 'btn', type: 'button', onclick: () => d.close(), text: 'ปิด' })));
+  d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+  document.body.appendChild(d); d.showModal();
+  try { const list = await api('GET', '/api/app/tasks/' + encodeURIComponent(t.id) + '/photos'); clear(box); list.forEach(ph => box.appendChild(thumbBtn(ph))); if (!list.length) box.appendChild(empty('ไม่มีรูป')); }
+  catch (e) { clear(box).appendChild(h('div', { class: 'alert', text: e.message })); }
+}
+async function setTaskStatus(btn, t, status) {
+  let note, photos = [];
+  if (status === 'เสร็จ') { const r = await questDoneDialog(t); if (!r) return; note = r.note; photos = r.photos; }
+  if (status === 'ยกเลิก' && !await ask('ยกเลิกงาน "' + t.title + '" ของ ' + t.employee_name + '?', { ok: 'ยกเลิกงาน', danger: true })) return;
+  try {
+    const was = btn.textContent; btn.disabled = true; btn.textContent = photos.length ? 'กำลังส่งรูป…' : 'กำลังบันทึก…';
+    try { await api('POST', '/api/app/tasks/' + encodeURIComponent(t.id), Object.assign({ status: status }, typeof note === 'string' && note ? { note: note } : {}, photos.length ? { photos: photos } : {})); }
+    finally { btn.disabled = false; btn.textContent = was; }
+    toast(status === 'เสร็จ' ? 'เยี่ยม! แจ้งหัวหน้าแล้ว' + (photos.length ? ' พร้อมรูป ' + photos.length + ' รูป' : '') : status === 'ยกเลิก' ? 'ยกเลิกงานแล้ว' : 'เริ่มทำแล้ว'); await refresh();
+  } catch (e) { toast(e.message); }
+}
+
+/* ---------- รูปเควสทุกทีม (ผู้บริหาร) ---------- */
+async function viewQuestPhotos(args, alive) {
+  if (!has('exec:view')) { location.hash = '#/me'; return; }
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : S.home.today, range = args[1] === '7d' ? '7d' : '1d', team = /^[\w-]{1,12}$/.test(args[2] || '') ? args[2] : '';
+  const go = (d, r, t) => { location.hash = '#/photos/' + (d || day) + '/' + (r || range) + (t ? '/' + t : ''); };
+  setTop('รูปเควสทุกทีม', 'กำลังโหลด…');
+  const W = await api('GET', '/api/app/quest-photos?date=' + day + '&range=' + range + (team ? '&team=' + encodeURIComponent(team) : ''));
+  if (!alive()) return;
+  setTop('รูปเควสทุกทีม', range === '7d' ? thDate(W.from) + ' – ' + thDate(W.date) : thDate(W.date));
+  const m = clear(shell.main), shift = n => go(new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10), range, team);
+  m.appendChild(h('div', { class: 'daynav' },
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'วันก่อน', onclick: () => shift(range === '7d' ? -7 : -1), text: '‹' }),
+    h('input', { type: 'date', value: day, 'aria-label': 'วันที่', onchange: ev => { if (ev.currentTarget.value) go(ev.currentTarget.value, range, team); } }),
+    h('button', { class: 'btn sm', type: 'button', 'aria-label': 'วันถัดไป', onclick: () => shift(range === '7d' ? 7 : 1), text: '›' }),
+    h('div', { class: 'seg', style: { margin: '0' }, role: 'group' }, [['1d', 'วันเดียว'], ['7d', '7 วัน']].map(([k, t]) => h('button', { type: 'button', class: k === range ? 'on' : null, 'data-range': k, onclick: () => go(day, k, team), text: t })))));
+  m.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'ทีม' },
+    h('button', { class: 'chip' + (team ? '' : ' on'), type: 'button', 'data-team': '', onclick: () => go(day, range, ''), text: 'ทุกทีม' }),
+    W.teams.map(t => h('button', { class: 'chip' + (team === t.id ? ' on' : ''), type: 'button', 'data-team': t.id, onclick: () => go(day, range, t.id), text: t.name + ' · ' + t.photos }))));
+  if (W.total > W.shown) m.appendChild(h('div', { class: 'alert', style: { background: 'var(--warn-soft)', color: 'var(--warn)' }, text: 'มีรูป ' + W.total + ' รูป แสดงรูปย่อ ' + W.shown + ' รูปแรก — เลือกทีมหรือวันเดียวเพื่อดูครบ' }));
+  if (!W.items.length) { m.appendChild(card('รูปเควส', '0 รูป', empty('ยังไม่มีรูปจากเควสในช่วงนี้ — รูปมาจากลูกทีมตอนกด "เสร็จแล้ว" ในเควส'))); return; }
+  m.appendChild(h('div', { class: 'wall' }, W.items.map(i => h('section', { class: 'card', 'data-quest': i.task_id },
+    h('div', { class: 'card-h' }, h('h3', { text: i.title }), h('span', { class: 'count', text: i.photos.length + ' รูป' })),
+    h('div', { class: 'card-b' },
+      h('div', { class: 'qm', style: { margin: '0 0 8px', fontSize: '13px', color: 'var(--ink-3)' }, text: [i.employee_name, i.team_name, range === '7d' ? thDate(i.date) : '', i.status === 'เสร็จ' && i.done_at ? 'เสร็จ ' + ago(i.done_at) : i.status, i.given_by ? 'มอบโดย ' + i.given_by : ''].filter(Boolean).join(' · ') }),
+      i.note ? h('div', { class: 'qd', style: { margin: '0 0 8px' }, text: '✎ ' + i.note }) : null,
+      h('div', { class: 'ph-grid' }, i.photos.map(ph => ph.thumb ? thumbBtn(ph) : h('button', { class: 'ph', type: 'button', 'data-photo': ph.id, onclick: () => showPhoto(ph) }, h('span', { class: 'muted', style: { fontSize: '12px' }, text: 'แตะเพื่อดู' })))))))));
+}
+
+/* ---------- งานประจำวัน: หัวหน้ามอบ Job Description ให้ลูกทีม ---------- */
+async function viewTasks(args, alive) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(args[0] || '') ? args[0] : S.home.today;
+  setTop('งานประจำวัน', 'มอบงานให้ทีม ' + thDate(day));
+  const B = await api('GET', '/api/app/tasks?date=' + day);
+  if (!alive()) return;
+  const m = clear(shell.main), shift = n => { const d = new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); location.hash = '#/tasks/' + d; };
+  const dateIn = h('input', { type: 'date', value: day, 'aria-label': 'วันที่', onchange: ev => { if (ev.currentTarget.value) location.hash = '#/tasks/' + ev.currentTarget.value; } });
+  m.appendChild(h('div', { class: 'daynav' }, h('button', { class: 'btn sm', type: 'button', onclick: () => shift(-1), 'aria-label': 'วันก่อน', text: '‹' }), dateIn,
+    h('button', { class: 'btn sm', type: 'button', onclick: () => shift(1), 'aria-label': 'วันถัดไป', text: '›' }),
+    day !== B.today ? h('a', { class: 'btn sm', href: '#/tasks', text: 'วันนี้' }) : h('b', { text: 'วันนี้' })));
+  const total = B.people.reduce((a, p) => a + p.total, 0), done = B.people.reduce((a, p) => a + p.done, 0);
+  m.appendChild(h('div', { class: 'kpis' }, kpi('งานของวันนี้', String(total), B.people.length + ' คน'), kpi('เสร็จแล้ว', String(done), total ? Math.round(done / total * 100) + '%' : null, { tone: total && done === total ? null : null }),
+    kpi('ยังไม่เสร็จ', String(total - done), null, { tone: total - done ? 'warn' : null }), kpi('ค้างจากวันก่อน', String(B.people.reduce((a, p) => a + p.late, 0)), null, { tone: B.people.some(p => p.late) ? 'alert' : null })));
+  // the form
+  const err = h('div', { class: 'alert hidden', role: 'alert' }), token = onceToken();
+  const title = h('input', { name: 'title', id: 'task-title', maxlength: '120', placeholder: 'เช่น เช็กของบนรถช่างก่อนออกงาน' });
+  const detail = h('textarea', { name: 'detail', id: 'task-detail', maxlength: '1000', rows: '4', placeholder: 'ขั้นตอน / สิ่งที่ต้องได้ เช่น\n1. นับหัว RJ45 และสาย LAN\n2. ถ่ายรูปชั้นวางของส่งในอัปเดตงาน' });
+  let prio = 'ปกติ';
+  const prioSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'ความสำคัญ' });
+  const drawPrio = () => { clear(prioSeg); ['ปกติ', 'ด่วน'].forEach(k => prioSeg.appendChild(h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === prio), class: k === prio ? 'on' : null, 'data-prio': k, onclick: () => { prio = k; drawPrio(); }, text: k }))); };
+  drawPrio();
+  const proj = h('select', { name: 'project_id', id: 'task-project' }, h('option', { value: '', text: '— ไม่ผูกกับโครงการ —' }), B.projects.map(x => h('option', { value: x.id, text: x.id + ' · ' + x.name })));
+  const boxes = B.people.map(x => h('input', { type: 'checkbox', name: 'emp', value: x.id }));
+  const people = h('div', { class: 'people' }, B.people.map((x, i) => h('label', null, boxes[i], h('span', { text: x.name + (x.is_me ? ' (ฉัน)' : '') }))));
+  // "เลือกทั้งทีม": every ลูกทีม (not oneself); again = clear
+  const others = boxes.filter((b, i) => !B.people[i].is_me), pickAll = others.length ? others : boxes;
+  const allBtn = h('button', { class: 'btn sm', type: 'button', 'data-act': 'all', onclick: () => { const on = !pickAll.every(b => b.checked); boxes.forEach(b => { b.checked = on && pickAll.indexOf(b) >= 0; }); }, text: 'เลือกทั้งทีม' });
+  const keep = h('input', { type: 'checkbox', id: 'task-keep' }), needPhoto = h('input', { type: 'checkbox', id: 'task-photo' });
+  const chips = h('div', { class: 'chips' }, B.templates.length ? B.templates.map(x => h('span', { class: 'chip', role: 'button', tabindex: '0', 'data-template': x.id, onclick: ev => { if (ev.target.classList.contains('x')) return; title.value = x.title; detail.value = x.detail; prio = x.priority; drawPrio(); title.focus(); } },
+    x.title, x.mine || has('exec:view') ? h('button', { class: 'x', type: 'button', 'aria-label': 'ลบแบบงาน ' + x.title, onclick: async () => { if (!await ask('ลบแบบงาน "' + x.title + '"?', { ok: 'ลบ', danger: true })) return; try { await api('DELETE', '/api/app/task-templates/' + encodeURIComponent(x.id)); route(); } catch (e) { toast(e.message); } }, text: '×' }) : null))
+    : h('span', { class: 'muted', style: { fontSize: '13px' }, text: 'ยังไม่มีแบบงาน — ติ๊ก "บันทึกเป็นแบบงาน" ตอนมอบงาน เพื่อใช้ซ้ำวันหลัง' }));
+  const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'มอบงาน' });
+  const form = h('form', { class: 'card', onsubmit: async ev => {
+    ev.preventDefault(); err.classList.add('hidden');
+    const emps = boxes.filter(b => b.checked).map(b => b.value);
+    if (!title.value.trim()) { err.textContent = 'พิมพ์ชื่องาน'; err.classList.remove('hidden'); return; }
+    if (!emps.length) { err.textContent = 'เลือกคนที่จะทำงานนี้อย่างน้อย 1 คน'; err.classList.remove('hidden'); return; }
+    try {
+      const r = await busy(btn, () => api('POST', '/api/app/tasks', { date: day, title: title.value, detail: detail.value, priority: prio, project_id: proj.value, employees: emps, save_template: keep.checked, need_photo: needPhoto.checked, token: token }));
+      toast('มอบงานให้ ' + r.count + ' คนแล้ว · แจ้งเตือนแล้ว'); S.home = null; route();
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+  } }, h('div', { class: 'card-h' }, h('h3', { text: 'มอบงาน (Job Description)' }), h('span', { class: 'count', text: thDate(day) })),
+    h('div', { class: 'card-b' }, err,
+      h('div', { class: 'f-label', text: 'แบบงานที่ใช้บ่อย (แตะเพื่อใส่)' }), chips,
+      h('label', { class: 'f', for: 'task-title' }, 'ชื่องาน', title),
+      h('label', { class: 'f', for: 'task-detail' }, 'รายละเอียดงาน / สิ่งที่ต้องทำ', detail),
+      h('div', { class: 'f-label', text: 'ความสำคัญ' }), prioSeg,
+      h('label', { class: 'f', for: 'task-project' }, 'โครงการ (ถ้ามี)', proj),
+      h('div', { class: 'switch', style: { marginBottom: '6px' } }, h('div', { class: 'f-label', style: { margin: '0' }, text: 'มอบให้' }), allBtn), people,
+      h('label', { class: 'check', for: 'task-photo' }, needPhoto, 'ต้องแนบรูปตอนเสร็จ'),
+      h('label', { class: 'check', for: 'task-keep' }, keep, 'บันทึกเป็นแบบงาน ใช้ซ้ำวันหลัง'),
+      btn));
+  // the team's board
+  const board = h('div', { class: 'grid' }, B.people.map(x => card(x.name + (x.is_me ? ' (ฉัน)' : ''), x.total ? 'สำเร็จ ' + x.done + '/' + x.total : 'ยังไม่มีงาน',
+    h('div', null, x.total ? questBar(x.done, x.total) : null, x.tasks.length ? h('div', { class: 'list' }, x.tasks.map(t => questItem(t, { mine: x.is_me, giver: true }))) : empty('ยังไม่มีงานของวันนี้')))));
+  m.appendChild(h('div', { class: 'cols two' }, form, board));
+}
+
+function leadRow(l) {
+  const next = { 'ใหม่': 'ติดต่อแล้ว', 'ติดต่อแล้ว': 'นัดสำรวจ' }[l.status];
+  return row({ t: l.name + ' · ' + l.area, d: l.id + ' · ' + l.services.map(x => SERVICE[x] || x).join(', ') + (l.preferred_date ? ' · สะดวก ' + thDate(l.preferred_date) : ''), r: pill(l.status),
+    actions: next && has('leads:edit') ? [h('button', { class: 'btn sm', type: 'button', onclick: async ev => {
+      try { await busy(ev.currentTarget, () => api('PUT', '/api/admin/leads/' + encodeURIComponent(l.id), { status: next })); toast(l.id + ' → ' + next); await refresh(); } catch (e) { toast(e.message); }
+    }, text: next }) ] : null });
+}
+
+/* ---------- ใบเบิก: ดู / ยกเลิก / จ่ายของ ---------- */
+async function viewReq(args, alive) {
+  const id = args[0];
+  setTop('ใบเบิก ' + id, 'กำลังโหลด…', { back: '#/me' });
+  const r = await api('GET', '/api/admin/requisitions/' + encodeURIComponent(id));
+  if (!alive()) return;
+  setTop('ใบเบิก ' + r.id, r.project_name, { back: S.me.user.is_head || has('req:approve') ? '#/approve' : '#/me' });
+  const m = clear(shell.main), mine = r.requester_username === S.me.user.username;
+  const acts = [];
+  if (r.can_approve) acts.push(h('button', { class: 'btn good', type: 'button', onclick: ev => approve(ev.currentTarget, r.id).then(() => { location.hash = '#/req/' + r.id; }), text: 'อนุมัติ' }),
+    h('button', { class: 'btn danger', type: 'button', onclick: ev => reject(ev.currentTarget, r.id), text: 'ไม่อนุมัติ' }));
+  if (r.status === 'อนุมัติ' && has('req:issue')) acts.push(h('button', { class: 'btn primary', type: 'button', 'data-act': 'issue', onclick: async ev => {
+    const b = ev.currentTarget;
+    if (!await ask('จ่ายของตามใบเบิก ' + r.id, { text: 'ตัดสต็อกจาก ' + r.location_name + ' ตามจำนวนที่ขอทุกบรรทัด (จ่ายไม่ครบให้ทำในหลังบ้าน)', ok: 'จ่ายของ' })) return;
+    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/issue', {})); toast('จ่ายของแล้ว'); refresh(); } catch (e) { toast(e.message); }
+  }, text: 'จ่ายของครบ' }));
+  if ((r.status === 'รออนุมัติ' || r.status === 'อนุมัติ') && (mine || has('req:approve'))) acts.push(h('button', { class: 'btn danger', type: 'button', 'data-act': 'cancel', onclick: async ev => {
+    const b = ev.currentTarget;
+    const why = await ask('ยกเลิกใบเบิก ' + r.id, { input: 'เหตุผล (ถ้ามี)', ok: 'ยกเลิกใบเบิก', danger: true });
+    if (why === null) return;
+    try { await busy(b, () => api('POST', '/api/admin/requisitions/' + encodeURIComponent(r.id) + '/cancel', { reason: why })); toast('ยกเลิกแล้ว'); refresh(); } catch (e) { toast(e.message); }
+  }, text: 'ยกเลิกใบเบิก' }));
+  m.appendChild(h('div', { class: 'cols wide' },
+    card('รายการที่ขอ', r.lines.length + ' รายการ', h('div', { class: 'scroll-x' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, h('th', { text: 'สินค้า' }), h('th', { class: 'n', text: 'ขอ' }), h('th', { class: 'n', text: r.status === 'จ่ายแล้ว' ? 'จ่าย' : 'มีที่จุดเก็บ' }))),
+      h('tbody', null, r.lines.map(l => h('tr', null, h('td', null, h('div', { text: l.product_name }), h('div', { class: 'muted', style: { fontSize: '12px' }, text: l.product_id })),
+        h('td', { class: 'n', text: num(l.qty) + ' ' + l.unit }),
+        h('td', { class: 'n' }, r.status === 'จ่ายแล้ว' ? num(l.issued) + ' ' + l.unit : l.at_location < l.qty ? pill(num(l.at_location) + ' ไม่พอ', 'bad') : num(l.at_location) + ' ' + l.unit))))))),
+    card('รายละเอียด', null, h('div', { class: 'card-b' },
+      h('div', { style: { marginBottom: '10px' } }, pill(r.status)),
+      h('dl', { class: 'dl' },
+        h('dt', { text: 'โครงการ' }), h('dd', { text: r.project_id + ' ' + r.project_name }),
+        h('dt', { text: 'ลูกค้า' }), h('dd', { text: r.customer_name || '-' }),
+        h('dt', { text: 'เบิกจาก' }), h('dd', { text: r.location_name }),
+        h('dt', { text: 'ผู้ขอ' }), h('dd', { text: (r.requester_name || r.requester_username) + ' · ' + thDate(r.created_at) }),
+        h('dt', { text: 'ต้องใช้วันที่' }), h('dd', { text: thDate(r.need_date) }),
+        r.note ? [h('dt', { text: 'หมายเหตุ' }), h('dd', { text: r.note })] : null,
+        r.approved_by_name ? [h('dt', { text: r.status === 'ไม่อนุมัติ' ? 'ไม่อนุมัติโดย' : 'อนุมัติโดย' }), h('dd', { text: r.approved_by_name + ' · ' + thDate(r.approved_at) })] : null,
+        r.issued_by_name ? [h('dt', { text: 'จ่ายของโดย' }), h('dd', { text: r.issued_by_name + ' · ' + thDate(r.issued_at) })] : null,
+        r.reason ? [h('dt', { text: 'เหตุผล' }), h('dd', { text: r.reason })] : null),
+      acts.length ? h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '14px' } }, acts) : null))));
+}
+
+/* ---------- ขอเบิกของ ---------- */
+async function viewReqNew(args, alive) {
+  if (!has('req:create')) { location.hash = '#/me'; return; }
+  setTop('ขอเบิกของ', 'ส่งให้หัวหน้า / ผู้จัดการอนุมัติ', { back: '#/me' });
+  const L = await getLookups();
+  if (!alive()) return;
+  const projects = L.projects.filter(p => p.status !== 'ส่งมอบ'), locs = L.locations, products = L.products;
+  const mineFirst = (S.home.my.jobs || []).map(j => j.id);
+  projects.sort((a, b) => (mineFirst.indexOf(b.id) >= 0) - (mineFirst.indexOf(a.id) >= 0));
+  const err = h('div', { class: 'alert hidden', role: 'alert' }), token = onceToken();
+  const locSel = h('select', { name: 'location_id', required: true }, locs.map(l => h('option', { value: l.id, text: l.id + ' · ' + l.name })));
+  const lines = h('div', { class: 'lines-ed' });
+  const dl = h('datalist', { id: 'plist' }, products.map(p => h('option', { value: p.id + ' · ' + p.name })));
+  const findP = v => { const id = String(v || '').split(' · ')[0].trim(); return products.find(p => p.id === id) || products.find(p => p.name === String(v).trim()) || null; };
+  const hintFor = (inp, hint, unit) => () => {
+    const p = findP(inp.value);
+    unit.textContent = p ? p.unit : '';
+    if (!p) { hint.textContent = inp.value ? 'เลือกสินค้าจากรายการ' : ''; return; }
+    const at = p.by_location ? Number(p.by_location[locSel.value] || 0) : null;
+    hint.textContent = 'มีที่ ' + locSel.value + ': ' + num(at) + ' ' + p.unit + ' · ทั้งหมดพร้อมใช้ ' + num(p.available) + ' ' + p.unit;
+  };
+  const refreshers = [];
+  function addLine() {
+    const inp = h('input', { name: 'product', list: 'plist', placeholder: 'พิมพ์ชื่อหรือรหัสสินค้า', autocomplete: 'off', required: true });
+    const qty = h('input', { name: 'qty', type: 'number', inputmode: 'decimal', min: '0', step: 'any', required: true, placeholder: '0' });
+    const unit = h('span', { class: 'muted' }), hint = h('div', { class: 'hint' });
+    const upd = hintFor(inp, hint, unit); refreshers.push(upd);
+    inp.addEventListener('input', upd); inp.addEventListener('change', upd);
+    const box = h('div', { class: 'line-ed' },
+      h('label', { class: 'f' }, 'สินค้า', inp), h('label', { class: 'f' }, h('span', null, 'จำนวน ', unit), qty),
+      h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'ลบบรรทัด', onclick: () => { if (lines.children.length > 1) box.remove(); } }, icon('trash')), hint);
+    lines.appendChild(box);
+  }
+  locSel.addEventListener('change', () => refreshers.forEach(f => f()));
+  addLine();
+  const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'ส่งใบเบิก' });
+  const form = h('form', { class: 'card form-card', onsubmit: async ev => {
+    ev.preventDefault(); err.classList.add('hidden');
+    const fd = new FormData(form);
+    const ls = Array.from(lines.children).map(b => ({ p: findP(b.querySelector('[name=product]').value), qty: b.querySelector('[name=qty]').value }));
+    const bad = ls.findIndex(l => !l.p);
+    if (bad >= 0) { err.textContent = 'บรรทัด ' + (bad + 1) + ': เลือกสินค้าจากรายการ'; err.classList.remove('hidden'); return; }
+    try {
+      const res = await busy(btn, () => api('POST', '/api/admin/requisitions', { project_id: fd.get('project_id'), location_id: fd.get('location_id'), need_date: fd.get('need_date'), note: fd.get('note'), token: token,
+        lines: ls.map(l => ({ product_id: l.p.id, qty: l.qty })) }));
+      const id = res && res.id ? res.id : String(res);
+      toast('ส่งใบเบิก ' + id + ' แล้ว'); S.home = null; S.lookups = null; location.hash = '#/req/' + id;
+    } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+  } }, h('div', { class: 'card-b' },
+    err, dl,
+    h('label', { class: 'f' }, 'โครงการ / หน้างาน', h('select', { name: 'project_id', required: true }, h('option', { value: '', text: projects.length ? '— เลือกโครงการ —' : 'ยังไม่มีโครงการที่เปิดอยู่' }),
+      projects.map(p => h('option', { value: p.id, text: p.id + ' · ' + p.name + (p.customer_name ? ' (' + p.customer_name + ')' : '') + (mineFirst.indexOf(p.id) >= 0 ? ' ★' : '') })))),
+    h('label', { class: 'f' }, 'เบิกจากจุดเก็บ', locSel),
+    h('label', { class: 'f' }, 'วันที่ต้องใช้', h('input', { name: 'need_date', type: 'date', value: S.home.today })),
+    h('div', { class: 'section-t', style: { marginTop: '6px' }, text: 'รายการ' }), lines,
+    h('button', { class: 'btn sm', type: 'button', onclick: addLine, style: { marginBottom: '14px' } }, icon('plus'), 'เพิ่มรายการ'),
+    h('label', { class: 'f' }, 'หมายเหตุ', h('textarea', { name: 'note', maxlength: '300', placeholder: 'เช่น เดินสายชั้น 2' })),
+    btn));
+  clear(shell.main).appendChild(form);
+}
+
+/* ---------- เช็กสต็อก ---------- */
+async function viewStock(args, alive) {
+  if (!has('stock:view')) { location.hash = '#/me'; return; }
+  setTop('เช็กสต็อก', 'คงเหลือตามชีต รับเข้า − เบิกออก');
+  const L = await getLookups();
+  if (!alive()) return;
+  const locName = {}; L.locations.forEach(l => { locName[l.id] = l.name; });
+  const input = h('input', { type: 'search', placeholder: 'ค้นหาชื่อ / รหัสสินค้า', 'aria-label': 'ค้นหาสินค้า' });
+  let filter = 'all';
+  const seg = h('div', { class: 'seg', role: 'group' });
+  const box = h('div');
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    const items = L.products.filter(p => (!q || (p.id + ' ' + p.name).toLowerCase().indexOf(q) >= 0) && (filter === 'all' || p.status !== 'ปกติ'));
+    clear(box).appendChild(card('สินค้า', items.length + ' รายการ', list(items.slice(0, 200), p => {
+      const where = Object.keys(p.by_location || {}).filter(k => Number(p.by_location[k])).map(k => (locName[k] || k) + ' ' + num(p.by_location[k])).join(' · ');
+      return row({ t: p.name, d: p.id + (where ? ' · ' + where : ''), r: h('div', null, h('b', { text: num(p.balance) + ' ' + p.unit }), h('div', null, p.status === 'ปกติ' ? h('span', { class: 'd', text: 'พร้อมใช้ ' + num(p.available) }) : pill(p.status))) });
+    }, 'ไม่พบสินค้า')));
+  };
+  [['all', 'ทั้งหมด'], ['low', 'ใกล้หมด']].forEach(([k, t]) => seg.appendChild(h('button', { type: 'button', class: k === filter ? 'on' : null, onclick: ev => { filter = k; Array.from(seg.children).forEach(b => b.classList.toggle('on', b === ev.currentTarget)); draw(); }, text: t })));
+  input.addEventListener('input', draw);
+  const m = clear(shell.main);
+  m.appendChild(h('div', { class: 'search' }, icon('search'), input)); m.appendChild(seg); m.appendChild(box);
+  draw();
+}
+
+/* ---------- การแจ้งเตือน ---------- */
+const KIND = { req: 'ใบเบิก', job: 'งาน', update: 'อัปเดตงาน', lead: 'คำขอสำรวจ', quote: 'ใบเสนอราคา', remind: 'เตือน' };
+async function viewInbox(args, alive) {
+  setTop('การแจ้งเตือน', 'งานที่ต้องรู้และต้องทำ');
+  const N = await api('GET', '/api/app/notices');
+  if (!alive()) return;
+  setUnread(N.unread);
+  S.home.stale = true; // what the notices are about (new jobs, decisions) shows on the next screen
+  const m = clear(shell.main);
+  const readAll = N.unread ? h('button', { class: 'btn sm', type: 'button', 'data-act': 'read-all', onclick: async ev => {
+    try { const r = await busy(ev.currentTarget, () => api('POST', '/api/app/notices/read', { all: true })); setUnread(r.unread); route(); } catch (e) { toast(e.message); }
+  }, text: 'อ่านทั้งหมด' }) : null;
+  m.appendChild(card('ล่าสุด', N.unread ? 'ยังไม่อ่าน ' + N.unread : 'อ่านครบแล้ว', N.items.length ? h('ul', { class: 'list' }, N.items.map(n => h('li', null,
+    h('button', { class: 'notice' + (n.read ? '' : ' unread'), type: 'button', 'data-id': n.id, onclick: async () => {
+      if (!n.read) { try { const r = await api('POST', '/api/app/notices/read', { ids: [n.id] }); setUnread(r.unread); } catch (e) { /* still open it */ } }
+      if (n.link) location.hash = n.link; else route();
+    } }, h('span', { class: 'ndot', 'aria-hidden': 'true' }),
+      h('div', { class: 'main-t' }, h('div', { class: 't', text: n.title }), n.body ? h('div', { class: 'd', text: n.body }) : null,
+        h('div', { class: 'd', text: (KIND[n.kind] || 'แจ้งเตือน') + ' · ' + ago(n.at) })))))) : empty('ยังไม่มีการแจ้งเตือน — เมื่อมีใบเบิก งานใหม่ หรือการอัปเดตที่เกี่ยวกับคุณ จะขึ้นที่นี่'), readAll));
+}
+
+/* ---------- งาน: รายละเอียด + อัปเดตงาน ---------- */
+const PHOTO_FOR = { 'กำลังติดตั้ง': 'ก่อนเริ่ม', 'ส่งมอบ': 'หลังเสร็จ' }, PHOTO_KINDS = ['ก่อนเริ่ม', 'ระหว่างทำ', 'หลังเสร็จ'], PHOTO_MAX = 6;
+const KIND_TONE = { 'ก่อนเริ่ม': 'warn', 'ระหว่างทำ': 'info', 'หลังเสร็จ': 'good' };
+/** A photo from the camera or the album, re-encoded on the phone: JPEG, longest side `max` px (keeps uploads small on mobile data). */
+function shrink(file, max, q) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.naturalWidth || 1, img.naturalHeight || 1)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('เปิดรูป ' + (file.name || '') + ' ไม่ได้ — ลองถ่ายใหม่')); };
+    img.src = url;
+  });
+}
+async function showPhoto(ph) {
+  const box = h('div', { class: 'ph-full' }, h('div', { class: 'loading' }, h('div', { class: 'spin' }), 'กำลังเปิดรูป…'));
+  const d = h('dialog', { class: 'ph-dialog' }, h('div', { class: 'dh' }, pill(ph.kind, KIND_TONE[ph.kind]), ' ', h('span', { class: 'muted', style: { fontSize: '14px', fontWeight: '400' }, text: thDate(ph.at) + ' · ' + ago(ph.at) })),
+    h('div', { class: 'db' }, box), h('div', { class: 'df' }, h('button', { class: 'btn', type: 'button', onclick: () => d.close(), text: 'ปิด' })));
+  d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+  document.body.appendChild(d); d.showModal();
+  try { const r = await api('GET', '/api/app/photos/' + encodeURIComponent(ph.id)); clear(box).appendChild(h('img', { src: r.image, alt: 'รูป' + ph.kind })); }
+  catch (e) { clear(box).appendChild(h('div', { class: 'alert', text: e.message })); }
+}
+const thumbBtn = ph => h('button', { class: 'ph', type: 'button', 'data-photo': ph.id, 'aria-label': 'ดูรูป' + ph.kind, onclick: () => showPhoto(ph) },
+  ph.thumb ? h('img', { src: ph.thumb, alt: '' }) : h('span', { class: 'muted', text: 'ไม่มีรูป' }), h('span', { class: 'ph-k ' + (KIND_TONE[ph.kind] || ''), text: ph.kind }));
+
+async function viewJob(args, alive) {
+  const id = args[0], wantStep = args[1] === 'step';
+  setTop('งาน ' + id, 'กำลังโหลด…', { back: '#/me' });
+  const J = await api('GET', '/api/app/jobs/' + encodeURIComponent(id));
+  if (!alive()) return;
+  const p = J.project, photos = J.photos || [];
+  setTop(p.name, p.id + ' · ' + p.status, { back: has('exec:view') ? '#/exec' : '#/me' });
+  const m = clear(shell.main);
+  const info = card('รายละเอียดงาน', null, h('div', { class: 'card-b' },
+    h('div', { style: { marginBottom: '10px' } }, pill(p.status)),
+    h('dl', { class: 'dl' },
+      h('dt', { text: 'ลูกค้า' }), h('dd', { text: p.customer_name || '-' }),
+      h('dt', { text: 'ที่อยู่' }), h('dd', null, p.address || '-', p.map_link && /^https:\/\//.test(p.map_link) ? [' ', h('a', { href: p.map_link, target: '_top', rel: 'noopener' }, 'แผนที่')] : null),
+      h('dt', { text: 'ผู้ประสานงาน' }), h('dd', null, (p.coordinator || '-') + (p.site_phone ? ' · ' : ''), p.site_phone ? h('a', { href: 'tel:' + p.site_phone.replace(/[^\d+]/g, ''), target: '_top', text: p.site_phone }) : null),
+      h('dt', { text: 'ผู้ดูแล' }), h('dd', { text: p.owner_name || '-' }),
+      h('dt', { text: 'เริ่ม / ส่ง' }), h('dd', { text: thDate(p.start_date) + ' → ' + thDate(p.due_date) }))));
+  let form = null;
+  if (J.can_update) {
+    const err = h('div', { class: 'alert hidden', role: 'alert' });
+    const note = h('textarea', { name: 'note', id: 'job-note', maxlength: '500', rows: '3', placeholder: 'เช่น เดินสายชั้น 2 เสร็จแล้ว 70% · รอลูกค้าเปิดห้อง server พรุ่งนี้' });
+    const step = J.next_status ? h('input', { type: 'checkbox', name: 'step', id: 'job-step' }) : null;
+    const btn = h('button', { class: 'btn primary block', type: 'submit', text: 'ส่งอัปเดต' });
+    // photos: kind, camera / album, previews
+    const attached = [];
+    let kind = p.status === 'รอติดตั้ง' ? 'ก่อนเริ่ม' : 'ระหว่างทำ';
+    const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'ประเภทรูป' });
+    const drawSeg = () => { clear(seg); PHOTO_KINDS.forEach(k => seg.appendChild(h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === kind), class: k === kind ? 'on' : null, 'data-kind': k, onclick: () => { kind = k; drawSeg(); }, text: k }))); };
+    const grid = h('div', { class: 'ph-grid' }), hint = h('div', { class: 'ph-hint' }), working = h('div', { class: 'muted hidden', style: { fontSize: '13px' }, text: 'กำลังย่อรูป…' });
+    const need = () => step && step.checked && J.photo_rule ? PHOTO_FOR[J.next_status] : '';
+    const have = k => attached.some(x => x.kind === k) || photos.some(x => x.kind === k);
+    const drawHint = () => {
+      const k = need();
+      hint.className = 'ph-hint' + (k && !have(k) ? ' need' : '');
+      hint.textContent = k ? (have(k) ? 'มีรูป "' + k + '" แล้ว ✓' : 'ต้องมีรูป "' + k + '" อย่างน้อย 1 รูปก่อน' + (J.next_status === 'ส่งมอบ' ? 'ส่งมอบ' : 'เริ่มติดตั้ง'))
+        : (p.status === 'รอติดตั้ง' ? 'ถ่ายรูปหน้างานก่อนเริ่มงาน' : p.status === 'กำลังติดตั้ง' ? 'ถ่ายรูประหว่างทำ หรือรูปหลังเสร็จก่อนส่งมอบ' : 'แนบรูปได้ครั้งละ ' + PHOTO_MAX + ' รูป');
+    };
+    const drawGrid = () => {
+      clear(grid);
+      attached.forEach((a, i) => grid.appendChild(h('div', { class: 'ph' }, h('img', { src: a.thumb, alt: 'รูป' + a.kind }), h('span', { class: 'ph-k ' + (KIND_TONE[a.kind] || ''), text: a.kind }),
+        h('button', { class: 'ph-x', type: 'button', 'aria-label': 'เอารูปนี้ออก', onclick: () => { attached.splice(i, 1); drawGrid(); drawHint(); }, text: '×' }))));
+      drawHint();
+    };
+    const pick = async input => {
+      const files = Array.from(input.files || []); input.value = '';
+      if (!files.length) return;
+      if (attached.length + files.length > PHOTO_MAX) { toast('แนบรูปได้ครั้งละไม่เกิน ' + PHOTO_MAX + ' รูป'); files.length = Math.max(0, PHOTO_MAX - attached.length); }
+      working.classList.remove('hidden'); btn.disabled = true;
+      try { for (const f of files) attached.push({ kind: kind, image: await shrink(f, 1600, 0.82), thumb: await shrink(f, 360, 0.7) }); }
+      catch (e) { toast(e.message); }
+      finally { working.classList.add('hidden'); btn.disabled = false; drawGrid(); }
+    };
+    const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'visually-hidden', id: 'ph-camera', onchange: ev => pick(ev.currentTarget) });
+    const alb = h('input', { type: 'file', accept: 'image/*', multiple: true, class: 'visually-hidden', id: 'ph-album', onchange: ev => pick(ev.currentTarget) });
+    if (step) step.addEventListener('change', () => { if (step.checked && PHOTO_FOR[J.next_status]) { kind = PHOTO_FOR[J.next_status]; drawSeg(); } drawHint(); });
+    if (step && wantStep) { step.checked = true; if (PHOTO_FOR[J.next_status]) kind = PHOTO_FOR[J.next_status]; }
+    drawSeg(); drawGrid();
+    form = h('form', { class: 'card', onsubmit: async ev => {
+      ev.preventDefault(); err.classList.add('hidden');
+      const body = { note: note.value.trim(), photos: attached.map(a => ({ kind: a.kind, image: a.image, thumb: a.thumb })) };
+      if (step && step.checked) body.status = J.next_status;
+      if (!body.note && !body.status && !body.photos.length) { err.textContent = 'พิมพ์ความคืบหน้า แนบรูป หรือเลือกเปลี่ยนสถานะ'; err.classList.remove('hidden'); return; }
+      const k = need();
+      if (k && !have(k)) { err.textContent = 'ถ่ายรูป "' + k + '" อย่างน้อย 1 รูปก่อน' + (J.next_status === 'ส่งมอบ' ? 'ส่งมอบ' : 'เริ่มติดตั้ง'); err.classList.remove('hidden'); return; }
+      try {
+        const was = btn.textContent; btn.disabled = true; btn.textContent = body.photos.length ? 'กำลังอัปโหลดรูป ' + body.photos.length + ' รูป…' : 'กำลังบันทึก…';
+        try { await api('POST', '/api/app/jobs/' + encodeURIComponent(p.id) + '/update', body); } finally { btn.disabled = false; btn.textContent = was; }
+        toast('ส่งอัปเดตแล้ว' + (body.photos.length ? ' พร้อมรูป ' + body.photos.length + ' รูป' : '') + ' · แจ้งหัวหน้าและผู้บริหาร'); S.home = null;
+        if (location.hash !== '#/job/' + p.id) location.hash = '#/job/' + p.id; else route();
+      } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
+    } }, h('div', { class: 'card-h' }, h('h3', { text: 'อัปเดตงาน' })), h('div', { class: 'card-b' }, err,
+      step ? h('label', { class: 'check', for: 'job-step' }, step, 'เปลี่ยนสถานะเป็น "' + J.next_status + '"') : null,
+      h('div', { class: 'f-label', text: 'รูปหน้างาน' }), seg, hint,
+      h('div', { class: 'ph-actions' }, cam, alb,
+        h('label', { class: 'btn', for: 'ph-camera', 'data-act': 'camera' }, icon('camera'), 'ถ่ายรูป'),
+        h('label', { class: 'btn', for: 'ph-album', 'data-act': 'album' }, icon('image'), 'เลือกจากอัลบั้ม')),
+      working, grid,
+      h('label', { class: 'f', for: 'job-note' }, 'ความคืบหน้า / ปัญหาที่หน้างาน', note),
+      btn, h('p', { class: 'muted', style: { fontSize: '13px', margin: '10px 0 0' }, text: 'หัวหน้าทีมและผู้บริหารจะได้รับการแจ้งเตือน · รูปเก็บใน Drive ของบริษัท ไม่เปิดสาธารณะ' })));
+  }
+  // before / after side by side, then every update with its photos
+  const firstBefore = photos.slice().reverse().find(x => x.kind === 'ก่อนเริ่ม'), lastAfter = photos.find(x => x.kind === 'หลังเสร็จ');
+  const ba = photos.length ? card('รูปก่อน–หลัง', photos.length + ' รูป', h('div', { class: 'card-b' },
+    h('div', { class: 'ba' },
+      h('div', null, h('div', { class: 'ba-t', text: 'ก่อนเริ่ม' }), firstBefore ? thumbBtn(firstBefore) : h('div', { class: 'ba-empty', text: 'ยังไม่มีรูป' })),
+      h('div', null, h('div', { class: 'ba-t', text: 'หลังเสร็จ' }), lastAfter ? thumbBtn(lastAfter) : h('div', { class: 'ba-empty', text: 'ยังไม่มีรูป' }))),
+    h('div', { class: 'ph-grid', style: { marginTop: '12px' } }, photos.map(thumbBtn)))) : null;
+  const tl = J.updates.length ? h('ul', { class: 'timeline' }, J.updates.map(u => {
+    const mine = photos.filter(x => x.update_id === u.id);
+    return h('li', { class: u.status_to ? 'st' : null },
+      h('div', { class: 'when', text: (u.by || '-') + ' · ' + thDate(u.at) + ' · ' + ago(u.at) }),
+      u.status_to ? h('div', null, pill(u.status_from + ' → ' + u.status_to, 'info')) : null, u.note ? h('div', { class: 'what', text: u.note }) : null,
+      mine.length ? h('div', { class: 'ph-grid sm' }, mine.map(thumbBtn)) : u.photos ? h('div', { class: 'when', text: 'รูป ' + u.photos + ' รูป' }) : null);
+  })) : empty('ยังไม่มีการอัปเดต');
+  m.appendChild(h('div', { class: 'cols two' }, h('div', { class: 'grid' }, form, info), h('div', { class: 'grid' }, ba, card('ความคืบหน้า', J.updates.length + ' ครั้ง', tl))));
+  if (wantStep && form) { const t = form.querySelector('[data-act=camera]'); if (t) t.scrollIntoView({ block: 'center' }); }
+}
+
+/* ---------- บัญชี ---------- */
+function backofficeParts() {
+  const parts = [[has('quotes:view'), 'ใบเสนอราคา'], [has('leads:view'), 'คำขอสำรวจ'], [has('crm:view'), 'ลูกค้า/โครงการ'], [has('stock:receive'), 'รับของเข้า'],
+    [has('products:edit'), 'สินค้า'], [has('req:issue'), 'จ่ายของไม่ครบ'], [has('settings:edit'), 'ตั้งค่า'], [has('users:manage'), 'ทีมงาน & บัญชี'], [has('portfolio:edit'), 'ผลงานหน้าเว็บ'],
+    [true, 'ใบเบิกทั้งหมด'], [has('stock:view'), 'ประวัติสต็อก']];
+  return parts.filter(x => x[0]).map(x => x[1]).join(' · ');
+}
+async function viewAccount() {
+  const u = S.me.user;
+  setTop('บัญชีของฉัน', u.username);
+  const m = clear(shell.main), web = S.home.web_url;
+  m.appendChild(h('div', { class: 'cols two' },
+    card('ข้อมูลบัญชี', null, h('div', { class: 'card-b' }, h('dl', { class: 'dl' },
+      h('dt', { text: 'ชื่อ' }), h('dd', { text: u.name || '-' }), h('dt', { text: 'ชื่อผู้ใช้' }), h('dd', { text: u.username }),
+      h('dt', { text: 'บทบาท' }), h('dd', { text: u.role_label }), h('dt', { text: 'ระดับ' }), h('dd', { text: u.level || '-' }),
+      u.lead_name ? [h('dt', { text: 'หัวหน้า' }), h('dd', { text: u.lead_name })] : null),
+      h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '16px' } },
+        h('button', { class: 'btn danger', type: 'button', 'data-act': 'logout', onclick: logout, text: 'ออกจากระบบ' }),
+        h('button', { class: 'btn', type: 'button', onclick: () => { const r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches); r.setAttribute('data-theme', dark ? 'light' : 'dark'); store.set('ini-theme', r.getAttribute('data-theme')); }, text: 'สลับโหมดสว่าง/มืด' })))),
+    card('เปลี่ยนรหัสผ่าน', null, h('div', { class: 'card-b' }, passwordForm(false, () => { toast('เปลี่ยนรหัสผ่านแล้ว'); route(); })))));
+  if (has('settings:edit')) {
+    const st = await api('GET', '/api/admin/settings').catch(() => null);
+    if (st) {
+      const on = st.notify_email !== '0';
+      m.appendChild(h('div', { class: 'section-t', text: 'การแจ้งเตือนและรูปหน้างาน (เจ้าของ / ผู้จัดการ)' }));
+      m.appendChild(card('อีเมลแจ้งเตือน', null, h('div', { class: 'card-b switch' },
+        h('div', null, h('b', { text: on ? 'เปิดอยู่' : 'ปิดอยู่' }), h('div', { class: 'muted', style: { fontSize: '13px' }, text: 'ส่งการแจ้งเตือนทุกรายการไปที่อีเมลงานของแต่ละคนด้วย (ใส่อีเมลที่หลังบ้าน → ทีมงาน) · Gmail ส่งได้ประมาณ 100 ฉบับต่อวัน' })),
+        h('button', { class: 'btn' + (on ? '' : ' primary'), type: 'button', 'data-act': 'mail-toggle', onclick: async ev => {
+          try { await busy(ev.currentTarget, () => api('PUT', '/api/admin/settings', { notify_email: on ? '0' : '1' })); toast(on ? 'ปิดอีเมลแจ้งเตือนแล้ว' : 'เปิดอีเมลแจ้งเตือนแล้ว'); route(); } catch (e) { toast(e.message); }
+        }, text: on ? 'ปิดอีเมล' : 'เปิดอีเมล' }))));
+      const req = st.job_photos !== '0';
+      m.appendChild(h('div', { style: { height: '12px' } }));
+      m.appendChild(card('บังคับรูปก่อน–หลัง', null, h('div', { class: 'card-b switch' },
+        h('div', null, h('b', { text: req ? 'บังคับอยู่' : 'ไม่บังคับ' }), h('div', { class: 'muted', style: { fontSize: '13px' }, text: 'เริ่มติดตั้งต้องมีรูป "ก่อนเริ่ม" และส่งมอบต้องมีรูป "หลังเสร็จ" อย่างน้อย 1 รูป · ปิดแล้วยังแนบรูปได้ตามปกติ' })),
+        h('button', { class: 'btn' + (req ? '' : ' primary'), type: 'button', 'data-act': 'photo-toggle', onclick: async ev => {
+          try { await busy(ev.currentTarget, () => api('PUT', '/api/admin/settings', { job_photos: req ? '0' : '1' })); toast(req ? 'เลิกบังคับรูปก่อน–หลังแล้ว' : 'บังคับรูปก่อน–หลังแล้ว'); route(); } catch (e) { toast(e.message); }
+        }, text: req ? 'เลิกบังคับ' : 'บังคับ' }))));
+    }
+  }
+  m.appendChild(h('div', { class: 'section-t', text: 'งานเอกสารเต็มรูปแบบ' }));
+  m.appendChild(card('หลังบ้านเต็มรูปแบบ', null, h('div', { class: 'card-b' },
+    h('p', { style: { margin: '0 0 12px' }, class: 'muted', text: backofficeParts() + ' — ใช้บัญชีเดียวกัน' }),
+    web ? h('a', { class: 'btn', href: web + '?page=backoffice', target: '_top' }, icon('external'), 'เปิดหลังบ้าน') : h('span', { class: 'muted', text: 'ลิงก์: ลิงก์เว็บแอป?page=backoffice' }))));
+}
+
+(function () { const t = store.get('ini-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();
+start();
+</script>
+</body>
+</html>

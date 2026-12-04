@@ -13,6 +13,13 @@ function onOpen() {
     .addItem('ยกเลิกการเชื่อมกับเว็บไซต์', 'iniMenuUnlink')
     .addToUi();
 }
+/**
+ * Someone typed in the sheet: the copies the web app keeps in its cache (Store.gs) are out of date. A simple trigger,
+ * so it needs no setup; it only marks the cache old (anyone calling it can do no more than that).
+ * Moving or inserting columns by hand is not an edit event: the cache catches up within 5 minutes (CACHE_TTL_).
+ */
+function onEdit() { try { cacheBump_(); } catch (e) { /* the cache is a speed-up only */ } }
+
 function menuGuard_() {
   let ui;
   try { ui = SpreadsheetApp.getUi(); } catch (e) { fail_('ใช้ได้จากเมนูในชีตเท่านั้น', 403); }
@@ -23,6 +30,7 @@ function menuGuard_() {
 function webUrl_() { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
 
 function iniMenuSetup() {
+  cacheDirty_();
   const ui = menuGuard_();
   memoReset_(); ensureTabs_(); secret_();
   if (!rows_('locations').length) withLock_(() => append_('locations', [{ id: 'W-01', name: 'คลังหลัก', address: '', keeper_id: '', note: 'สร้างโดยระบบ', inactive: '' }]));
@@ -36,6 +44,7 @@ function iniMenuSetup() {
     '\n\nเข้าหลังบ้านที่ ' + where + '\nครั้งแรกระบบจะให้ตั้งรหัสของคุณเอง — รหัสนี้จะไม่แสดงอีก' + extra, ui.ButtonSet.OK);
 }
 function iniMenuResetOwner() {
+  cacheDirty_();
   const ui = menuGuard_();
   memoReset_();
   const owner = rows_('users').find(u => u.role === 'owner');
@@ -44,6 +53,7 @@ function iniMenuResetOwner() {
   ui.alert('รีเซ็ตรหัสแล้ว', 'ชื่อผู้ใช้: ' + r.username + '\nรหัสใช้ครั้งเดียว: ' + r.password + '\n(ทุกเครื่องที่เข้าอยู่ถูกออกจากระบบ)', ui.ButtonSet.OK);
 }
 function iniMenuOpenLimits() {
+  cacheDirty_();
   const ui = menuGuard_();
   const done = openSheetLimits_();
   ui.alert('ขยายชีต', done.length ? 'ขยายแล้ว: ' + done.join(' · ') : 'ไม่มีช่วงที่ต้องขยาย', ui.ButtonSet.OK);
@@ -57,6 +67,7 @@ function iniMenuLinks() {
 
 /** A one-time code (15 minutes) for หลังบ้านบนเซิร์ฟเวอร์ → ชีตบริษัท; shown with a copy button. */
 function iniMenuLink() {
+  cacheDirty_();
   const ui = menuGuard_();
   memoReset_(); ensureTabs_(); openSheetLimits_();
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = randBytes_(8), code = b.map(x => abc[(x + 256) % abc.length]).join('').replace(/^(.{4})/, '$1-');
@@ -76,6 +87,7 @@ function iniMenuLink() {
   ui.showModalDialog(HtmlService.createHtmlOutput(html).setWidth(520).setHeight(330), 'เชื่อมกับเว็บไซต์ของบริษัท');
 }
 function iniMenuUnlink() {
+  cacheDirty_();
   const ui = menuGuard_();
   if (!linkedTo_()) { ui.alert('ชีตนี้ยังไม่ได้เชื่อมกับเว็บไซต์'); return; }
   if (ui.alert('ยกเลิกการเชื่อม?', 'เว็บไซต์จะส่งข้อมูลมาที่ชีตนี้ไม่ได้อีก (ข้อมูลที่อยู่ในชีตแล้วยังอยู่ครบ)', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
