@@ -3,18 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LINKS, ROLE_LINKS } from './links.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), FULL = path.join(HERE, '..', 'manual-app', 'index.html');
-const LINKS = {
-  staff: 'https://claude.ai/artifact/PpRxjKzKhcRbDgANQUEi9Y', exec: 'https://claude.ai/artifact/LjYZR3dRuX4bPDFkpiM9CY',
-  dash: 'https://claude.ai/artifact/KA5B57idG6yiMwsQVpwNDa', back: 'https://claude.ai/artifact/8yL4jnyKZRSwAjjX5Rf81S',
-  system: 'https://claude.ai/artifact/3xTB4RkN4AFkg9PumbL2US', full: 'https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua'
-};
-// each role manual is published as its own link; filled in after the first publish (until then: neighbouring files)
-const ROLE_LINKS = {
-  tech: 'https://claude.ai/artifact/37NMGzUKm4z7eZtxs3ZC2q', head: 'https://claude.ai/artifact/RJFzGafSretddLGLQdTGcY', stock: 'https://claude.ai/artifact/7Zo1tprMZGgfLfGVqtisvc',
-  sales: 'https://claude.ai/artifact/WvZuX8LdWnrFSxTfiJhSX7', exec: 'https://claude.ai/artifact/MAjB95TbffVGiDa6R9FX5n'
-};
 const LIVE = 'https://script.google.com/macros/s/AKfycbwLiOUUTBveRpYl4J8CR71sfO6arsFR4a3JEGXmRlY-KGwCfUYKz2xjQKgwYWRnXptFSw/exec';
 
 // the full manual's style, with its own plan comment for these pages

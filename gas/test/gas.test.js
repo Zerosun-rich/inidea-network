@@ -6,6 +6,16 @@ const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 const { createFakeGas } = require('./fakegas.js');
 
+test('the Apps Script upload has unique project file names across all file types', () => {
+  const sources = fs.readdirSync(path.join(__dirname, '..', 'src')).filter(file => /\.(gs|html|json)$/.test(file));
+  const names = new Set();
+  for (const file of sources) {
+    const name = path.parse(file).name;
+    assert.ok(!names.has(name), 'duplicate Apps Script file name: ' + name);
+    names.add(name);
+  }
+});
+
 const PW = 'Ini-Network-2569!';
 const pwOf = name => PW + '#' + name.length + name.charCodeAt(0); // must not contain the user name
 function boot() {

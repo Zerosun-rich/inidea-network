@@ -67,7 +67,7 @@ const canFn_ = a => p => a.perms.has(p);
 const tell_ = f => { try { f(); } catch (e) { console.warn('notify', e && e.message); } };
 const copyOf_ = (key, id) => { const r = find_(key, 'id', id); return r ? Object.assign({}, r) : null; };
 const ROUTES_ = [
-  // the new web app (App.gs / App.html)
+  // the new web app (AppHome.gs / App.html)
   route_('GET', '/api/app/home', 'dash:view', x => appHome_(x.a)),
   route_('POST', '/api/app/projects/:id/progress', 'dash:view', x => jobUpdate_(x.a, x.p.id, { status: x.b.status, note: x.b.note, photos: x.b.photos })),
   route_('GET', '/api/app/jobs/:id', 'dash:view', x => jobUpdates_(x.a, x.p.id)),

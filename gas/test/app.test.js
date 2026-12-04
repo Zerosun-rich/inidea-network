@@ -1,4 +1,4 @@
-// The new web app's two routes (App.gs): /api/app/home and /api/app/projects/:id/progress, on the demo company sheet.
+// The new web app's two routes (AppHome.gs): /api/app/home and /api/app/projects/:id/progress, on the demo company sheet.
 // Run: node --test test/app.test.js
 'use strict';
 const test = require('node:test');

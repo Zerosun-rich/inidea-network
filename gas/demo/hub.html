@@ -163,7 +163,8 @@ footer{color:var(--mute);font-size:14px}
     <ol style="margin:8px 0 0;padding-left:20px">
       <li>ชีต → ไฟล์ → <b>ทำสำเนา</b> (สำรอง)</li>
       <li>ชีต → ส่วนขยาย → <b>Apps Script</b> → ⚙ ติ๊ก แสดง appsscript.json</li>
-      <li>วางทับ <code>Api</code> <code>Config</code> <code>Crm</code> <code>appsscript.json</code> · สร้างสคริปต์ <code>App</code> <code>Notify</code> <code>Tasks</code> และ HTML <code>App</code> (ไฟล์จาก zip ที่ Claude ส่งให้)</li>
+      <li>ถ้าเคยสร้างไฟล์สคริปต์ <code>App.gs</code> สำหรับแอปทีมงานจากชุดก่อน ให้เปลี่ยนชื่อเป็น <code>AppHome.gs</code> ก่อนเพิ่มหน้า HTML</li>
+      <li>วางโค้ดจากชุดอัปเดตให้ตรงชื่อไฟล์ สคริปต์มี <code>Api</code> <code>Config</code> <code>Crm</code> <code>AppHome</code> <code>Notify</code> และ <code>Tasks</code> ส่วนไฟล์ HTML ชื่อ <code>App</code> และไฟล์ตั้งค่าชื่อ <code>appsscript.json</code></li>
       <li>💾 → ทำให้ใช้งานได้ → จัดการ → ✏️ แก้ไข → <b>เวอร์ชันใหม่</b> → อนุญาตสิทธิ์ส่งอีเมล</li>
       <li>เปิด <code>?page=staff</code> เห็นหน้าเข้าสู่ระบบแบบใหม่ = สำเร็จ</li>
     </ol>
@@ -173,16 +174,22 @@ footer{color:var(--mute);font-size:14px}
 
 <footer class="band"><div class="wrap">ระบบจริงจะอยู่ที่ลิงก์เว็บแอปของชีตบริษัท: <code>…/exec</code> (หน้าเว็บลูกค้า) · <code>?page=staff</code> · <code>?page=exec</code> · <code>?page=dashboard</code> · <code>?page=backoffice</code> · <a href="https://claude.ai/artifact/BS631vJkxWCPpoT2SMRxua">คู่มือและแผนเปิดใช้งานจริง</a></div></footer>
 
+<script>window.__INI_DEMO = {home: 'index.html', hub: true};</script>
+<script src="demo-boot.js"></script>
 <script>
 {
   const btn = document.getElementById('reset'), msg = document.getElementById('reset-msg');
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', async () => {
     btn.disabled = true;
     try {
-      const rq = indexedDB.deleteDatabase('ini-demo');
-      const done = () => { try { localStorage.removeItem('ini-token'); } catch (e) { /* ignore */ } msg.hidden = false; btn.disabled = false; };
-      rq.onsuccess = done; rq.onerror = done; rq.onblocked = done;
-    } catch (e) { msg.hidden = false; btn.disabled = false; }
+      await window.__iniDemoReset();
+      msg.textContent = 'เริ่มใหม่แล้ว เปิดแอปทดลองได้เลย';
+    } catch (error) {
+      msg.textContent = 'ล้างข้อมูลตัวอย่างไม่สำเร็จ กรุณาลองอีกครั้ง';
+    } finally {
+      msg.hidden = false;
+      btn.disabled = false;
+    }
   });
 }
 </script>

@@ -5,28 +5,70 @@
  * Nothing leaves the browser. */
 (function () {
   'use strict';
-  var CFG = window.__INI_DEMO || {}, D = window.__iniDemo, PW = 'Demo-INI-2569', DB = 'ini-demo', KEY = 'company-v1';
+  var CFG = window.__INI_DEMO || {}, D = window.__iniDemo, PW = 'Demo-INI-2569';
+  const sharedKey = 'company-v1';
+  const key = CFG.home ? sharedKey : sharedKey + ':' + (CFG.page || 'site');
+  let connection, memorySnapshot;
 
-  /* ---------- IndexedDB (falls back to memory: private windows, blocked storage) ---------- */
-  var idb = function (mode, fn) {
-    return new Promise(function (ok, bad) {
-      try {
-        var rq = indexedDB.open(DB, 1);
-        rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
-        rq.onerror = function () { bad(rq.error); };
-        rq.onsuccess = function () {
-          var tx = rq.result.transaction('kv', mode), st = tx.objectStore('kv'), r = fn(st);
-          tx.oncomplete = function () { ok(r && 'result' in r ? r.result : undefined); rq.result.close(); };
-          tx.onerror = function () { bad(tx.error); };
+  function database() {
+    if (!connection) {
+      connection = new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        const request = indexedDB.open('ini-demo', 2);
+        request.onupgradeneeded = event => {
+          if (event.oldVersion === 0) {
+            request.result.createObjectStore('kv');
+          } else if (key !== sharedKey) {
+            // A previously published standalone page had a single company on its own origin.
+            const store = request.transaction.objectStore('kv'), old = store.get(sharedKey);
+            old.onsuccess = () => { if (old.result) store.put(old.result, key); };
+          }
         };
-      } catch (e) { bad(e); }
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          db.onversionchange = () => { db.close(); connection = null; };
+          resolve(db);
+        };
+      }).catch(error => {
+        // A blocked/private browser can still use a company in memory. Surface failed upgrades.
+        if (['SecurityError', 'InvalidStateError', 'UnknownError', 'QuotaExceededError'].includes(error.name)) return null;
+        throw error;
+      });
+    }
+    return connection;
+  }
+
+  // A Google call can write even on a read (e.g. daily reminders). Read the latest company,
+  // run the synchronous Apps Script call, and save it in the same IndexedDB write transaction.
+  async function changeRecord(change) {
+    const db = await database();
+    if (!db) return change(memorySnapshot, value => { memorySnapshot = value; });
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('kv', 'readwrite'), store = tx.objectStore('kv');
+      let result, failure;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(failure || tx.error);
+      const read = store.get(key);
+      read.onsuccess = () => {
+        try {
+          result = change(read.result, value => {
+            if (value === undefined) store.delete(key);
+            else store.put(value, key);
+          });
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+    });
+  }
+  window.__iniDemoReset = function () {
+    return changeRecord((snapshot, save) => save(undefined)).then(() => {
+      try { localStorage.removeItem(CFG.tokenKey || 'ini-token'); } catch (e) { /* storage blocked */ }
     });
   };
-  var load = function () { return idb('readonly', function (st) { return st.get(KEY); }).catch(function () { return null; }); };
-  var save = function (g) { return idb('readwrite', function (st) { st.put(g.snapshot(), KEY); }).catch(function (e) { console.warn('demo: not saved', e); }); };
-  window.__iniDemoReset = function () {
-    return idb('readwrite', function (st) { st.delete(KEY); }).catch(function () {}).then(function () { try { localStorage.removeItem('ini-token'); } catch (e) { /* ignore */ } });
-  };
+  if (CFG.hub) return;
 
   /* ---------- the company: saved one, or a fresh sample company ---------- */
   var picture = function (bg, fg, label) {
@@ -50,25 +92,22 @@
       setTask_(head, t.id, { status: 'เสร็จ', note: 'ส่งรูปจุดที่เดินสายเสร็จแล้ว', photos: shots });
     }.toString() + ')(' + JSON.stringify(shots) + ')');
   };
-  var ready = (async function () {
-    var g = D.createFakeGas({ quiet: true, now: Date.now() }), snap = await load();
-    if (snap) { try { g.restore(snap); return g; } catch (e) { console.warn('demo: starting again', e); g = D.createFakeGas({ quiet: true, now: Date.now() }); } }
-    D.seedDemo(g); extras(g); await save(g);
-    return g;
-  })();
-
   /* ---------- google.script.run ---------- */
   var CALLABLE = ['api', 'publicSite', 'publicSurvey'];
-  var call = function (fn, args) {
-    return ready.then(function (g) {
-      return new Promise(function (ok) { setTimeout(ok, 180); }).then(function () { // about as long as Apps Script takes on a small sheet
-        if (CALLABLE.indexOf(fn) < 0) throw new Error('not callable: ' + fn);
-        g.setNow(Date.now());
-        var out = g.call.apply(null, [fn].concat(args));
-        return save(g).then(function () { return out; });
-      });
+  let company;
+  async function call(fn, args) {
+    if (CALLABLE.indexOf(fn) < 0) throw new Error('not callable: ' + fn);
+    await new Promise(resolve => setTimeout(resolve, 180));
+    return changeRecord((snapshot, save) => {
+      if (!company || !snapshot) company = D.createFakeGas({ quiet: true, now: Date.now() });
+      if (snapshot) company.restore(snapshot);
+      else { D.seedDemo(company); extras(company); }
+      company.setNow(Date.now());
+      const result = company.call(fn, ...args);
+      save(company.snapshot());
+      return result;
     });
-  };
+  }
   var mk = function (ok, bad) {
     return new Proxy({}, { get: function (_, k) {
       if (k === 'withSuccessHandler') return function (f) { return mk(f, bad); };
