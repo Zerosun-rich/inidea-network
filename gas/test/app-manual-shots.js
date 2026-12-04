@@ -115,6 +115,14 @@ async function attachPhoto(p, label) { const n = await p.locator('form .ph-grid 
       await snap(p, 'quests');
       await ctx.close();
     }
+    { // ฝ่ายขาย: the website lead given to them
+      g.eval('(' + function () { memoReset_(); const A = { userId: 0, username: 'ระบบ', role: 'owner', perms: new Set(ROLE_PERMS.owner) };
+        updateLead_(A, rows_('leads')[0].id, { assigned_to: find_('users', 'username', 'sales').employee_id }); }.toString() + ')()');
+      const { p, ctx } = await signIn('sales', PHONE);
+      await snap(p, 'sales-me', true);
+      await go(p, '#/dash'); await snap(p, 'sales-dash');
+      await ctx.close();
+    }
     { // คลัง
       const { p, ctx } = await signIn('stock', PHONE);
       await go(p, '#/req/' + reqId); await snap(p, 'issue');
