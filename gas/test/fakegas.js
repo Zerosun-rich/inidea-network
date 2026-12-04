@@ -65,6 +65,9 @@ function makeSheet(ss, name, rows) {
       return range;
     },
     _data: data, _fmt: fmt, _valid: valid,
+    // save / load the whole sheet (the try-it demo keeps one company across its pages)
+    _state: () => ({ name, data, fmt, valid, max, hidden }),
+    _load: st => { data.length = 0; st.data.forEach(r => data.push(r || [])); Object.assign(fmt, st.fmt); Object.assign(valid, st.valid); max = st.max; hidden = !!st.hidden; },
     raw: (r, c) => cell(r, c)
   };
   return sheet;
@@ -154,8 +157,8 @@ function createFakeGas(opts = {}) {
       setName: n => { b.name = n; return b; }, getAs: m => { if (m !== 'application/pdf') throw new Error('getAs ' + m); return blob(Buffer.concat([Buffer.from('%PDF-1.4\n'), b.bytes]), m, b.name.replace(/\.\w+$/, '.pdf')); }
     });
   };
-  const mkFile = (b, parent) => {
-    const id = 'F' + (++uuid).toString().padStart(6, '0') + 'xxxxxxxxxxxxxxxxxxxxxxxx';
+  const mkFile = (b, parent, fixedId) => {
+    const id = fixedId || 'F' + (++uuid).toString().padStart(6, '0') + 'xxxxxxxxxxxxxxxxxxxxxxxx';
     const f = { id, blob: b, parent, sharing: 'PRIVATE', trashed: false,
       getId: () => id, getUrl: () => 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk', getName: () => b.name, getMimeType: () => b.mime,
       getBlob: () => b, getAs: m => b.getAs(m), setTrashed: x => { f.trashed = !!x; }, isTrashed: () => f.trashed,
@@ -163,14 +166,14 @@ function createFakeGas(opts = {}) {
       getParents: () => { let done = false; return { hasNext: () => !done && !!parent, next: () => { done = true; return parent; } }; } };
     files.set(id, f); return f;
   };
-  const mkFolder = (name, parent) => {
-    const id = 'D' + (++uuid).toString().padStart(6, '0') + 'yyyyyyyyyyyyyyyyyyyyyyyy';
+  const mkFolder = (name, parent, fixedId) => {
+    const id = fixedId || 'D' + (++uuid).toString().padStart(6, '0') + 'yyyyyyyyyyyyyyyyyyyyyyyy';
     const d = { id, name, parent, getId: () => id, isTrashed: () => false, getName: () => name,
       getFoldersByName: n => { const hit = [...folders.values()].filter(x => x.parent === d && x.name === n); let i = 0; return { hasNext: () => i < hit.length, next: () => hit[i++] }; },
       createFolder: n => mkFolder(n, d), createFile: b => mkFile(b, d) };
     folders.set(id, d); return d;
   };
-  const root = mkFolder('My Drive', null);
+  let root = mkFolder('My Drive', null);
 
   const ui = { alerts: [], dialogs: [], answer: 'YES', ButtonSet: { OK: 'OK', YES_NO: 'YES_NO' }, Button: { YES: 'YES', NO: 'NO', OK: 'OK' },
     alert(...a) { ui.alerts.push(a); return a[2] === 'YES_NO' ? ui.answer : 'OK'; }, showModalDialog(html, title) { ui.dialogs.push({ title, html: html.getContent() }); },
@@ -230,6 +233,20 @@ function createFakeGas(opts = {}) {
   const call = (fn, ...args) => { fresh(); const out = vm.runInContext(fn, ctx)(...JSON.parse(JSON.stringify(args))); return out === undefined ? undefined : JSON.parse(JSON.stringify(out)); };
   return {
     ctx, ss, ui, files, folders, props, cache,
+    /** Everything the scripts can see (sheets, script properties, Drive), as plain JSON. */
+    snapshot: () => ({ v: 1, now, uuid, sheets: sheets.map(x => x._state()), props: [...props], cache: [...cache],
+      folders: [...folders.values()].map(d => ({ id: d.id, name: d.name, parent: d.parent ? d.parent.id : null })),
+      files: [...files.values()].map(f => ({ id: f.id, name: f.blob.name, mime: f.blob.mime, b64: f.blob.bytes.toString('base64'), parent: f.parent ? f.parent.id : null, sharing: f.sharing, trashed: f.trashed })) }),
+    restore(snap) {
+      if (!snap || snap.v !== 1) throw new Error('unknown snapshot');
+      sheets.length = 0; snap.sheets.forEach(st => { const x = makeSheet(ss, st.name, []); x._load(st); sheets.push(x); });
+      props.clear(); snap.props.forEach(([k, v]) => props.set(k, v));
+      cache.clear(); (snap.cache || []).forEach(([k, v]) => cache.set(k, v));
+      folders.clear(); files.clear();
+      snap.folders.forEach(d => { const f = mkFolder(d.name, d.parent ? folders.get(d.parent) : null, d.id); if (!d.parent) root = f; });
+      snap.files.forEach(f => { const x = mkFile(blob(Buffer.from(f.b64, 'base64'), f.mime, f.name), folders.get(f.parent) || null, f.id); x.sharing = f.sharing; x.trashed = f.trashed; });
+      uuid = snap.uuid; now = snap.now; vm.runInContext('globalThis.__clock.now = ' + now, ctx);
+    },
     call,
     run: (name, ...args) => { fresh(); return vm.runInContext(name, ctx)(...args); },
     eval: code => vm.runInContext(code, ctx),

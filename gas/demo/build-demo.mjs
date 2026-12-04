@@ -28,90 +28,43 @@ await esbuild.build({
   nodePaths: [path.join(process.env.DEMO_DEPS || HERE, 'node_modules')], logLevel: 'warning'
 });
 
-// 3. the page: App.html's own content, plus the demo's google.script.run and an account picker on the sign-in screen
-const app = fs.readFileSync(path.join(SRC, 'App.html'), 'utf8');
-const head = /<head>([\s\S]*?)<\/head>/.exec(app)[1].replace(/<meta charset[^>]*>\s*/, '').replace(/<meta name="viewport"[^>]*>\s*/, '');
-const body = /<body>([\s\S]*)<\/body>/.exec(app)[1];
-const firstScript = body.indexOf('<script>');
-const MODES = {
-  staff: { title: 'แอปพนักงาน IN IDEA', page: 'staff', who: [['tech2', 'ช่าง (ลูกน้อง)'], ['tech', 'หัวหน้าช่าง'], ['stock', 'คลังสินค้า'], ['sales', 'ฝ่ายขาย']] },
-  exec: { title: 'แอปผู้บริหาร IN IDEA', page: 'exec', who: [['owner', 'เจ้าของ'], ['manager', 'ผู้จัดการ'], ['tech', 'หัวหน้าช่าง'], ['tech2', 'ช่าง']] }
+// 3. pages. Every page loads gas-demo.js + demo-boot.js (shared google.script.run, saved company, account picker) before its own code.
+const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+const boot = cfg => '<script src="gas-demo.js"></script>\n<script>window.__INI_DEMO = ' + JSON.stringify(cfg) + ';</script>\n<script src="demo-boot.js"></script>\n';
+/** A whole document (served as its own page): the boot scripts go first in <head>. */
+const fullPage = (html, cfg, title) => {
+  let out = html.replace(/<head>/i, '<head>\n' + boot(cfg));
+  if (title) out = out.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + title + '</title>');
+  if (!/<title>/i.test(out)) out = out.replace(/<head>/i, '<head>\n<title>' + (title || 'IN IDEA') + '</title>');
+  return out;
 };
-const BAR = '<div class="demo-bar" role="note"><b>ตัวอย่างทดลองใช้</b><span>ข้อมูลสมมติ ไม่ส่งไปชีตจริง · รีโหลด = เริ่มใหม่</span></div>\n';
-for (const [mode, m] of Object.entries(MODES)) {
-  const demo = `
-<style>
-.demo-bar { background: #111318; color: #fff; font-size: 12.5px; line-height: 1.35; padding: 6px max(16px, env(safe-area-inset-left, 0px)); padding-top: max(7px, env(safe-area-inset-top, 0px)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; row-gap: 0; }
-.demo-bar b { color: #ffd84a; }
-.demo-bar a { color: #9cc2ff; }
-.demo-who { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
-.demo-who p { margin: 0 0 8px; font-size: 13px; color: var(--ink-3); }
-.demo-who .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.demo-who button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); font-weight: 600; cursor: pointer; }
-</style>
-<script src="gas-demo.js"></script>
-<script>
-(function () {
-  'use strict';
-  var D = window.__iniDemo, g = D.createFakeGas({ quiet: true, now: Date.now() });
-  D.seedDemo(g);
-  // today's quests from the head (ช่างต้น) so the staff app opens with work on it
-  g.eval('(' + function () {
-    memoReset_();
-    const u = find_('users', 'username', 'tech'), head = { userId: Number(u.id), username: 'tech', employeeId: u.employee_id, employeeName: 'ช่างต้น (ตัวอย่าง)', isHead: true, role: 'tech',
-      perms: new Set(ROLE_PERMS.tech.concat(['team:lead'])) };
-    const me = find_('users', 'username', 'tech2').employee_id, day = bkkDate_();
-    createTasks_(head, { date: day, employees: [me], priority: 'ด่วน', project_id: 'P-0001', save_template: true, title: 'เช็กของบนรถช่างก่อนออกงาน', detail: '1. นับหัว RJ45 และสาย LAN ให้ตรงใบเบิก\\n2. ถ่ายรูปชั้นวางของส่งในอัปเดตงาน' });
-    createTasks_(head, { date: day, employees: [me], save_template: true, title: 'เดินสาย LAN ชั้น 2 ฝั่งทิศเหนือ', detail: 'ร้อยท่อ 12 จุด ติดป้ายหมายเลขทุกเส้น' });
-    createTasks_(head, { date: day, employees: [me, head.employeeId], title: 'ส่งรูปหน้างานก่อน 16:00', detail: 'ถ่ายรูปจุดที่เดินสายเสร็จวันนี้', need_photo: true });
-  }.toString() + ')()');
-  // a finished quest with photos (the head's own), so รูปเควสทุกทีม has something to show
-  (function () {
-    var pic = function (bg, fg, label) { var c = document.createElement('canvas'); c.width = 960; c.height = 720; var x = c.getContext('2d');
-      x.fillStyle = bg; x.fillRect(0, 0, 960, 720); x.fillStyle = fg; x.fillRect(120, 160, 720, 400); x.fillStyle = '#fff'; x.font = 'bold 54px sans-serif'; x.fillText(label, 150, 380); return c.toDataURL('image/jpeg', 0.8); };
-    var shots = [pic('#123a5c', '#2f6fd6', 'ตู้ Rack ชั้น 1'), pic('#0b3b2e', '#12805c', 'Patch panel 24 จุด')].map(function (u) { return { image: u, thumb: u }; });
-    g.eval('(' + function (shots) {
-      memoReset_();
-      const u = find_('users', 'username', 'tech'), head = { userId: Number(u.id), username: 'tech', employeeId: u.employee_id, employeeName: 'ช่างต้น (ตัวอย่าง)', isHead: true, role: 'tech', perms: new Set(ROLE_PERMS.tech.concat(['team:lead'])) };
-      const t = rows_('tasks').find(x => x.employee_id === u.employee_id && x.title === 'ส่งรูปหน้างานก่อน 16:00');
-      setTask_(head, t.id, { status: 'เสร็จ', note: 'ส่งรูปจุดที่เดินสายเสร็จแล้ว', photos: shots });
-    }.toString() + ')(' + JSON.stringify(shots) + ')');
-  })();
-  try { localStorage.removeItem('ini-token'); } catch (e) { /* private mode */ }
-  var call = function (fn, args) {
-    return new Promise(function (ok, bad) {
-      setTimeout(function () {                                   // about as long as Apps Script takes on a small sheet
-        try { if (fn !== 'api') throw new Error('not callable'); g.setNow(Date.now()); ok(g.call.apply(null, [fn].concat(args))); }
-        catch (e) { console.warn(e); bad(e); }
-      }, 220);
-    });
-  };
-  var mk = function (ok, bad) { return new Proxy({}, { get: function (_, k) {
-    if (k === 'withSuccessHandler') return function (f) { return mk(f, bad); };
-    if (k === 'withFailureHandler') return function (f) { return mk(ok, f); };
-    return function () { var args = JSON.parse(JSON.stringify(Array.prototype.slice.call(arguments))); call(k, args).then(function (r) { if (ok) ok(r); }, function (e) { if (bad) bad(e); }); };
-  } }); };
-  window.google = { script: { run: mk(null, null), url: { getLocation: function (cb) { setTimeout(function () { cb({ parameter: { page: ${JSON.stringify(m.page)} }, hash: '' }); }, 0); } } } };
-  // on the sign-in screen: one tap per sample account
-  var WHO = ${JSON.stringify(m.who)}, PW = ${JSON.stringify('Demo-INI-2569')};
-  new MutationObserver(function () {
-    var form = document.querySelector('.auth form'), user = document.querySelector('.auth input[name=username]');
-    if (!form || !user || form.querySelector('.demo-who')) return;
-    var box = document.createElement('div'); box.className = 'demo-who';
-    var p = document.createElement('p'); p.textContent = 'ทดลองเข้าเป็น (บัญชีตัวอย่าง รหัส ' + PW + ') · เปลี่ยนคน: บัญชี → ออกจากระบบ'; box.appendChild(p);
-    var grid = document.createElement('div'); grid.className = 'grid2'; box.appendChild(grid);
-    WHO.forEach(function (w) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = w[1]; b.setAttribute('data-demo-user', w[0]);
-      b.addEventListener('click', function () { user.value = w[0]; form.querySelector('input[name=password]').value = PW; form.requestSubmit(); });
-      grid.appendChild(b);
-    });
-    form.appendChild(box);
-  }).observe(document.getElementById('root') || document.body, { childList: true, subtree: true });
-})();
-</script>
-`;
-  const page = `<title>${m.title}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n${head.replace(/<title>[\s\S]*?<\/title>/, '').trim()}\n` +
-    BAR + body.slice(0, firstScript) + demo + body.slice(firstScript);
-  fs.writeFileSync(path.join(OUT, mode + '.html'), page);
-}
-console.log('demo built:', fs.readdirSync(OUT).map(f => f + ' ' + Math.round(fs.statSync(path.join(OUT, f)).size / 1024) + ' KB').join(', '));
+/** Content only (the published main page; the viewer adds doctype/head/body around it). */
+const contentPage = (html, cfg, title) => {
+  const head = /<head>([\s\S]*?)<\/head>/i.exec(html)[1].replace(/<meta charset[^>]*>\s*/i, '').replace(/<meta name="viewport"[^>]*>\s*/i, '').replace(/<title>[\s\S]*?<\/title>/i, '');
+  const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html)[1];
+  return '<title>' + title + '</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + head.trim() + '\n' + boot(cfg) + body;
+};
+const STAFF = [['tech2', 'ช่าง (ลูกน้อง)'], ['tech', 'หัวหน้าช่าง'], ['stock', 'คลังสินค้า'], ['sales', 'ฝ่ายขาย']];
+const EXEC = [['owner', 'เจ้าของ'], ['manager', 'ผู้จัดการ'], ['tech', 'หัวหน้าช่าง'], ['tech2', 'ช่าง']];
+const ALL = [['owner', 'เจ้าของ'], ['manager', 'ผู้จัดการ'], ['sales', 'ฝ่ายขาย'], ['stock', 'คลังสินค้า'], ['tech', 'หัวหน้าช่าง'], ['tech2', 'ช่าง (ลูกน้อง)']];
+const copy = (f, dir) => fs.copyFileSync(path.join(f === 'demo-boot.js' ? HERE : OUT, f), path.join(dir, f));
+
+// 3a. two single-app pages (each published on its own)
+const app = read('App.html');
+fs.writeFileSync(path.join(OUT, 'staff.html'), contentPage(app, { page: 'staff', who: STAFF }, 'แอปพนักงาน IN IDEA'));
+fs.writeFileSync(path.join(OUT, 'exec.html'), contentPage(app, { page: 'exec', who: EXEC }, 'แอปผู้บริหาร IN IDEA'));
+copy('demo-boot.js', OUT);
+
+// 3b. the whole system: one launcher + five pages sharing one company (same origin → same IndexedDB)
+const SYS = path.join(OUT, 'system');
+fs.mkdirSync(SYS, { recursive: true });
+fs.copyFileSync(path.join(HERE, 'hub.html'), path.join(SYS, 'index.html'));
+const home = { home: 'index.html' };
+fs.writeFileSync(path.join(SYS, 'staff.html'), fullPage(app, Object.assign({ page: 'staff', who: STAFF }, home), 'แอปพนักงาน · IN IDEA'));
+fs.writeFileSync(path.join(SYS, 'exec.html'), fullPage(app, Object.assign({ page: 'exec', who: EXEC }, home), 'แอปผู้บริหาร · IN IDEA'));
+fs.writeFileSync(path.join(SYS, 'dashboard.html'), fullPage(app, Object.assign({ page: 'dashboard', who: ALL }, home), 'แดชบอร์ดกลาง · IN IDEA'));
+fs.writeFileSync(path.join(SYS, 'backoffice.html'), fullPage(read('Admin.html'), Object.assign({ page: 'backoffice', who: ALL }, home), 'หลังบ้าน · IN IDEA'));
+fs.writeFileSync(path.join(SYS, 'site.html'), fullPage(read('Site.html'), Object.assign({ page: '', who: [] }, home), 'IN IDEA NETWORK · หน้าเว็บลูกค้า'));
+copy('gas-demo.js', SYS); copy('demo-boot.js', SYS);
+const list = d => fs.readdirSync(d).filter(f => fs.statSync(path.join(d, f)).isFile()).map(f => f + ' ' + Math.round(fs.statSync(path.join(d, f)).size / 1024) + ' KB').join(', ');
+console.log('demo built:', list(OUT), '\nsystem:', list(SYS));
